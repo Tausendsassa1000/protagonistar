@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>PROTAGONISTAR · Kamera-Farbabgleich</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100dvh;background:#64748b;font-family:system-ui,-apple-system,sans-serif;color:#f8fafc}
+#appRoot{max-width:860px;margin:0 auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+.topBar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:rgba(15,23,42,0.92);border:1px solid rgba(255,255,255,0.2);border-radius:12px;padding:10px 14px}
+.tbtn{background:#334155;color:#f8fafc;border:1px solid #64748b;border-radius:8px;padding:6px 11px;font-size:12.5px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:5px}
+.tbtn:hover{border-color:#38bdf8;background:#1e293b}
+.tbtn.on{background:#0284c7;border-color:#38bdf8;font-weight:600}
+.tbtn.warn{background:#b45309;border-color:#f59e0b}
+.pkCard{background:rgba(30,41,59,0.94);border:1px solid rgba(255,255,255,0.2);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+video,canvas{width:100%;max-height:52dvh;object-fit:contain;border-radius:10px;background:#0f172a}
+</style></head><body>
+<div id="appRoot">
+  <div class="topBar">
+    <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
+      <a id="backMainB" href="index.html" class="tbtn">⌂ Menü</a>
+      <a id="toFarbweltB" href="farbwelt.html" class="tbtn">❖ Farbanwendung</a>
+      <a id="toRaumB" href="raum.html" class="tbtn">⌂ Raum-Simulation</a>
+      <a href="https://protagonistar.ch" target="_blank" rel="noopener" class="tbtn" title="Grundlagen auf protagonistar.ch">ⓘ Grundlagen ↗</a>
+      <b style="font-size:14px;color:#38bdf8">◉ Kamera-Farbabgleich (Weisses Druckerpapier)</b>
+    </div>
+    <span style="font-size:11.5px;color:#cbd5e1">100 % lokal im Browser (kein Upload)</span>
+  </div>
+  <div class="pkCard">
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <button id="camLiveB" class="tbtn on">◉ Kamera öffnen</button>
+      <button id="camSnapB" class="tbtn warn" style="display:none">● Auslösen</button>
+      <label class="tbtn" style="cursor:pointer">📁 Foto wählen<input id="camInp" type="file" accept="image/*" capture="environment" style="display:none"></label>
+      <button id="wbResetB" class="tbtn">↺ Weissabgleich zurücksetzen</button>
+    </div>
+    <div id="camStep" style="font-size:12.5px;color:#fbbf24;background:#0f172a;padding:8px 10px;border-radius:8px">
+      1. Gegenstand zusammen mit weissem Druckerpapier fotografieren → 2. Weisses Papier antippen (Weissabgleich) → 3. Zielfarbe antippen.
+    </div>
+    <video id="camVid" autoplay playsinline style="display:none"></video>
+    <canvas id="camCv" style="cursor:crosshair"></canvas>
+    <div id="camRes"></div>
+  </div>
+</div>
+<script>
+const secNames=Array.of('','1 Rot','2 Blau','3 Magenta','4 Schwarz','5 Weiss','6 Grün','7 Yellow','8 Cyan');
+const tipCmy=Array.of(null,{c:0,m:100,y:100},{c:100,m:100,y:0},{c:0,m:100,y:0},{c:100,m:100,y:100},{c:0,m:0,y:0},{c:100,m:0,y:100},{c:0,m:0,y:100},{c:100,m:0,y:0});
+let backParam='';
+(()=>{
+  const qs=new URLSearchParams(window.location.search);
+  const pBack=qs.get('back')||'';
+  if(pBack){
+    backParam=pBack;
+    const mapBack={prota:'https://protagonistar.ch',prota_prog:'https://protagonistar.ch',ka2:'https://ka-2.art',loesung:'https://lösung.expert',asynd:'https://a-syndicate.ch'};
+    const bl=document.getElementById('backMainB');
+    const u=mapBack[pBack]||(/^https?:\/\//.test(pBack)?pBack:'index.html');
+    bl.href=u;
+    if(/^https?:\/\//.test(u))bl.target='_top';
+  }
+  const sp=+qs.get('sp'),fl=+qs.get('fl');
+  const pass=new URLSearchParams();
+  if(sp>=1&&sp<=8){pass.set('sp',sp);pass.set('fl',fl>=1&&fl<=18?fl:14);}
+  Array.of('back','profile','opp','goal').forEach(k=>{if(qs.get(k))pass.set(k,qs.get(k));});
+  const qTail=pass.toString()?'?'+pass.toString():'';
+  document.getElementById('toFarbweltB').href='farbwelt.html'+qTail;
+  document.getElementById('toRaumB').href='raum.html'+qTail;
+})();
+
+const palette=new Array();
+for(let sp=1;sp<=8;sp++){
+  const tip=tipCmy.at(sp);
+  for(let fl=1;fl<=18;fl++){
+    const t=fl/18;
+    const c=Math.round((50+(tip.c-50)*t)*10)/10,m=Math.round((50+(tip.m-50)*t)*10)/10,y=Math.round((50+(tip.y-50)*t)*10)/10;
+    const r=Math.round((100-c)*2.55),g=Math.round((100-m)*2.55),b=Math.round((100-y)*2.55);
+    palette.push({sp,fl,c,m,y,r,g,b,css:'rgb('+r+','+g+','+b+')'});
+  }
+}
+
+let wbGain={r:1,g:1,b:1},wbReady=false,camStream=null,camSnapData=null,camWbPt=null,camColPt=null;
+function stopCamStream(){
+  if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null;}
+  document.getElementById('camVid').style.display='none';
+  document.getElementById('camSnapB').style.display='none';
+}
+function redrawCamMarkers(){
+  const c=document.getElementById('camCv');if(!c||!camSnapData)return;
+  const cx2=c.getContext('2d');cx2.putImageData(camSnapData,0,0);
+  const drawPin=(pt,colStr,lbl)=>{
+    if(!pt)return;
+    const r=Math.max(10,Math.round(Math.min(c.width,c.height)*0.025));
+    cx2.save();cx2.strokeStyle=colStr;cx2.lineWidth=Math.max(2,r*0.2);
+    cx2.beginPath();cx2.arc(pt.x,pt.y,r,0,6.28);cx2.stroke();
+    cx2.beginPath();cx2.moveTo(pt.x-r*1.5,pt.y);cx2.lineTo(pt.x+r*1.5,pt.y);cx2.moveTo(pt.x,pt.y-r*1.5);cx2.lineTo(pt.x,pt.y+r*1.5);cx2.stroke();
+    cx2.fillStyle=colStr;cx2.font='bold '+Math.max(12,r)+'px sans-serif';cx2.fillText(lbl,pt.x+r*1.3,pt.y-r*0.5);
+    cx2.restore();
+  };
+  drawPin(camWbPt,'#ffffff','WB');
+  drawPin(camColPt,'#fbbf24','ZIEL');
+}
+
+document.getElementById('camLiveB').onclick=async()=>{
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){alert('Kamera-Direktzugriff nicht verfügbar – bitte Foto wählen.');return;}
+  try{
+    stopCamStream();
+    camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+    const v=document.getElementById('camVid'),c=document.getElementById('camCv');
+    v.srcObject=camStream;v.style.display='block';c.style.display='none';
+    document.getElementById('camSnapB').style.display='inline-flex';
+    document.getElementById('camStep').textContent='Gegenstand zusammen mit weissem Druckerpapier ins Bild halten und „Auslösen“ drücken.';
+  }catch(err){alert('Kamera konnte nicht geöffnet werden: '+err.message);}
+};
+document.getElementById('camSnapB').onclick=()=>{
+  const v=document.getElementById('camVid'),c=document.getElementById('camCv');if(!v.videoWidth)return;
+  c.width=v.videoWidth;c.height=v.videoHeight;
+  const cx2=c.getContext('2d');cx2.drawImage(v,0,0);
+  camSnapData=cx2.getImageData(0,0,c.width,c.height);
+  stopCamStream();c.style.display='block';
+  wbReady=false;wbGain={r:1,g:1,b:1};camWbPt=null;camColPt=null;
+  document.getElementById('camStep').textContent='Schritt 1: Tippe jetzt auf das weisse Druckerpapier im Foto (Weissabgleich).';
+};
+document.getElementById('wbResetB').onclick=()=>{
+  wbGain={r:1,g:1,b:1};wbReady=false;camWbPt=null;camColPt=null;redrawCamMarkers();
+  document.getElementById('camStep').textContent='Schritt 1: Tippe auf das weisse Druckerpapier im Foto (Weissabgleich).';
+};
+document.getElementById('camInp').onchange=e=>{
+  const f=e.target.files&&e.target.files.item(0);if(!f)return;
+  stopCamStream();
+  const img=new Image();
+  img.onload=()=>{
+    const c=document.getElementById('camCv'),cx2=c.getContext('2d');
+    c.style.display='block';c.width=img.width;c.height=img.height;cx2.drawImage(img,0,0);
+    camSnapData=cx2.getImageData(0,0,c.width,c.height);
+    wbReady=false;wbGain={r:1,g:1,b:1};camWbPt=null;camColPt=null;
+    document.getElementById('camStep').textContent='Schritt 1: Tippe jetzt auf das weisse Druckerpapier im Foto (Weissabgleich).';
+    URL.revokeObjectURL(img.src);
+  };
+  img.src=URL.createObjectURL(f);
+};
+
+document.getElementById('camCv').onclick=e=>{
+  const c=document.getElementById('camCv'),r=c.getBoundingClientRect();if(!c.width||!camSnapData)return;
+  const x=Math.floor((e.clientX-r.left)*(c.width/r.width)),y=Math.floor((e.clientY-r.top)*(c.height/r.height));
+  const cx2=c.getContext('2d');cx2.putImageData(camSnapData,0,0);
+  const px=cx2.getImageData(Math.max(0,x-3),Math.max(0,y-3),7,7).data;
+  let sr=0,sg=0,sb=0,cnt=px.length/4;
+  for(let i=0;i<px.length;i+=4){sr+=px.at(i);sg+=px.at(i+1);sb+=px.at(i+2);}
+  sr/=cnt;sg/=cnt;sb/=cnt;
+  if(!wbReady){
+    wbGain={r:245/Math.max(25,sr),g:245/Math.max(25,sg),b:245/Math.max(25,sb)};
+    wbReady=true;camWbPt={x,y};redrawCamMarkers();
+    document.getElementById('camStep').textContent='✓ Weissabgleich aktiv! Schritt 2: Tippe jetzt auf die gewünschte Zielfarbe.';
+    return;
+  }
+  camColPt={x,y};redrawCamMarkers();
+  const cr=Math.min(255,Math.round(sr*wbGain.r)),cg=Math.min(255,Math.round(sg*wbGain.g)),cb=Math.min(255,Math.round(sb*wbGain.b));
+  let best=palette.at(0),bd=1e9;
+  palette.forEach(p=>{const dr=p.r-cr,dg=p.g-cg,db=p.b-cb,ds=dr*dr*0.30+dg*dg*0.59+db*db*0.11;if(ds<bd){bd=ds;best=p;}});
+  const compR=Math.round(best.c*2.55),compG=Math.round(best.m*2.55),compB=Math.round(best.y*2.55);
+  const bq=backParam?('&back='+encodeURIComponent(backParam)):'';
+  document.getElementById('camRes').innerHTML='<div style="display:flex;align-items:center;gap:10px;background:#0f172a;padding:9px 11px;border-radius:9px;border:1px solid #38bdf8;flex-wrap:wrap">'
+    +'<div style="display:flex;gap:4px"><span title="Gemessen" style="width:28px;height:28px;border-radius:6px;background:rgb('+cr+','+cg+','+cb+');border:1px solid #fff"></span>'
+    +'<span title="Protagonistar" style="width:28px;height:28px;border-radius:6px;background:'+best.css+';border:1px solid #fff"></span>'
+    +'<span title="Komplementär" style="width:18px;height:28px;border-radius:6px;background:rgb('+compR+','+compG+','+compB+');border:1px solid #94a3b8"></span></div>'
+    +'<div style="flex:1"><b>Treffer: Bereich '+secNames.at(best.sp)+' · LEVEL '+best.fl+'</b><br>'
+    +'<span style="color:#94a3b8">C'+best.c+' M'+best.m+' Y'+best.y+'% · RGB('+best.r+','+best.g+','+best.b+')</span></div>'
+    +'<a href="farbwelt.html?sp='+best.sp+'&fl='+best.fl+bq+'" class="tbtn on">❖ Im 3D-Stern</a>'
+    +'<a href="raum.html?sp='+best.sp+'&fl='+best.fl+bq+'" class="tbtn">⌂ Im Raum testen</a></div>';
+};
+</script></body></html>
