@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PROTAGONISTAR · Pro Line (Timeline & Ressourcen-Rucksack)</title>
+<style>
+  :root {
+    --bg: #0f1117; --card: #181b24; --border: #2a2f3d; --text: #f1f5f9; --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--text); line-height: 1.5; padding: 16px; max-width: 1120px; margin: 0 auto; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 16px; }
+  h1 { font-size: 1.32rem; letter-spacing: 0.03em; }
+  .sub { color: var(--muted); font-size: 0.88rem; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
+  button, select, input[type="text"], input[type="number"] { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-size: 0.88rem; }
+  button { cursor: pointer; transition: 0.15s; }
+  button:hover { border-color: #64748b; }
+  button.primary { background: #10b981; border-color: #059669; color: #052e16; font-weight: 700; }
+  button.accent { background: #2563eb; border-color: #3b82f6; color: #fff; font-weight: 600; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 18px; }
+  .svg-wrap { background: #12151e; border: 1px solid var(--border); border-radius: 10px; padding: 10px; overflow-x: auto; }
+  .svg-wrap svg { width: 100%; min-width: 680px; height: auto; display: block; }
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 10px; }
+  textarea { width: 100%; min-height: 68px; background: #11131a; color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 9px; font-size: 0.9rem; resize: vertical; }
+  .station-list { display: flex; flex-direction: column; gap: 14px; }
+  .station-card { background: #12151e; border: 1px solid var(--border); border-left: 5px solid #64748b; border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .st-pos { border-left-color: #10b981; }
+  .st-neg { border-left-color: #f43f5e; }
+  .st-mix { border-left-color: #3b82f6; }
+  .st-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+  .ritual-box { background: #181b24; border: 1px dashed #475569; border-radius: 8px; padding: 10px; font-size: 0.85rem; display: flex; flex-direction: column; gap: 6px; }
+  .ritual-check { display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; color: #e2e8f0; }
+  .rucksack-grid { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  .rucksack-tag { background: #064e3b; color: #a7f3d0; border: 1px solid #10b981; padding: 6px 12px; border-radius: 99px; font-size: 0.86rem; font-weight: 600; }
+  .summary-out { background: #11131a; padding: 12px; border-radius: 8px; margin: 10px 0; font-size: 0.88rem; white-space: pre-wrap; border-left: 3px solid #10b981; }
+  @media print {
+    body { background: #fff; color: #000; padding: 0; }
+    .no-print, button, select { display: none !important; }
+    .card, .station-card, .ritual-box, .summary-out { background: #fff; color: #000; border: 1px solid #ccc; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>PROTAGONISTAR · Pro Line</h1>
+    <div class="sub">Lebenslinie & parallele Ressourcen-Spur: Stationen betreten, Kräfte bergen und im Rucksack sichern</div>
+  </div>
+  <div class="toolbar no-print">
+    <a href="https://protagonistar.ch" target="_blank" rel="noopener" style="background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:0.88rem;text-decoration:none">ⓘ Grundlagen ↗</a>
+    <button id="btnDownload" title="Ergebnis als Textdatei herunterladen">Herunterladen (.txt)</button>
+    <button id="btnPrint" title="Pro Line drucken oder als PDF speichern">Drucken / PDF</button>
+    <button id="btnBack">← Zurück</button>
+    <button id="btnReset">Zurücksetzen</button>
+  </div>
+</header>
+
+<section class="card">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+    <strong>1. Parallele Lebens- & Ressourcen-Linie (Geburt → offene Zukunft)</strong>
+    <div class="sub">Aktuelles Alter (für Zukunfts-Horizont): <input type="number" id="currentAge" min="10" max="110" value="40" style="width:65px; text-align:center;" /> Jahre</div>
+  </div>
+  <div class="svg-wrap">
+    <svg id="timelineSvg" viewBox="0 0 920 250" role="img" aria-label="Pro Line Lebenslinie und parallele Ressourcen-Linie"></svg>
+  </div>
+  <p class="sub" style="margin-top:8px; font-size:0.82rem;">Oben: Deine markanten Lebensstationen (Grün = stärkend, Rot = belastend, Blau = Wendepunkt). Unten: Deine daraus gewonnenen Fähigkeiten auf der Ressourcen-Linie.</p>
+</section>
+
+<section class="card no-print">
+  <strong>2. Neuen Lebensabschnitt auf der Timeline setzen</strong>
+  <div class="form-grid" style="margin-top:10px;">
+    <div>
+      <label class="sub">Alter oder Jahr (für Sortierung)</label>
+      <input type="number" id="newTime" placeholder="z. B. 18 oder 2015" style="width:100%;" />
+    </div>
+    <div>
+      <label class="sub">Zeit-Bezeichnung (optional)</label>
+      <input type="text" id="newTimeLabel" placeholder="z. B. Lehrabschluss / 2015" style="width:100%;" />
+    </div>
+    <div>
+      <label class="sub">Charakter des Erlebnisses</label>
+      <select id="newType" style="width:100%;">
+        <option value="pos">Positives / stärkendes Erlebnis</option>
+        <option value="neg">Belastende / schwierige Situation</option>
+        <option value="mix">Wendepunkt / beides</option>
+      </select>
+    </div>
+    <div>
+      <label class="sub">Stärkender Protagonista-Pol</label>
+      <select id="newPole" style="width:100%;"></select>
+    </div>
+  </div>
+  <div class="form-grid">
+    <input type="text" id="newTitle" placeholder="Station / Lebensabschnitt (z. B. Umzug, Neuanfang, Krise gemeistert)..." />
+    <input type="text" id="newResource" placeholder="Erkannte Fähigkeit / Kraft für die Ressourcen-Linie (z. B. Mut, Ausdauer, Abgrenzung)..." />
+  </div>
+  <button id="btnAddStation" class="accent">+ Station auf Timeline setzen</button>
+</section>
+
+<section class="card">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+    <strong>3. Stationen begehen, Ressourcen bergen & Altlasten loslassen</strong>
+    <span id="saveStatus" class="sub">Lokal gespeichert</span>
+  </div>
+  <div id="stationsContainer" class="station-list"></div>
+</section>
+
+<section class="card">
+  <strong>4. Dein Ressourcen-Rucksack (Abgeschlossene Integration)</strong>
+  <p class="sub" style="margin-top:4px;">Sobald du eine Station bewusst begangen und den Abschluss-Haken gesetzt hast, wandert deine gewonnene Stärke fest in deinen Rucksack:</p>
+  <div id="rucksackContainer" class="rucksack-grid"></div>
+  <div id="summaryPreview" class="summary-out"></div>
+  <div class="toolbar no-print">
+    <button id="btnCopy">Rucksack & Linie kopieren</button>
+    <button id="btnToRT" class="primary">Ans Reflecting Team übergeben →</button>
+  </div>
+</section>
+<script>
+const STORAGE_KEY = 'prota_proline_v1';
+const EXPORT_KEY = 'prota_proline_export';
+
+const POLES = [
+  { id: 1, name: '1 Rot · Geniesser', color: '#E30613' },
+  { id: 2, name: '2 Blau · Spezialist', color: '#009FE3' },
+  { id: 3, name: '3 Magenta · Inszenierer', color: '#D946EF' },
+  { id: 4, name: '4 Schwarz · Bewahrer', color: '#475569' },
+  { id: 5, name: '5 Weiss · Optimierer', color: '#CBD5E1' },
+  { id: 6, name: '6 Grün · Mitstreiter', color: '#10B981' },
+  { id: 7, name: '7 Gelb · Kreativer', color: '#FACC15' },
+  { id: 8, name: '8 Cyan · Leader', color: '#06B6D4' }
+];
+
+const params = new URLSearchParams(window.location.search);
+const backMap = { prota: 'https://protagonistar.ch', prota_prog: 'https://protagonistar.ch', ka2: 'https://ka-2.art', loesung: 'https://lösung.expert', asynd: 'https://a-syndicate.ch' };
+const backParam = params.get('back') || '';
+const backUrl = backMap[backParam] || (/^https?:\/\/|\.html$/.test(backParam) ? backParam : 'index.html');
+
+function cleanCH(str) { return (str || '').replace(/ß/g, 'ss'); }
+
+let state = {
+  currentAge: 40,
+  stations: [
+    {
+      id: 101, sortVal: 16, timeLabel: 'Alter 16', type: 'pos', poleId: 7,
+      title: 'Erstes eigenes Projekt erfolgreich umgesetzt',
+      notes: 'Ich habe gemerkt, dass ich andere mit einer Idee begeistern kann.',
+      resource: 'Kreativer Mut & Eigeninitiative', integrated: true
+    },
+    {
+      id: 102, sortVal: 29, timeLabel: 'Alter 29', type: 'neg', poleId: 4,
+      title: 'Beruflicher Umbruch & hohe Belastung',
+      notes: 'Eine intensive Phase, in der ich gelernt habe, klare Grenzen zu ziehen.',
+      resource: 'Abgrenzungsfähigkeit & Krisenfestigkeit', integrated: false
+    }
+  ]
+};
+
+function renderTimelineSvg() {
+  const svg = document.getElementById('timelineSvg');
+  const sorted = [...state.stations].sort((a, b) => a.sortVal - b.sortVal);
+  const startX = 75, endX = 855, lifeY = 75, resY = 175;
+  let html = '';
+
+  // Obere Linie: Lebenslinie (Geburt bis weit in die Zukunft)
+  html += `<line x1="${startX}" y1="${lifeY}" x2="${endX + 35}" y2="${lifeY}" stroke="#64748b" stroke-width="3"/>`;
+  html += `<polygon points="${endX + 45},${lifeY} ${endX + 30},${lifeY - 6} ${endX + 30},${lifeY + 6}" fill="#64748b"/>`;
+  html += `<circle cx="${startX}" cy="${lifeY}" r="8" fill="#f8fafc"/>`;
+  html += `<text x="${startX}" y="${lifeY - 16}" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="700">GEBURT</text>`;
+  html += `<text x="${endX + 35}" y="${lifeY - 16}" text-anchor="end" fill="#94a3b8" font-size="11" font-weight="600">WEIT IN DIE ZUKUNFT →</text>`;
+
+  // Untere Linie: Parallele Ressourcen-Linie & Rucksack am Ende
+  html += `<line x1="${startX}" y1="${resY}" x2="${endX}" y2="${resY}" stroke="#10b981" stroke-width="3" stroke-dasharray="6,4"/>`;
+  html += `<text x="${startX}" y="${resY + 24}" text-anchor="start" fill="#10b981" font-size="11" font-weight="700">PARALLELE RESSOURCEN-LINIE</text>`;
+
+  // Rucksack-Symbol rechts
+  html += `<rect x="${endX}" y="${resY - 18}" width="54" height="36" rx="8" fill="#064e3b" stroke="#10b981" stroke-width="2"/>`;
+  html += `<text x="${endX + 27}" y="${resY + 4}" text-anchor="middle" fill="#a7f3d0" font-size="10" font-weight="800">RUCKSACK</text>`;
+
+  // Heute-Markierung (ca. bei 68 % der Achse, damit viel Zukunft rechts bleibt)
+  const todayX = 630;
+  html += `<line x1="${todayX}" y1="35" x2="${todayX}" y2="210" stroke="#3b82f6" stroke-width="1.5" stroke-dasharray="3,3"/>`;
+  html += `<text x="${todayX}" y="26" text-anchor="middle" fill="#60a5fa" font-size="10" font-weight="700">HEUTE (${state.currentAge} J.)</text>`;
+
+  // Stationen & Verbindungen zur Ressourcen-Linie
+  const usableWidth = todayX - startX - 45;
+  sorted.forEach((st, idx) => {
+    const ratio = sorted.length === 1 ? 0.5 : (idx + 0.5) / sorted.length;
+    const x = startX + 30 + ratio * usableWidth;
+    const evColor = st.type === 'pos' ? '#10b981' : st.type === 'neg' ? '#f43f5e' : '#3b82f6';
+    const pole = POLES.find(p => p.id === st.poleId) || POLES[0];
+
+    html += `<line x1="${x}" y1="${lifeY}" x2="${x}" y2="${resY}" stroke="${st.integrated ? '#10b981' : '#475569'}" stroke-width="1.8"/>`;
+    html += `<circle cx="${x}" cy="${lifeY}" r="8" fill="${evColor}" stroke="#0f1117" stroke-width="2"/>`;
+    html += `<text x="${x}" y="${lifeY - 14}" text-anchor="middle" fill="#e2e8f0" font-size="10" font-weight="600">${cleanCH(st.timeLabel || st.sortVal)}</text>`;
+
+    html += `<circle cx="${x}" cy="${resY}" r="8" fill="${pole.color}" stroke="${st.integrated ? '#fff' : '#0f1117'}" stroke-width="2"/>`;
+    const shortRes = cleanCH(st.resource || 'Kraft').slice(0, 18);
+    html += `<text x="${x}" y="${resY + 22}" text-anchor="middle" fill="#cbd5e1" font-size="9.5">${shortRes}</text>`;
+  });
+
+  svg.innerHTML = html;
+}
+function init() {
+  const poleSel = document.getElementById('newPole');
+  poleSel.innerHTML = POLES.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (saved && Array.isArray(saved.stations)) state = { ...state, ...saved };
+  } catch (e) {}
+
+  document.getElementById('currentAge').value = state.currentAge;
+  render();
+}
+
+function renderStations() {
+  const container = document.getElementById('stationsContainer');
+  state.stations.sort((a, b) => a.sortVal - b.sortVal);
+
+  if (!state.stations.length) {
+    container.innerHTML = '<p class="sub">Noch keine Stationen erfasst. Setze oben deinen ersten Lebensabschnitt auf die Timeline.</p>';
+    return;
+  }
+
+  container.innerHTML = state.stations.map((st, idx) => {
+    const cls = st.type === 'pos' ? 'st-pos' : st.type === 'neg' ? 'st-neg' : 'st-mix';
+    const guideText = st.type === 'neg'
+      ? 'Anleitung: Betritt diese belastende Situation innerlich noch einmal, erkenne die Fähigkeit, mit der du sie überstanden hast – und lass alles Belastende bewusst dort zurück.'
+      : 'Anleitung: Betritt diese stärkende Situation noch einmal, spüre die Kraft, die du gewonnen hast – und nimm sie bewusst als Ressource mit.';
+    const checkLabel = st.type === 'neg'
+      ? 'Belastung in der Vergangenheit zurückgelassen & gewonnene Fähigkeit auf die Ressourcen-Linie gelegt'
+      : 'Stärke bewusst aufgenommen & auf die parallele Ressourcen-Linie gelegt';
+
+    return `<div class="station-card ${cls}">
+      <div class="st-head">
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; flex:1;">
+          <input type="text" data-tlabel="${idx}" value="${cleanCH(st.timeLabel)}" style="width:115px; font-weight:700;" title="Zeitpunkt" />
+          <input type="text" data-title="${idx}" value="${cleanCH(st.title)}" style="flex:1; min-width:200px; font-weight:600;" placeholder="Station / Erlebnis..." />
+          <select data-type="${idx}">
+            <option value="pos" ${st.type==='pos'?'selected':''}>Positiv</option>
+            <option value="neg" ${st.type==='neg'?'selected':''}>Belastend</option>
+            <option value="mix" ${st.type==='mix'?'selected':''}>Wendepunkt</option>
+          </select>
+          <select data-pole="${idx}">
+            ${POLES.map(p => `<option value="${p.id}" ${p.id===st.poleId?'selected':''}>${p.name}</option>`).join('')}
+          </select>
+        </div>
+        <button data-del="${idx}" class="no-print" title="Station löschen">✕</button>
+      </div>
+      <textarea data-notes="${idx}" placeholder="Was ist damals geschehen? Wie hast du die Situation gemeistert?">${cleanCH(st.notes)}</textarea>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+        <strong style="font-size:0.86rem; color:#10b981;">Ressource / Fähigkeit:</strong>
+        <input type="text" data-res="${idx}" value="${cleanCH(st.resource)}" style="flex:1; min-width:220px;" placeholder="Welche Kraft oder Fähigkeit wurde hier sichtbar?" />
+      </div>
+      <div class="ritual-box">
+        <span class="sub">${guideText}</span>
+        <label class="ritual-check">
+          <input type="checkbox" data-int="${idx}" ${st.integrated ? 'checked' : ''} />
+          <span>${checkLabel}</span>
+        </label>
+      </div>
+    </div>`;
+  }).join('');
+
+  container.querySelectorAll('[data-tlabel]').forEach(el => el.oninput = e => { state.stations[e.target.dataset.tlabel].timeLabel = cleanCH(e.target.value); save(); });
+  container.querySelectorAll('[data-title]').forEach(el => el.oninput = e => { state.stations[e.target.dataset.title].title = cleanCH(e.target.value); save(); });
+  container.querySelectorAll('[data-type]').forEach(el => el.onchange = e => { state.stations[e.target.dataset.type].type = e.target.value; render(); });
+  container.querySelectorAll('[data-pole]').forEach(el => el.onchange = e => { state.stations[e.target.dataset.pole].poleId = Number(e.target.value); render(); });
+  container.querySelectorAll('[data-notes]').forEach(el => el.oninput = e => { state.stations[e.target.dataset.notes].notes = cleanCH(e.target.value); save(); });
+  container.querySelectorAll('[data-res]').forEach(el => el.oninput = e => { state.stations[e.target.dataset.res].resource = cleanCH(e.target.value); save(); });
+  container.querySelectorAll('[data-int]').forEach(el => el.onchange = e => { state.stations[e.target.dataset.int].integrated = e.target.checked; render(); });
+  container.querySelectorAll('[data-del]').forEach(el => el.onclick = e => { state.stations.splice(Number(e.target.dataset.del), 1); render(); });
+}
+function renderRucksack() {
+  const rBox = document.getElementById('rucksackContainer');
+  const integrated = state.stations.filter(s => s.integrated && s.resource.trim());
+
+  if (!integrated.length) {
+    rBox.innerHTML = '<span class="sub">Noch keine Ressourcen im Rucksack – schliesse oben eine Station mit dem Haken ab.</span>';
+  } else {
+    rBox.innerHTML = integrated.map(s => {
+      const pole = POLES.find(p => p.id === s.poleId);
+      const pName = pole ? pole.name.split(' · ')[1] : '';
+      return `<span class="rucksack-tag">🎒 ${cleanCH(s.resource)} (${cleanCH(s.timeLabel)} · ${pName})</span>`;
+    }).join('');
+  }
+}
+
+function buildSummary() {
+  const lines = ['PRO LINE · Lebenslinie & Ressourcen-Rucksack'];
+  state.stations.forEach(s => {
+    const status = s.integrated ? 'Im Rucksack' : 'Offen';
+    lines.push(`• [${s.timeLabel}] ${s.title} → Ressource: ${s.resource || 'noch offen'} (${status})`);
+  });
+  const packed = state.stations.filter(s => s.integrated && s.resource.trim()).map(s => s.resource.trim());
+  if (packed.length) {
+    lines.push('\nGesammelte Kräfte im Rucksack: ' + packed.join(', '));
+  }
+  return lines.join('\n');
+}
+
+function save() {
+  state.currentAge = Number(document.getElementById('currentAge').value) || 40;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  const summary = buildSummary();
+  localStorage.setItem(EXPORT_KEY, summary);
+  document.getElementById('summaryPreview').textContent = summary;
+  document.getElementById('saveStatus').textContent = 'Gespeichert · ' + new Date().toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' });
+  renderTimelineSvg();
+  renderRucksack();
+}
+
+function render() {
+  renderStations();
+  save();
+}
+
+document.getElementById('btnAddStation').onclick = () => {
+  const rawTime = Number(document.getElementById('newTime').value);
+  const sortVal = isNaN(rawTime) || !document.getElementById('newTime').value ? state.stations.length + 1 : rawTime;
+  const timeLabel = cleanCH(document.getElementById('newTimeLabel').value).trim() || (rawTime ? `Alter/Jahr ${rawTime}` : `Station ${state.stations.length + 1}`);
+  const title = cleanCH(document.getElementById('newTitle').value).trim();
+  const resource = cleanCH(document.getElementById('newResource').value).trim();
+
+  if (!title) return alert('Bitte gib mindestens einen Titel für den Lebensabschnitt ein.');
+
+  state.stations.push({
+    id: Date.now(),
+    sortVal,
+    timeLabel,
+    type: document.getElementById('newType').value,
+    poleId: Number(document.getElementById('newPole').value),
+    title,
+    notes: '',
+    resource,
+    integrated: false
+  });
+
+  document.getElementById('newTime').value = '';
+  document.getElementById('newTimeLabel').value = '';
+  document.getElementById('newTitle').value = '';
+  document.getElementById('newResource').value = '';
+  render();
+};
+
+document.getElementById('currentAge').oninput = save;
+document.getElementById('btnPrint').onclick = () => window.print();
+document.getElementById('btnBack').onclick = () => {
+  if (/^https?:\/\//.test(backUrl) && window.top) window.top.location.href = backUrl;
+  else window.location.href = backUrl;
+};
+
+document.getElementById('btnDownload').onclick = () => {
+  const blob = new Blob([buildSummary()], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'protagonistar-pro-line-rucksack.txt';
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+
+document.getElementById('btnCopy').onclick = () => {
+  navigator.clipboard.writeText(buildSummary());
+  document.getElementById('saveStatus').textContent = 'Rucksack & Linie kopiert!';
+};
+
+document.getElementById('btnReset').onclick = () => {
+  if (!confirm('Alle Stationen und den Ressourcen-Rucksack wirklich zurücksetzen?')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  localStorage.removeItem(EXPORT_KEY);
+  location.reload();
+};
+
+document.getElementById('btnToRT').onclick = () => {
+  save();
+  const rtParams = new URLSearchParams();
+  rtParams.set('back', 'pro-line.html');
+  if (params.get('profile')) rtParams.set('profile', params.get('profile'));
+  if (params.get('opp')) rtParams.set('opp', params.get('opp'));
+  rtParams.set('goal', buildSummary().slice(0, 1400));
+  window.location.href = 'reflecting-team.html?' + rtParams.toString();
+};
+
+init();
+</script>
+</body>
+</html>
