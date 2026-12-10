@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PROTAGONISTAR · Step by Step</title>
+<style>
+  :root {
+    --bg: #0f1117; --card: #181b24; --border: #2a2f3d; --text: #f1f5f9; --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--text); line-height: 1.5; padding: 16px; max-width: 1080px; margin: 0 auto; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 16px; }
+  h1 { font-size: 1.35rem; letter-spacing: 0.03em; }
+  .sub { color: var(--muted); font-size: 0.9rem; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
+  button, select, input[type="text"] { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 13px; font-size: 0.9rem; cursor: pointer; transition: 0.15s; }
+  button:hover { border-color: #64748b; }
+  button.primary { background: #10b981; border-color: #059669; color: #052e16; font-weight: 700; }
+  .context-box { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .context-box input { flex: 1; min-width: 240px; cursor: text; }
+  .visual-wrap { background: #141720; border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 18px; }
+  .visual-wrap svg { width: 100%; height: auto; max-height: 270px; display: block; border-radius: 8px; background: #1e222d; }
+  .steps-list { display: flex; flex-direction: column; gap: 14px; margin-bottom: 20px; }
+  .step-card { background: var(--card); border: 1px solid var(--border); border-left: 6px solid #64748b; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .step-top { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+  .step-num { font-weight: 800; font-size: 0.95rem; padding: 3px 10px; border-radius: 99px; background: #11131a; }
+  .step-title { flex: 1; min-width: 200px; font-weight: 600; cursor: text; }
+  .pole-hint { font-size: 0.84rem; color: var(--muted); background: #11131a; padding: 8px 10px; border-radius: 8px; }
+  textarea { width: 100%; min-height: 82px; background: #11131a; color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-size: 0.92rem; resize: vertical; }
+  .summary-box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+  .summary-out { background: #11131a; padding: 12px; border-radius: 8px; margin: 10px 0; font-size: 0.9rem; white-space: pre-wrap; border-left: 3px solid #10b981; }
+</style>
+</head>
+
+<body>
+<header>
+  <div>
+    <h1>PROTAGONISTAR · Step by Step</h1>
+    <div class="sub">Meilensteine planen und jedem Abschnitt die passende Protagonista-Energie zuordnen</div>
+  </div>
+  <div class="toolbar">
+    <a href="https://protagonistar.ch" target="_blank" rel="noopener" style="background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 13px;font-size:0.9rem;text-decoration:none">ⓘ Grundlagen ↗</a>
+    <button id="btnBack" title="Zurück zur vorherigen Ansicht">← Zurück</button>
+    <button id="btnReset" title="Alle Etappen zurücksetzen">Zurücksetzen</button>
+  </div>
+</header>
+
+<div class="context-box">
+  <select id="modeSelect" aria-label="Einsatzbereich">
+    <option value="Projekt">Projektmanagement</option>
+    <option value="Persönlich">Persönliches Ziel</option>
+  </select>
+  <input type="text" id="goalInput" placeholder="Projekt- oder Zieltitel eintragen (wird automatisch aus Rampe/SWOT übernommen, falls vorhanden)..." />
+  <button id="btnAddStep">+ Meilenstein</button>
+</div>
+
+<div class="visual-wrap">
+  <svg id="roadSvg" viewBox="0 0 800 320" role="img" aria-label="Step by Step Meilenstein-Pfad mit Farbsektoren"></svg>
+  <div class="sub" style="margin-top:6px; font-size:0.82rem;">Klicke auf einen Meilenstein auf dem Weg, um direkt zur entsprechenden Etappe zu springen.</div>
+</div>
+
+<main id="stepsContainer" class="steps-list"></main>
+
+<section class="summary-box">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+    <strong>Etappenplan & Übergabe</strong>
+    <span id="saveStatus" class="sub">Lokal gespeichert</span>
+  </div>
+  <div id="summaryPreview" class="summary-out"></div>
+  <div class="toolbar">
+    <button id="btnCopy">Etappenplan kopieren</button>
+    <button id="btnToRT" class="primary">Ans Reflecting Team übergeben →</button>
+  </div>
+</section>
+<script>
+const STORAGE_KEY = 'prota_step_v1';
+const EXPORT_KEY = 'prota_step_export';
+
+const POLES = [
+  { id: 4, name: '4 Schwarz · Bewahrer', color: '#334155', focus: 'Sicherheit, Regeln, Risiken prüfen & Bestehendes schützen.' },
+  { id: 1, name: '1 Rot · Geniesser', color: '#E30613', focus: 'Lust, Energie, Motivation & Sinnlichkeit im Tun spüren.' },
+  { id: 8, name: '8 Cyan · Leader', color: '#1D4ED8', focus: 'Richtung vorgeben, entscheiden & Verantwortung übernehmen.' },
+  { id: 6, name: '6 Grün · Mitstreiter', color: '#10B981', focus: 'Team einbinden, Vertrauen pflegen & gemeinsam tragen.' },
+  { id: 7, name: '7 Gelb · Kreativer', color: '#EAB308', focus: 'Neue Ideen zulassen, querdenken & Spielräume nutzen.' },
+  { id: 3, name: '3 Magenta · Inszenierer', color: '#D946EF', focus: 'Sichtbarkeit schaffen, begeistern & Wirkung nach aussen zeigen.' },
+  { id: 2, name: '2 Blau · Spezialist', color: '#009FE3', focus: 'Fachliche Tiefe, Präzision, Daten & saubere Analyse.' },
+  { id: 5, name: '5 Weiss · Optimierer', color: '#A8A29E', focus: 'Abläufe vereinfachen, Ballast abwerfen & Feinschliff.' }
+];
+
+const STATUS_LIST = ['Offen', 'Aktiv', 'Stop/Go-Check', 'Erreicht'];
+
+const params = new URLSearchParams(window.location.search);
+const backMap = { prota: 'https://protagonistar.ch', prota_prog: 'https://protagonistar.ch', ka2: 'https://ka-2.art', loesung: 'https://lösung.expert', asynd: 'https://a-syndicate.ch' };
+const backParam = params.get('back') || '';
+const backUrl = backMap[backParam] || (/^https?:\/\/|\.html$/.test(backParam) ? backParam : 'index.html');
+
+function cleanCH(str) { return (str || '').replace(/ß/g, 'ss'); }
+
+let state = {
+  mode: 'Projekt',
+  goal: '',
+  steps: [
+    { id: 1, title: 'Start & Rahmen klären', poleId: 4, status: 'Aktiv', desc: '' },
+    { id: 2, title: 'Ideen & Konzept entwickeln', poleId: 7, status: 'Offen', desc: '' },
+    { id: 3, title: 'Fachliche Ausarbeitung', poleId: 2, status: 'Offen', desc: '' },
+    { id: 4, title: 'Umsetzung im Team', poleId: 6, status: 'Offen', desc: '' },
+    { id: 5, title: 'Abschluss & Wirkung', poleId: 3, status: 'Offen', desc: '' }
+  ]
+};
+
+function renderSvg() {
+  const svg = document.getElementById('roadSvg');
+  const count = state.steps.length;
+  const ox = 780, oy = 315;
+  let html = '';
+
+  const pts = state.steps.map((_, i) => {
+    const t = count <= 1 ? 0.5 : i / (count - 1);
+    const x = 140 + Math.pow(t, 0.85) * 610;
+    const y = 265 - Math.sin(t * Math.PI * 0.52) * 185;
+    return { x, y };
+  });
+
+  for (let i = 0; i < pts.length; i++) {
+    const p1 = pts[i];
+    const p2 = i < pts.length - 1 ? pts[i + 1] : { x: 775, y: 72 };
+    const pole = POLES.find(p => p.id === state.steps[i].poleId) || POLES[0];
+    html += `<polygon points="${ox},${oy} ${p1.x},${p1.y} ${p2.x},${p2.y}" fill="${pole.color}" opacity="0.88" />`;
+  }
+
+  html += `<path d="M 40 315 Q 250 130 775 72 Q 720 45 640 32 Q 590 22 680 8" fill="none" stroke="#cbd5e1" stroke-width="26" stroke-linecap="round" opacity="0.25"/>`;
+  html += `<path d="M 55 315 Q 260 138 775 74" fill="none" stroke="#e2e8f0" stroke-width="3" stroke-dasharray="6,6" opacity="0.6"/>`;
+
+  pts.forEach((pt, idx) => {
+    const st = state.steps[idx];
+    const pole = POLES.find(p => p.id === st.poleId) || POLES[0];
+    const h = 26 - idx * 1.1;
+    const done = st.status === 'Erreicht' ? '#10b981' : '#e2e8f0';
+    html += `
+      <g style="cursor:pointer" onclick="scrollToStep(${idx})">
+        <rect x="${pt.x - 6}" y="${pt.y - h}" width="12" height="${h}" rx="2" fill="${done}" stroke="#0f1117" stroke-width="1.5"/>
+        <circle cx="${pt.x}" cy="${pt.y - h - 8}" r="9" fill="${pole.color}" stroke="#fff" stroke-width="1.5"/>
+        <text x="${pt.x}" y="${pt.y - h - 4}" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">${idx + 1}</text>
+      </g>`;
+  });
+  svg.innerHTML = html;
+}
+
+window.scrollToStep = (idx) => {
+  const el = document.getElementById('step-card-' + idx);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+};
+
+function init() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (saved && Array.isArray(saved.steps) && saved.steps.length) state = { ...state, ...saved };
+  } catch (e) {}
+
+  const urlGoal = params.get('goal');
+  const rampeExport = localStorage.getItem('prota_rampe_export');
+  if (urlGoal && !state.goal) state.goal = cleanCH(urlGoal.split('\n')[0]);
+  else if (rampeExport && !state.goal) state.goal = cleanCH(rampeExport.split('\n')[0]);
+
+  document.getElementById('modeSelect').value = state.mode;
+  document.getElementById('goalInput').value = state.goal;
+  render();
+}
+
+function buildSummary() {
+  const head = `Step by Step (${state.mode})${state.goal ? ': ' + state.goal : ''}`;
+  const lines = [head];
+  state.steps.forEach((s, i) => {
+    const pole = POLES.find(p => p.id === s.poleId) || POLES[0];
+    const pShort = pole.name.split(' · ')[1];
+    const title = cleanCH(s.title).trim() || `Etappe ${i + 1}`;
+    const desc = cleanCH(s.desc).trim();
+    lines.push(`${i + 1}. ${title} [${pShort} · ${s.status}]${desc ? ': ' + desc : ''}`);
+  });
+  return lines.join('\n');
+}
+
+function save() {
+  state.mode = document.getElementById('modeSelect').value;
+  state.goal = cleanCH(document.getElementById('goalInput').value);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  const summary = buildSummary();
+  localStorage.setItem(EXPORT_KEY, summary);
+  document.getElementById('summaryPreview').textContent = summary;
+  document.getElementById('saveStatus').textContent = 'Gespeichert · ' + new Date().toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' });
+  renderSvg();
+}
+
+function render() {
+  const container = document.getElementById('stepsContainer');
+  container.innerHTML = '';
+
+  state.steps.forEach((st, idx) => {
+    const pole = POLES.find(p => p.id === st.poleId) || POLES[0];
+    const card = document.createElement('div');
+    card.className = 'step-card';
+    card.id = 'step-card-' + idx;
+    card.style.borderLeftColor = pole.color;
+
+    card.innerHTML = `
+      <div class="step-top">
+        <span class="step-num" style="color:${pole.color}">Meilenstein ${idx + 1}</span>
+        <input type="text" class="step-title" data-idx="${idx}" value="${cleanCH(st.title)}" placeholder="Titel dieses Abschnitts..." />
+        <select data-pole="${idx}" aria-label="Protagonista-Pol">
+          ${POLES.map(p => `<option value="${p.id}" ${p.id === st.poleId ? 'selected' : ''}>${p.name}</option>`).join('')}
+        </select>
+        <select data-status="${idx}" aria-label="Status">
+          ${STATUS_LIST.map(s => `<option value="${s}" ${s === st.status ? 'selected' : ''}>${s}</option>`).join('')}
+        </select>
+        ${state.steps.length > 1 ? `<button data-del="${idx}" title="Meilenstein entfernen">✕</button>` : ''}
+      </div>
+      <div class="pole-hint"><strong>Fokus ${pole.name}:</strong> ${pole.focus}</div>
+      <textarea data-desc="${idx}" placeholder="Was genau passiert in diesem Abschnitt? Worauf achtest du besonders?">${cleanCH(st.desc)}</textarea>
+    `;
+    container.appendChild(card);
+  });
+
+  container.querySelectorAll('.step-title').forEach(inp => inp.oninput = e => {
+    state.steps[e.target.dataset.idx].title = cleanCH(e.target.value);
+    save();
+  });
+  container.querySelectorAll('select[data-pole]').forEach(sel => sel.onchange = e => {
+    state.steps[e.target.dataset.pole].poleId = Number(e.target.value);
+    render();
+  });
+  container.querySelectorAll('select[data-status]').forEach(sel => sel.onchange = e => {
+    state.steps[e.target.dataset.status].status = e.target.value;
+    save();
+  });
+  container.querySelectorAll('textarea[data-desc]').forEach(ta => ta.oninput = e => {
+    state.steps[e.target.dataset.desc].desc = cleanCH(e.target.value);
+    save();
+  });
+  container.querySelectorAll('button[data-del]').forEach(btn => btn.onclick = e => {
+    state.steps.splice(Number(e.target.dataset.del), 1);
+    render();
+  });
+
+  save();
+}
+
+document.getElementById('btnAddStep').onclick = () => {
+  if (state.steps.length >= 12) return alert('Maximal 12 Meilensteine möglich.');
+  const nextPole = POLES[state.steps.length % POLES.length].id;
+  state.steps.push({ id: Date.now(), title: `Etappe ${state.steps.length + 1}`, poleId: nextPole, status: 'Offen', desc: '' });
+  render();
+};
+
+document.getElementById('modeSelect').onchange = save;
+document.getElementById('goalInput').oninput = save;
+document.getElementById('btnBack').onclick = () => {
+  if (/^https?:\/\//.test(backUrl) && window.top) window.top.location.href = backUrl;
+  else window.location.href = backUrl;
+};
+
+document.getElementById('btnReset').onclick = () => {
+  if (!confirm('Alle Meilensteine und Beschreibungen wirklich zurücksetzen?')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  localStorage.removeItem(EXPORT_KEY);
+  location.reload();
+};
+
+document.getElementById('btnCopy').onclick = () => {
+  navigator.clipboard.writeText(buildSummary());
+  document.getElementById('saveStatus').textContent = 'Etappenplan kopiert!';
+};
+
+document.getElementById('btnToRT').onclick = () => {
+  save();
+  const rtParams = new URLSearchParams();
+  rtParams.set('back', 'pro-step-by-step.html');
+  if (params.get('profile')) rtParams.set('profile', params.get('profile'));
+  if (params.get('opp')) rtParams.set('opp', params.get('opp'));
+  rtParams.set('goal', buildSummary().slice(0, 1400));
+  window.location.href = 'reflecting-team.html?' + rtParams.toString();
+};
+
+init();
+</script>
+</body>
+</html>
+
