@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PROTAGONISTAR · Energie-, Bedürfnis- & Zeit-Bilanz</title>
+<style>
+  :root {
+    --bg: #0f1117; --card: #181b24; --border: #2a2f3d; --text: #f1f5f9; --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--text); line-height: 1.45; padding: 16px; max-width: 1120px; margin: 0 auto; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 16px; }
+  h1 { font-size: 1.3rem; letter-spacing: 0.03em; }
+  .sub { color: var(--muted); font-size: 0.88rem; }
+  .toolbar, .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  button, select, input[type="text"], input[type="number"] { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 7px 11px; font-size: 0.88rem; }
+  button { cursor: pointer; transition: 0.15s; }
+  button:hover { border-color: #64748b; }
+  button.active { background: #2563eb; border-color: #3b82f6; font-weight: 600; }
+  button.primary { background: #10b981; border-color: #059669; color: #052e16; font-weight: 700; }
+  .context-box { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .context-box input[type="text"] { flex: 1; min-width: 240px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 18px; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { color: var(--muted); font-weight: 600; }
+  .num-inp { width: 68px; text-align: right; }
+  .need-inp { width: 58px; text-align: center; font-weight: 700; border-radius: 6px; padding: 5px 6px; }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 0.78rem; font-weight: 700; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+  .axis-row { margin-bottom: 14px; }
+  .axis-labels { display: flex; justify-content: space-between; font-size: 0.84rem; margin-bottom: 4px; font-weight: 600; }
+  .axis-bar { height: 22px; border-radius: 99px; overflow: hidden; display: flex; border: 1px solid var(--border); }
+  input[type="range"] { width: 100%; accent-color: #3b82f6; cursor: pointer; }
+  .dilts-layer { padding: 10px 12px; border-radius: 8px; margin-bottom: 8px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+  .dilts-layer input { flex: 1; min-width: 220px; background: rgba(15,17,23,0.75); }
+  .summary-out { background: #11131a; padding: 12px; border-radius: 8px; margin: 10px 0; font-size: 0.88rem; white-space: pre-wrap; border-left: 3px solid #10b981; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>PROTAGONISTAR · Energie-, Bedürfnis- & Zeit-Bilanz</h1>
+    <div class="sub">Wache Zeit, 8 Bedürfnisse (Oktaeder), Pol-Energie & Wirkungs-Ebenen aufeinander abstimmen</div>
+  </div>
+  <div class="toolbar" style="margin:0">
+    <a href="https://protagonistar.ch" target="_blank" rel="noopener" style="background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px 11px;font-size:0.88rem;text-decoration:none">ⓘ Grundlagen ↗</a>
+    <button id="btnBack" title="Zurück zur vorherigen Ansicht">← Zurück</button>
+    <button id="btnReset" title="Alle Werte zurücksetzen">Zurücksetzen</button>
+  </div>
+</header>
+
+<div class="context-box">
+  <select id="evalMode">
+    <option value="satisfaction">Bewertung: Persönliche Zufriedenheit (%)</option>
+    <option value="goal">Bewertung: Beitrag zum Ziel / Vorsatz (%)</option>
+  </select>
+  <input type="text" id="goalInput" placeholder="Optionales Ziel / Vorsatz (wird aus Rampe/SWOT übernommen, falls vorhanden)..." />
+  <label class="sub">100 % Wach-Zeit/Woche: <input type="number" id="maxHours" class="num-inp" min="20" max="140" value="84" /> h</label>
+</div>
+
+<div class="tabs">
+  <button id="tabTime" class="active">1. Zeit-Bilanz</button>
+  <button id="tabNeeds">2. Bedürfnis-Bilanz (Oktaeder)</button>
+  <button id="tabEnergy">3. Energie-Bilanz (4 Achsen)</button>
+  <button id="tabDilts">4. Wirkungs-Ebenen (Dilts)</button>
+</div>
+
+<main id="viewContainer"></main>
+
+<section class="card">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+    <strong>Gesamt-Auswertung & Übergabe</strong>
+    <span id="saveStatus" class="sub">Lokal gespeichert</span>
+  </div>
+  <div id="summaryPreview" class="summary-out"></div>
+  <div class="toolbar" style="margin:0">
+    <button id="btnCopy">Bilanz kopieren</button>
+    <button id="btnToRT" class="primary">Ans Reflecting Team übergeben →</button>
+  </div>
+</section>
+<script>
+const STORAGE_KEY = 'prota_bilanzen_v1';
+const EXPORT_KEY = 'prota_bilanzen_export';
+
+const NEEDS = [
+  { id: 4, name: 'Verwurzelung', sub: 'Regeln, Werte, Sicherheit', bg: '#334155', fg: '#fff' },
+  { id: 1, name: 'Geborgenheit', sub: 'Nahrung, Schutz, Zuwendung', bg: '#E30613', fg: '#fff' },
+  { id: 8, name: 'Symbiose', sub: 'Berufung, Aufgabe, Partnerschaft', bg: '#06B6D4', fg: '#083344' },
+  { id: 6, name: 'Zugehörigkeit', sub: 'Freundschaft, Team, Gruppe', bg: '#10B981', fg: '#052e16' },
+  { id: 3, name: 'Anerkennung', sub: 'Wertschätzung, Status, Profil', bg: '#D946EF', fg: '#fff' },
+  { id: 7, name: 'Freiheit', sub: 'Flexibilität, Wahl, Vielseitigkeit', bg: '#FACC15', fg: '#111' },
+  { id: 2, name: 'Einfluss', sub: 'Wirkung, Führung, Verantwortung', bg: '#009FE3', fg: '#fff' },
+  { id: 5, name: 'Transzendenz', sub: 'Ideologie, Vision, Wandlung', bg: '#F8FAFC', fg: '#0f172a' }
+];
+
+const DILTS = [
+  { level: 'Ziel & Sinn', desc: 'Vision, Ideologie, Ausrichtung', bg: '#F8FAFC', fg: '#0f172a' },
+  { level: 'Anspruch', desc: 'Forderung, Erwartung, Verlangen', bg: '#009FE3', fg: '#fff' },
+  { level: 'Motivation', desc: 'Begeisterung, Anreiz, Möglichkeiten', bg: '#FACC15', fg: '#111' },
+  { level: 'Identität', desc: 'Identifikation, Besonderheit, Einzigartigkeit', bg: '#D946EF', fg: '#fff' },
+  { level: 'Orientierung', desc: 'Markt, Gruppierung, Organisation, Peer', bg: '#10B981', fg: '#052e16' },
+  { level: 'Fähigkeiten', desc: 'Know-how, Kompetenzen, Soft Skills', bg: '#1E1B4B', fg: '#fff' },
+  { level: 'Ressourcen', desc: 'Energie, Versorgung, Infrastruktur, Finanzen', bg: '#E30613', fg: '#fff' },
+  { level: 'Werte & Glaubenssätze', desc: 'Bewährtes, Tradition, Regeln, Vorgaben', bg: '#334155', fg: '#fff' },
+  { level: 'Umwelt', desc: 'Kontext, Umstände, Situation, Zeitgeist', bg: '#64748B', fg: '#fff' }
+];
+
+const ACTIONS = ['gleich', 'mehr', 'weniger', 'wechseln', 'aufgeben'];
+
+const params = new URLSearchParams(window.location.search);
+const backMap = { prota: 'https://protagonistar.ch', prota_prog: 'https://protagonistar.ch', ka2: 'https://ka-2.art', loesung: 'https://lösung.expert', asynd: 'https://a-syndicate.ch' };
+const backParam = params.get('back') || '';
+const backUrl = backMap[backParam] || (/^https?:\/\/|\.html$/.test(backParam) ? backParam : 'index.html');
+
+function cleanCH(str) { return (str || '').replace(/ß/g, 'ss'); }
+
+let state = {
+  tab: 'time',
+  evalMode: 'satisfaction',
+  goal: '',
+  maxHours: 84,
+  energyLevel: 65,
+  axes: Array(4).fill(50), // [Schwarz/Weiss, Rot/Blau, Leader/Gelb, Grün/Magenta]
+  diltsNotes: Array(9).fill(''),
+  diltsLevers: Array(9).fill(''),
+  areas: [
+    { name: 'Arbeit', hours: 42, quote: 60, action: 'weniger', needs: [4,5,3,4,5,3,2,1] },
+    { name: 'Freunde', hours: 4, quote: 90, action: 'mehr', needs: [2,6,2,7,4,8,4,2] },
+    { name: 'Partnerschaft', hours: 8, quote: 80, action: 'mehr', needs: [6,7,6,2,4,4,3,5] },
+    { name: 'Hobby', hours: 8, quote: 90, action: 'gleich', needs: [7,3,6,1,2,4,6,6] },
+    { name: 'Weiterbildung', hours: 6, quote: 40, action: 'aufgeben', needs: [5,2,4,2,3,3,4,5] },
+    { name: 'Religion / Sinn', hours: 2, quote: 60, action: 'wechseln', needs: [6,6,3,6,2,3,3,7] },
+    { name: 'Shopping', hours: 2, quote: 30, action: 'gleich', needs: [5,7,2,4,8,4,4,4] },
+    { name: 'Sport', hours: 8, quote: 90, action: 'mehr', needs: [6,2,7,2,8,2,8,8] },
+    { name: 'Game', hours: 2, quote: 20, action: 'aufgeben', needs: [2,3,8,6,4,3,3,3] },
+    { name: 'Media', hours: 2, quote: 40, action: 'gleich', needs: [3,2,2,3,3,2,1,2] }
+  ]
+};
+function init() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (saved && Array.isArray(saved.areas)) state = { ...state, ...saved };
+  } catch (e) {}
+
+  const urlGoal = params.get('goal');
+  const rampeExport = localStorage.getItem('prota_rampe_export');
+  if (urlGoal && !state.goal) state.goal = cleanCH(urlGoal.split('\n')[0]);
+  else if (rampeExport && !state.goal) state.goal = cleanCH(rampeExport.split('\n')[0]);
+
+  document.getElementById('evalMode').value = state.evalMode;
+  document.getElementById('goalInput').value = state.goal;
+  document.getElementById('maxHours').value = state.maxHours;
+  render();
+}
+
+function renderTime(c) {
+  const sumH = state.areas.reduce((a, b) => a + Number(b.hours || 0), 0);
+  const sumEff = state.areas.reduce((a, b) => a + (Number(b.hours || 0) * Number(b.quote || 0) / 100), 0);
+  const qLabel = state.evalMode === 'goal' ? 'Ziel-Beitrag (%)' : 'Zufriedenheit (%)';
+
+  c.innerHTML = `<div class="card">
+    <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+      <span>Verplante Wach-Zeit: <strong>${sumH} h</strong> von ${state.maxHours} h (${Math.round(sumH / (state.maxHours || 1) * 100)} %) · Effektive Summe: <strong>${sumEff.toFixed(1)}</strong></span>
+      <button id="btnAddArea">+ Bereich</button>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Bereich</th><th>Zeit (h)</th><th>${qLabel}</th><th>Summe</th><th>Konsequenz</th><th></th></tr></thead>
+      <tbody>${state.areas.map((a, i) => `<tr>
+        <td><input type="text" data-aname="${i}" value="${cleanCH(a.name)}" style="width:145px"/></td>
+        <td><input type="number" class="num-inp" min="0" max="140" data-ahours="${i}" value="${a.hours}"/></td>
+        <td><input type="number" class="num-inp" min="0" max="100" step="5" data-aquote="${i}" value="${a.quote}"/></td>
+        <td><strong>${((a.hours * a.quote) / 100).toFixed(1)}</strong></td>
+        <td><select data-aact="${i}">${ACTIONS.map(ac => `<option value="${ac}" ${a.action===ac?'selected':''}>${ac}</option>`).join('')}</select></td>
+        <td>${state.areas.length > 1 ? `<button data-adel="${i}">✕</button>` : ''}</td>
+      </tr>`).join('')}</tbody>
+    </table></div>
+  </div>`;
+
+  c.querySelector('#btnAddArea').onclick = () => {
+    state.areas.push({ name: 'Neuer Bereich', hours: 2, quote: 50, action: 'gleich', needs: [5,5,5,5,5,5,5,5] });
+    render();
+  };
+  c.querySelectorAll('[data-aname]').forEach(el => el.oninput = e => { state.areas[e.target.dataset.aname].name = cleanCH(e.target.value); save(); });
+  c.querySelectorAll('[data-ahours]').forEach(el => el.oninput = e => { state.areas[e.target.dataset.ahours].hours = Number(e.target.value); render(); });
+  c.querySelectorAll('[data-aquote]').forEach(el => el.oninput = e => { state.areas[e.target.dataset.aquote].quote = Number(e.target.value); render(); });
+  c.querySelectorAll('[data-aact]').forEach(el => el.onchange = e => { state.areas[e.target.dataset.aact].action = e.target.value; save(); });
+  c.querySelectorAll('[data-adel]').forEach(el => el.onclick = e => { state.areas.splice(Number(e.target.dataset.adel), 1); render(); });
+}
+function renderNeeds(c) {
+  const totals = NEEDS.map((_, ni) => state.areas.reduce((sum, a) => sum + Number(a.needs[ni] || 0), 0));
+  c.innerHTML = `<div class="card">
+    <p class="sub" style="margin-bottom:10px;">Skala 1–9: Wie stark erfüllt ein Bereich das jeweilige Bedürfnis aus dem Bedürfnis-Oktaeder?</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Bereich</th>${NEEDS.map(n => `<th><span class="pill" style="background:${n.bg};color:${n.fg}" title="${n.sub}">${n.name}</span></th>`).join('')}</tr></thead>
+      <tbody>${state.areas.map((a, ai) => `<tr>
+        <td><strong>${cleanCH(a.name)}</strong></td>
+        ${NEEDS.map((n, ni) => `<td><input type="number" class="need-inp" min="1" max="9" data-n="${ai}:${ni}" value="${a.needs[ni]}" style="background:${n.bg};color:${n.fg};border:none;"/></td>`).join('')}
+      </tr>`).join('')}
+      <tr style="border-top:2px solid #475569"><td><strong>Oktaeder-Total</strong></td>${totals.map(t => `<td><strong>${t}</strong></td>`).join('')}</tr>
+      </tbody>
+    </table></div>
+  </div>`;
+
+  c.querySelectorAll('[data-n]').forEach(el => el.oninput = e => {
+    const [ai, ni] = e.target.dataset.n.split(':').map(Number);
+    state.areas[ai].needs[ni] = Math.min(9, Math.max(1, Number(e.target.value) || 1));
+    save();
+  });
+}
+
+function renderEnergy(c) {
+  const axisDefs = [
+    { left: 'Schwarz (Bewahrer)', right: 'Weiss (Optimierer)', cL: '#334155', cR: '#F8FAFC' },
+    { left: 'Rot (Geniesser)', right: 'Blau (Spezialist)', cL: '#E30613', cR: '#2563EB' },
+    { left: 'Cyan (Leader)', right: 'Gelb (Kreativer)', cL: '#06B6D4', cR: '#FACC15' },
+    { left: 'Grün (Mitstreiter)', right: 'Magenta (Inszenierer)', cL: '#10B981', cR: '#D946EF' }
+  ];
+  const warning = state.energyLevel < 50
+    ? 'Energie-Level unter 50 %: Prüfe in der Zeit-Bilanz, welche Bereiche auf «weniger» oder «aufgeben» gesetzt werden sollten.'
+    : 'Energie-Level stabil: Nutze freie Zeit-Reserven gezielt für Bereiche mit «mehr».';
+
+  c.innerHTML = `<div class="grid-2">
+    <div class="card">
+      <strong>Pol-Nutzung im Alltag (4 Energie-Achsen)</strong>
+      <p class="sub" style="margin-bottom:12px;">Welche Pole werden im Beruf/Alltag besonders stark beansprucht?</p>
+      ${axisDefs.map((ax, i) => `<div class="axis-row">
+        <div class="axis-labels"><span>${ax.left}: ${state.axes[i]}%</span><span>${100 - state.axes[i]}% :${ax.right}</span></div>
+        <div class="axis-bar"><div style="width:${state.axes[i]}%;background:${ax.cL}"></div><div style="width:${100 - state.axes[i]}%;background:${ax.cR}"></div></div>
+        <input type="range" min="0" max="100" data-ax="${i}" value="${state.axes[i]}" />
+      </div>`).join('')}
+    </div>
+    <div class="card">
+      <strong>Persönliches Energie-Budget</strong>
+      <p class="sub" style="margin-bottom:12px;">Wie hoch ist dein aktuelles Gesamt-Energie-Level?</p>
+      <div style="font-size:1.8rem; font-weight:800; margin-bottom:8px;">${state.energyLevel} %</div>
+      <input type="range" min="0" max="100" id="energySlider" value="${state.energyLevel}" />
+      <div class="summary-out" style="margin-top:14px;">${warning}</div>
+    </div>
+  </div>`;
+
+  c.querySelectorAll('[data-ax]').forEach(el => el.oninput = e => { state.axes[Number(e.target.dataset.ax)] = Number(e.target.value); render(); });
+  c.querySelector('#energySlider').oninput = e => { state.energyLevel = Number(e.target.value); render(); };
+}
+
+function renderDilts(c) {
+  if (!Array.isArray(state.diltsLevers)) state.diltsLevers = Array(9).fill('');
+  c.innerHTML = `<div class="card">
+    <p class="sub" style="margin-bottom:12px;">P-Modell der Wirkungs-Ebenen (nach Dilts): Beschreibe die Beobachtung und wähle den wirksamen Hebel (immer dieselbe oder eine höhere Ebene).</p>
+    ${DILTS.map((d, i) => {
+      const allowed = DILTS.slice(0, i + 1);
+      const opts = allowed.map(up => `<option value="${up.level}" ${state.diltsLevers[i] === up.level ? 'selected' : ''}>Hebel: ${up.level}${up.level === d.level ? ' (gleiche Ebene)' : ' ↑'}</option>`).join('');
+      return `<div class="dilts-layer" style="background:${d.bg};color:${d.fg}">
+        <div style="min-width:200px"><strong>${d.level}</strong><div style="font-size:0.78rem;opacity:0.9">${d.desc}</div></div>
+        <input type="text" data-dilts="${i}" value="${cleanCH(state.diltsNotes[i])}" placeholder="Beobachtung / Thema auf Ebene «${d.level}»..." />
+        <select data-lever="${i}" style="background:rgba(15,17,23,0.88);color:#f1f5f9;min-width:210px;"><option value="">-- Hebel-Ebene wählen --</option>${opts}</select>
+      </div>`;
+    }).join('')}
+  </div>`;
+
+  c.querySelectorAll('[data-dilts]').forEach(el => el.oninput = e => { state.diltsNotes[Number(e.target.dataset.dilts)] = cleanCH(e.target.value); save(); });
+  c.querySelectorAll('[data-lever]').forEach(el => el.onchange = e => { state.diltsLevers[Number(e.target.dataset.lever)] = e.target.value; save(); });
+}
+function buildSummary() {
+  const modeTxt = state.evalMode === 'goal' ? 'Ziel-Fokus' : 'Zufriedenheits-Fokus';
+  const lines = [`Bilanzen (${modeTxt}, Energie ${state.energyLevel}%)${state.goal ? ': ' + state.goal : ''}`];
+  const changes = state.areas.filter(a => a.action !== 'gleich').map(a => `${a.name} (${a.hours}h, ${a.quote}% → ${a.action})`);
+  if (changes.length) lines.push('• Zeit-Hebel: ' + changes.join(', '));
+
+  const totals = NEEDS.map((n, ni) => ({ name: n.name, sum: state.areas.reduce((s, a) => s + Number(a.needs[ni] || 0), 0) })).sort((a, b) => a.sum - b.sum);
+  lines.push(`• Bedürfnis-Oktaeder: Tiefste Deckung bei ${totals[0].name} (${totals[0].sum}) & ${totals[1].name} (${totals[1].sum}); höchste bei ${totals[7].name} (${totals[7].sum}).`);
+
+  const levers = Array.isArray(state.diltsLevers) ? state.diltsLevers : [];
+  const diltsFilled = DILTS.map((d, i) => {
+    const note = (state.diltsNotes[i] || '').trim();
+    const lev = (levers[i] || '').trim();
+    if (!note && !lev) return '';
+    return `${d.level}${note ? ': ' + note : ''}${lev ? ' [Hebel → ' + lev + ']' : ''}`;
+  }).filter(Boolean);
+  if (diltsFilled.length) lines.push('• Wirkungs-Ebenen: ' + diltsFilled.join(' | '));
+  return lines.join('\n');
+}
+
+function save() {
+  state.evalMode = document.getElementById('evalMode').value;
+  state.goal = cleanCH(document.getElementById('goalInput').value);
+  state.maxHours = Number(document.getElementById('maxHours').value) || 84;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  const summary = buildSummary();
+  localStorage.setItem(EXPORT_KEY, summary);
+  document.getElementById('summaryPreview').textContent = summary;
+  document.getElementById('saveStatus').textContent = 'Gespeichert · ' + new Date().toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' });
+}
+
+function render() {
+  ['time', 'needs', 'energy', 'dilts'].forEach(t => {
+    document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', state.tab === t);
+  });
+  const c = document.getElementById('viewContainer');
+  if (state.tab === 'time') renderTime(c);
+  else if (state.tab === 'needs') renderNeeds(c);
+  else if (state.tab === 'energy') renderEnergy(c);
+  else renderDilts(c);
+  save();
+}
+
+document.getElementById('tabTime').onclick = () => { state.tab = 'time'; render(); };
+document.getElementById('tabNeeds').onclick = () => { state.tab = 'needs'; render(); };
+document.getElementById('tabEnergy').onclick = () => { state.tab = 'energy'; render(); };
+document.getElementById('tabDilts').onclick = () => { state.tab = 'dilts'; render(); };
+document.getElementById('evalMode').onchange = () => render();
+document.getElementById('goalInput').oninput = save;
+document.getElementById('maxHours').oninput = () => render();
+document.getElementById('btnBack').onclick = () => {
+  if (/^https?:\/\//.test(backUrl) && window.top) window.top.location.href = backUrl;
+  else window.location.href = backUrl;
+};
+
+document.getElementById('btnReset').onclick = () => {
+  if (!confirm('Alle Bilanz-Daten wirklich zurücksetzen?')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  localStorage.removeItem(EXPORT_KEY);
+  location.reload();
+};
+
+document.getElementById('btnCopy').onclick = () => {
+  navigator.clipboard.writeText(buildSummary());
+  document.getElementById('saveStatus').textContent = 'Bilanz kopiert!';
+};
+
+document.getElementById('btnToRT').onclick = () => {
+  save();
+  const rtParams = new URLSearchParams();
+  rtParams.set('back', 'pro-bilanzen.html');
+  if (params.get('profile')) rtParams.set('profile', params.get('profile'));
+  if (params.get('opp')) rtParams.set('opp', params.get('opp'));
+  rtParams.set('goal', buildSummary().slice(0, 1400));
+  window.location.href = 'reflecting-team.html?' + rtParams.toString();
+};
+
+init();
+</script>
+</body>
+</html>
