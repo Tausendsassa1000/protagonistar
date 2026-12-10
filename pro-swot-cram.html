@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PROTAGONISTAR · SWOT & CRAM Analyse</title>
+<style>
+  :root {
+    --bg: #0f1117; --card: #181b24; --border: #2a2f3d; --text: #f1f5f9; --muted: #94a3b8;
+    --c-blue: #009FE3; --c-yellow: #FACC15; --c-red: #E30613; --c-navy: #1D1D6B; --c-navy-lt: #4f46e5;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--text); line-height: 1.5; padding: 16px; max-width: 1080px; margin: 0 auto; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 18px; }
+  h1 { font-size: 1.35rem; letter-spacing: 0.03em; }
+  .sub { color: var(--muted); font-size: 0.9rem; }
+  .toolbar, .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  button, select, input[type="text"] { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 14px; font-size: 0.9rem; cursor: pointer; transition: 0.15s; }
+  button:hover { border-color: #64748b; }
+  button.active { background: #2563eb; border-color: #3b82f6; font-weight: 600; }
+  button.primary { background: #10b981; border-color: #059669; color: #052e16; font-weight: 700; }
+  .context-box { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .context-box input { flex: 1; min-width: 240px; cursor: text; }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 20px; }
+  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+  .quad { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px; border-top: 5px solid transparent; }
+  .q-blue { border-top-color: var(--c-blue); } .q-yellow { border-top-color: var(--c-yellow); }
+  .q-red { border-top-color: var(--c-red); } .q-navy { border-top-color: var(--c-navy-lt); }
+  .q-head { display: flex; align-items: center; gap: 12px; }
+  .q-title { font-weight: 700; font-size: 1.05rem; }
+  .q-prompts { font-size: 0.85rem; color: var(--muted); padding-left: 16px; }
+  textarea { width: 100%; min-height: 95px; background: #11131a; color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-size: 0.92rem; resize: vertical; }
+  .meta-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--muted); }
+  .prota-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chip { font-size: 0.75rem; padding: 3px 8px; border-radius: 99px; border: 1px solid var(--border); background: #11131a; color: var(--muted); cursor: pointer; }
+  .chip.on { color: #fff; font-weight: 600; border-color: #fff; }
+  .summary-box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 20px; }
+  .summary-out { background: #11131a; padding: 12px; border-radius: 8px; margin: 10px 0; font-size: 0.92rem; white-space: pre-wrap; border-left: 3px solid #10b981; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>PROTAGONISTAR · SWOT & CRAM</h1>
+    <div class="sub">Bestandsaufnahme (SWOT) mit Realitäts- & Konsequenz-Check (CRAM) verbinden</div>
+  </div>
+  <div class="toolbar" style="margin:0">
+    <a href="https://protagonistar.ch" target="_blank" rel="noopener" style="background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 14px;font-size:0.9rem;text-decoration:none">ⓘ Grundlagen ↗</a>
+    <button id="btnBack" title="Zurück zur vorherigen Ansicht">← Zurück</button>
+    <button id="btnReset" title="Alle Eingaben löschen">Zurücksetzen</button>
+  </div>
+</header>
+
+<div class="context-box">
+  <select id="scopeSelect" aria-label="Analyse-Fokus">
+    <option value="Einzelprojekt">Fokus: Einzelprojekt / Vorhaben</option>
+    <option value="Gesamtbetrieb">Fokus: Gesamtbetrieb / Alltag</option>
+  </select>
+  <input type="text" id="topicInput" placeholder="Thema, Projekt oder Ziel eintragen (wird automatisch aus Rampe übernommen, falls vorhanden)..." />
+</div>
+
+<div class="tabs">
+  <button id="tabSwot" class="active">1. SWOT-Analyse (Ist- & Potenzialbild)</button>
+  <button id="tabCram">2. CRAM-Erweiterung (Umsetzungs-Check)</button>
+  <button id="tabBoth">Kombi-Ansicht (SWOT + CRAM)</button>
+</div>
+
+<main id="matrixContainer" class="grid"></main>
+
+<section class="summary-box">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+    <strong>Verdichtung & Übergabe</strong>
+    <span id="saveStatus" class="sub">Lokal gespeichert</span>
+  </div>
+  <div id="summaryPreview" class="summary-out"></div>
+  <div class="toolbar" style="margin:0">
+    <button id="btnCopy">Zusammenfassung kopieren</button>
+    <button id="btnToRT" class="primary">Ans Reflecting Team übergeben →</button>
+  </div>
+</section>
+<script>
+const STORAGE_KEY = 'prota_swot_cram_v1';
+const EXPORT_KEY = 'prota_swot_cram_export';
+
+const PROTAS = [
+  { id: 1, name: '1 Rot · Geniesser', color: '#E30613' },
+  { id: 2, name: '2 Blau · Spezialist', color: '#009FE3' },
+  { id: 3, name: '3 Magenta · Inszenierer', color: '#D946EF' },
+  { id: 4, name: '4 Schwarz · Bewahrer', color: '#475569' },
+  { id: 5, name: '5 Weiss · Optimierer', color: '#94A3B8' },
+  { id: 6, name: '6 Grün · Mitstreiter', color: '#10B981' },
+  { id: 7, name: '7 Gelb · Kreativer', color: '#EAB308' },
+  { id: 8, name: '8 Cyan · Leader', color: '#06B6D4' }
+];
+
+const FIELDS = [
+  {
+    key: 'S', phase: 'swot', cls: 'q-blue', title: 'STRENGTHS (Stärken)',
+    prompts: ['Wie sind die Stärken verteilt?', 'Wie können sie optimiert werden?'],
+    svg: '<svg width="36" height="36" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#009FE3"/><path d="M20 9v22M9 20h22" stroke="#111" stroke-width="2.5"/></svg>'
+  },
+  {
+    key: 'O', phase: 'swot', cls: 'q-yellow', title: 'OPPORTUNITIES (Möglichkeiten)',
+    prompts: ['Welche Möglichkeiten gibt es?', 'Wie können diese genutzt werden?'],
+    svg: '<svg width="36" height="36" viewBox="0 0 40 40"><circle cx="20" cy="20" r="13" fill="#FACC15"/><path d="M9 9L3 3M31 9l6-6M9 31l-6 6M31 31l6 6" stroke="#FACC15" stroke-width="2.2"/></svg>'
+  },
+  {
+    key: 'W', phase: 'swot', cls: 'q-red', title: 'WEAKNESSES (Schwächen)',
+    prompts: ['Wo liegen die Schwächen?', 'Wie können sie gestärkt werden?'],
+    svg: '<svg width="36" height="36" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#E30613"/><path d="M9 20h22" stroke="#111" stroke-width="2.5"/></svg>'
+  },
+  {
+    key: 'T', phase: 'swot', cls: 'q-navy', title: 'THREATS (Gefahren)',
+    prompts: ['Welche Gefahren drohen?', 'Wie können wir uns vorbereiten?'],
+    svg: '<svg width="36" height="36" viewBox="0 0 40 40"><circle cx="20" cy="20" r="13" fill="#1D1D6B" stroke="#4f46e5" stroke-width="1.5"/><path d="M3 4l6 4-3 2 5 4M37 4l-6 4 3 2-5 4M3 36l6-4-3-2 5-4M37 36l-6-4 3-2-5-4" stroke="#94a3b8" stroke-width="1.8" fill="none"/></svg>'
+  },
+  {
+    key: 'C', phase: 'cram', cls: 'q-blue', title: 'COMMITMENT (Einsatz)',
+    prompts: ['Welcher Einsatz ist notwendig?', 'Welche Belastung resultiert?'],
+    svg: '<svg width="36" height="36" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#009FE3"/></svg>'
+  },
+  {
+    key: 'A', phase: 'cram', cls: 'q-yellow', title: 'ADDING (Zusatz)',
+    prompts: ['Was ist zum Bestehenden notwendig?', 'Welche Ressourcen sind erforderlich?'],
+    svg: '<svg width="36" height="36" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#FACC15"/></svg>'
+  },
+  {
+    key: 'R', phase: 'cram', cls: 'q-red', title: 'RETURN (Ertrag)',
+    prompts: ['Welcher Mehrwert wird erreicht?', 'Wie wird das Bisherige gestärkt?'],
+    svg: '<svg width="36" height="36" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#E30613"/></svg>'
+  },
+  {
+    key: 'M', phase: 'cram', cls: 'q-navy', title: 'MINUS (Vermeiden)',
+    prompts: ['Was soll vermieden werden?', 'Was muss abgegeben werden?'],
+    svg: '<svg width="36" height="36" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#1D1D6B" stroke="#4f46e5" stroke-width="1.5"/></svg>'
+  }
+];
+
+const params = new URLSearchParams(window.location.search);
+const backMap = { prota: 'https://protagonistar.ch', prota_prog: 'https://protagonistar.ch', ka2: 'https://ka-2.art', loesung: 'https://lösung.expert', asynd: 'https://a-syndicate.ch' };
+const backParam = params.get('back') || '';
+const backUrl = backMap[backParam] || (/^https?:\/\/|\.html$/.test(backParam) ? backParam : 'index.html');
+let state = {
+  view: 'swot',
+  scope: 'Einzelprojekt',
+  topic: '',
+  notes: { S: '', O: '', W: '', T: '', C: '', A: '', R: '', M: '' },
+  weights: { S: 3, O: 3, W: 3, T: 3, C: 3, A: 3, R: 3, M: 3 },
+  protas: { S: [], O: [], W: [], T: [], C: [], A: [], R: [], M: [] }
+};
+
+function cleanCH(str) { return (str || '').replace(/ß/g, 'ss'); }
+
+function init() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (saved) state = { ...state, ...saved };
+  } catch (e) {}
+
+  const urlGoal = params.get('goal');
+  const rampeExport = localStorage.getItem('prota_rampe_export');
+  if (urlGoal && !state.topic) state.topic = cleanCH(urlGoal);
+  else if (rampeExport && !state.topic) state.topic = cleanCH(rampeExport.split('\n')[0]);
+
+  const prof = (params.get('profile') || '').split(',').map(Number);
+  if (prof.length === 8 && prof.some(n => n > 0)) {
+    const topIdx = prof.map((v, i) => ({ v, i: i + 1 })).sort((a, b) => b.v - a.v).slice(0, 2).map(x => x.i);
+    if (!state.protas.S.length) state.protas.S = topIdx;
+  }
+
+  document.getElementById('scopeSelect').value = state.scope;
+  document.getElementById('topicInput').value = state.topic;
+  render();
+}
+
+function save() {
+  state.scope = document.getElementById('scopeSelect').value;
+  state.topic = cleanCH(document.getElementById('topicInput').value);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  const summary = buildSummary();
+  localStorage.setItem(EXPORT_KEY, summary);
+  document.getElementById('summaryPreview').textContent = summary;
+  document.getElementById('saveStatus').textContent = 'Gespeichert · ' + new Date().toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' });
+}
+
+function buildSummary() {
+  const lines = [`SWOT & CRAM (${state.scope})${state.topic ? ': ' + state.topic : ''}`];
+  FIELDS.forEach(f => {
+    const txt = cleanCH(state.notes[f.key]).trim();
+    if (txt) {
+      const pNames = state.protas[f.key].map(id => PROTAS.find(p => p.id === id)?.name.split(' · ')[1]).filter(Boolean);
+      const pTag = pNames.length ? ` [Protagonistas: ${pNames.join(', ')}]` : '';
+      lines.push(`• ${f.key} (${f.title.split(' ')[0]}, Relevanz ${state.weights[f.key]}/5): ${txt}${pTag}`);
+    }
+  });
+  return lines.length > 1 ? lines.join('\n') : 'Noch keine Einträge erfasst. Fülle oben die Felder aus.';
+}
+
+function render() {
+  ['swot', 'cram', 'both'].forEach(v => {
+    document.getElementById('tab' + v.charAt(0).toUpperCase() + v.slice(1)).classList.toggle('active', state.view === v);
+  });
+  const container = document.getElementById('matrixContainer');
+  container.innerHTML = '';
+  const visibleFields = state.view === 'both' ? FIELDS : FIELDS.filter(f => f.phase === state.view);
+
+  visibleFields.forEach(f => {
+    const card = document.createElement('div');
+    card.className = `quad ${f.cls}`;
+    card.innerHTML = `
+      <div class="q-head">${f.svg}<div><div class="q-title">${f.title}</div></div></div>
+      <ul class="q-prompts">${f.prompts.map(p => `<li>${p}</li>`).join('')}</ul>
+      <textarea data-key="${f.key}" placeholder="Notizen zu ${f.title}...">${state.notes[f.key] || ''}</textarea>
+      <div class="meta-row">
+        <label>Relevanz: <select data-w="${f.key}">${[1,2,3,4,5].map(n => `<option value="${n}" ${state.weights[f.key]==n?'selected':''}>${n}/5</option>`).join('')}</select></label>
+        <span>Geeignete Protagonistas:</span>
+      </div>
+      <div class="prota-chips">${PROTAS.map(p => {
+        const active = state.protas[f.key].includes(p.id);
+        return `<span class="chip ${active?'on':''}" style="${active?'background:'+p.color:''}" data-p="${f.key}:${p.id}">${p.name}</span>`;
+      }).join('')}</div>
+    `;
+    container.appendChild(card);
+  });
+
+  container.querySelectorAll('textarea').forEach(ta => ta.addEventListener('input', e => {
+    state.notes[e.target.dataset.key] = cleanCH(e.target.value);
+    save();
+  }));
+  container.querySelectorAll('select[data-w]').forEach(sel => sel.addEventListener('change', e => {
+    state.weights[e.target.dataset.w] = Number(e.target.value);
+    save();
+  }));
+  container.querySelectorAll('.chip').forEach(ch => ch.addEventListener('click', e => {
+    const [k, idStr] = e.target.dataset.p.split(':');
+    const id = Number(idStr);
+    const list = state.protas[k];
+    state.protas[k] = list.includes(id) ? list.filter(x => x !== id) : [...list, id];
+    render();
+    save();
+  }));
+  save();
+}
+
+document.getElementById('tabSwot').onclick = () => { state.view = 'swot'; render(); };
+document.getElementById('tabCram').onclick = () => { state.view = 'cram'; render(); };
+document.getElementById('tabBoth').onclick = () => { state.view = 'both'; render(); };
+document.getElementById('scopeSelect').onchange = save;
+document.getElementById('topicInput').oninput = save;
+document.getElementById('btnBack').onclick = () => {
+  if (/^https?:\/\//.test(backUrl) && window.top) window.top.location.href = backUrl;
+  else window.location.href = backUrl;
+};
+
+document.getElementById('btnReset').onclick = () => {
+  if (!confirm('Alle SWOT- und CRAM-Einträge wirklich löschen?')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  localStorage.removeItem(EXPORT_KEY);
+  location.reload();
+};
+
+document.getElementById('btnCopy').onclick = () => {
+  navigator.clipboard.writeText(buildSummary());
+  document.getElementById('saveStatus').textContent = 'In Zwischenablage kopiert!';
+};
+
+document.getElementById('btnToRT').onclick = () => {
+  save();
+  const rtParams = new URLSearchParams();
+  rtParams.set('back', 'pro-swot-cram.html');
+  if (params.get('profile')) rtParams.set('profile', params.get('profile'));
+  if (params.get('opp')) rtParams.set('opp', params.get('opp'));
+  rtParams.set('goal', buildSummary().slice(0, 1400));
+  window.location.href = 'reflecting-team.html?' + rtParams.toString();
+};
+
+init();
+</script>
+</body>
+</html>
