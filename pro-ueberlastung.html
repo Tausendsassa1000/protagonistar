@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PROTAGONISTAR · Überlastung erkennen (4-Punkte-Sicherung)</title>
+<style>
+  :root {
+    --bg: #0f1117; --card: #181b24; --border: #2a2f3d; --text: #f1f5f9; --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--text); line-height: 1.5; padding: 16px; max-width: 1120px; margin: 0 auto; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 16px; }
+  h1 { font-size: 1.32rem; letter-spacing: 0.03em; }
+  .sub { color: var(--muted); font-size: 0.88rem; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
+  button, select, input[type="text"] { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-size: 0.88rem; }
+  button { cursor: pointer; transition: 0.15s; }
+  button:hover { border-color: #64748b; }
+  button.primary { background: #10b981; border-color: #059669; color: #052e16; font-weight: 700; }
+  button.accent { background: #2563eb; border-color: #3b82f6; color: #fff; font-weight: 600; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 18px; }
+  .alarm-banner { border-radius: 12px; padding: 16px; margin-bottom: 18px; border: 2px solid transparent; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+  .al-green { background: #052e16; border-color: #10b981; color: #a7f3d0; }
+  .al-yellow { background: #422006; border-color: #eab308; color: #fef08a; }
+  .al-orange { background: #431407; border-color: #f97316; color: #fed7aa; }
+  .al-red { background: #450a0a; border-color: #ef4444; color: #fecaca; }
+  .anchors { display: flex; gap: 8px; }
+  .anchor-dot { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.85rem; border: 2px solid rgba(255,255,255,0.35); background: rgba(0,0,0,0.3); }
+  .anchor-dot.safe { background: #10b981; color: #052e16; border-color: #fff; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 14px; }
+  .pole-card { background: #12151e; border: 1px solid var(--border); border-left: 6px solid #64748b; border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .pole-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  input[type="range"] { width: 100%; cursor: pointer; }
+  .blocked-label { display: flex; align-items: center; gap: 8px; font-size: 0.82rem; color: #fca5a5; cursor: pointer; background: rgba(127, 29, 29, 0.25); padding: 6px 8px; border-radius: 6px; }
+  .help-box { background: #3b0712; border: 2px solid #f43f5e; border-radius: 12px; padding: 16px; margin-top: 14px; color: #ffe4e6; }
+  .help-box h3 { color: #fda4af; margin-bottom: 6px; font-size: 1.05rem; }
+  .summary-out { background: #11131a; padding: 12px; border-radius: 8px; margin: 10px 0; font-size: 0.88rem; white-space: pre-wrap; border-left: 3px solid #10b981; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>PROTAGONISTAR · Überlastung erkennen</h1>
+    <div class="sub">8-Faktoren-Burnout-Prophylaxe & 4-Punkte-Sicherungs-System (analog Klettersport)</div>
+  </div>
+  <div class="toolbar">
+    <a href="https://protagonistar.ch" target="_blank" rel="noopener" style="background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:0.88rem;text-decoration:none">ⓘ Grundlagen ↗</a>
+    <button id="btnFocus3Min" class="accent" title="Kurzer 3-Minuten-Atem- und Fokus-Anker">3-Minuten-Fokus-Check</button>
+    <button id="btnBack">← Zurück</button>
+    <button id="btnReset">Zurücksetzen</button>
+  </div>
+</header>
+
+<div id="focusTimerBox" class="card" style="display:none; border-left:4px solid #3b82f6;">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+    <div>
+      <strong>3-Minuten-Fokus-Check (Kurze Erdung)</strong>
+      <p class="sub">Halte kurz inne: Welche 4 Sicherungspunkte tragen dich heute wirklich – und wo darfst du sofort Druck herausnehmen?</p>
+    </div>
+    <div style="display:flex; align-items:center; gap:10px;">
+      <span id="timerDisplay" style="font-size:1.4rem; font-weight:800;">03:00</span>
+      <button id="btnStartTimer" class="primary">Start / Stopp</button>
+    </div>
+  </div>
+</div>
+
+<div id="alarmBanner" class="alarm-banner al-green">
+  <div>
+    <div id="alarmTitle" style="font-size:1.1rem; font-weight:800;"></div>
+    <div id="alarmDesc" style="font-size:0.9rem; margin-top:2px;"></div>
+  </div>
+  <div>
+    <div style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:4px;">4-Punkte-Sicherung</div>
+    <div id="anchorsDisplay" class="anchors"></div>
+  </div>
+</div>
+
+<section class="card">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+    <strong>1. Die 8 Sicherungs-Pole im Alltag (Skala 1–9)</strong>
+    <span class="sub">Ab Wert 5 gilt ein Pol als aktiver Sicherungspunkt</span>
+  </div>
+  <div id="polesGrid" class="grid-2"></div>
+</section>
+
+<section class="card">
+  <strong>2. Tiefen-Befragung des am stärksten belasteten Arms</strong>
+  <p class="sub" style="margin-top:4px;">Wenn ein Pol überstrapaziert wird und gleichzeitig keine Freude oder Selbstwirksamkeit mehr schenkt, verbrennt er deine letzten Reserven:</p>
+  <div style="margin:12px 0;">
+    <label class="sub">Welcher Pol läuft aktuell auf Hochtouren / unter Dauerlast? </label>
+    <select id="overusedPoleSelect"></select>
+  </div>
+  <div id="armSlidersGrid" class="grid-2"></div>
+  <div id="proHelpAlert" class="help-box" style="display:none;"></div>
+</section>
+
+<section class="card">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+    <strong>3. Standort-Auswertung & Übergabe</strong>
+    <span id="saveStatus" class="sub">Lokal gespeichert</span>
+  </div>
+  <div id="summaryPreview" class="summary-out"></div>
+  <div class="toolbar">
+    <button id="btnCopy">Auswertung kopieren</button>
+    <button id="btnToRT" class="primary">Ans Reflecting Team übergeben →</button>
+  </div>
+</section>
+<script>
+const STORAGE_KEY = 'prota_ueberlastung_v1';
+const EXPORT_KEY = 'prota_ueberlastung_export';
+
+const POLES = [
+  { id: 1, name: '1 Rot · Geniesser', opp: '2 Blau · Spezialist', q: 'Ernähre ich mich gesund, schlafe ich erholsam und spüre ich meinen Körper?', color: '#E30613' },
+  { id: 2, name: '2 Blau · Spezialist', opp: '1 Rot · Geniesser', q: 'Habe ich klaren Kopf, sachliche Übersicht und geistige Fokussierung?', color: '#009FE3' },
+  { id: 3, name: '3 Magenta · Inszenierer', opp: '6 Grün · Mitstreiter', q: 'Bekomme ich Anerkennung, Wertschätzung und darf mich sichtbar zeigen?', color: '#D946EF' },
+  { id: 4, name: '4 Schwarz · Bewahrer', opp: '5 Weiss · Optimierer', q: 'Habe ich stabile Routinen, finanzielle/äussere Sicherheit und klare Grenzen?', color: '#475569' },
+  { id: 5, name: '5 Weiss · Optimierer', opp: '4 Schwarz · Bewahrer', q: 'Gönne ich mir Rückzug, Stille, Reflexion und Abstand vom Alltagsdruck?', color: '#CBD5E1' },
+  { id: 6, name: '6 Grün · Mitstreiter', opp: '3 Magenta · Inszenierer', q: 'Habe ich genügend Zeit für Freunde, echte Gespräche und Empathie?', color: '#10B981' },
+  { id: 7, name: '7 Gelb · Kreativer', opp: '8 Cyan · Leader', q: 'Habe ich genügend Bewegung, Spielraum, Humor und freudige Abwechslung?', color: '#FACC15' },
+  { id: 8, name: '8 Cyan · Leader', opp: '7 Gelb · Kreativer', q: 'Kann ich selbstbestimmt entscheiden, Prioritäten setzen und Verantwortung steuern?', color: '#06B6D4' }
+];
+
+const ARM_METRICS = [
+  { key: 'joy', label: 'Freude & Begeisterung bei dieser Tätigkeit (1 = freudlos/lustlos, 9 = grosse Freude)' },
+  { key: 'efficacy', label: 'Erlebte Selbstwirksamkeit (1 = ohnmächtig/vergeblich, 9 = ich bewirke etwas)' },
+  { key: 'fulfillment', label: 'Selbstverwirklichung & Sinn (1 = reiner Zwang, 9 = entspricht mir zutiefst)' },
+  { key: 'recovery', label: 'Erholungsgefühl danach (1 = völlig ausgebrannt, 9 = angenehm erschöpft & zufrieden)' }
+];
+
+const params = new URLSearchParams(window.location.search);
+const backMap = { prota: 'https://protagonistar.ch', prota_prog: 'https://protagonistar.ch', ka2: 'https://ka-2.art', loesung: 'https://lösung.expert', asynd: 'https://a-syndicate.ch' };
+const backParam = params.get('back') || '';
+const backUrl = backMap[backParam] || (/^https?:\/\/|\.html$/.test(backParam) ? backParam : 'index.html');
+
+let state = {
+  scores: Array(8).fill(6),
+  blocked: Array(8).fill(false),
+  overusedPoleId: 8,
+  arm: { joy: 6, efficacy: 6, fulfillment: 6, recovery: 5 }
+};
+
+let timerSec = 180;
+let timerInterval = null;
+function init() {
+  const sel = document.getElementById('overusedPoleSelect');
+  sel.innerHTML = POLES.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (saved && Array.isArray(saved.scores)) state = { ...state, ...saved };
+  } catch (e) {}
+
+  sel.value = state.overusedPoleId;
+  render();
+}
+
+function evaluateStatus() {
+  // Ein Pol gilt als aktiver Sicherungspunkt, wenn Wert >= 5 UND nicht als "eigentlich gern, aber keine Kraft" markiert
+  const safeCount = state.scores.filter((val, idx) => val >= 5 && !state.blocked[idx]).length;
+  const blockedCount = state.blocked.filter(Boolean).length;
+  const armAvg = (state.arm.joy + state.arm.efficacy + state.arm.fulfillment + state.arm.recovery) / 4;
+
+  let level = 'green';
+  let title = `Grüner Bereich: ${safeCount} von 8 Polen aktiv gesichert`;
+  let desc = 'Dein 4-Punkte-Sicherungssystem trägt. Achte weiterhin darauf, Gegenpole regelmässig zu besuchen.';
+
+  if (safeCount === 3) {
+    level = 'yellow';
+    title = 'Gelber Alarm: Nur noch 3 Sicherungspunkte aktiv';
+    desc = 'Erste Einseitigkeit erkennbar. Wähle heute bewusst einen vernachlässigten Gegenpol als Ausgleich.';
+  } else if (safeCount === 2) {
+    level = 'orange';
+    title = 'Oranger Alarm: Nur noch 2 Sicherungspunkte aktiv';
+    desc = 'Hohe Belastung: Regeneration, soziale Kontakte oder Bewegung geraten ins Hintertreffen. Plane sofort Entlastung ein.';
+  } else if (safeCount <= 1) {
+    level = 'red';
+    title = `Roter Alarm: Nur noch ${safeCount} Sicherungspunkt aktiv!`;
+    desc = 'Akute Überlastungs-Gefahr: Fast alle Ressourcen-Pole sind abgeschnitten. Stoppe nicht-zwingende Verpflichtungen sofort.';
+  }
+
+  if (blockedCount > 0 && level === 'green') {
+    level = 'yellow';
+    title += ` (${blockedCount} Pol(e) kraftlos blockiert)`;
+  }
+
+  const urgentHelp = (armAvg <= 4.2 && (state.arm.joy <= 4 || state.arm.recovery <= 4)) || safeCount <= 1;
+  return { safeCount, blockedCount, armAvg, level, title, desc, urgentHelp };
+}
+
+function renderAlarm() {
+  const ev = evaluateStatus();
+  const banner = document.getElementById('alarmBanner');
+  banner.className = 'alarm-banner al-' + ev.level;
+  document.getElementById('alarmTitle').textContent = ev.title;
+  document.getElementById('alarmDesc').textContent = ev.desc;
+
+  const anchorsEl = document.getElementById('anchorsDisplay');
+  anchorsEl.innerHTML = [1, 2, 3, 4].map(n => {
+    const ok = ev.safeCount >= n;
+    return `<div class="anchor-dot ${ok ? 'safe' : ''}">${ok ? '✓' : n}</div>`;
+  }).join('');
+
+  const helpBox = document.getElementById('proHelpAlert');
+  if (ev.urgentHelp) {
+    const overPole = POLES.find(p => p.id === state.overusedPoleId) || POLES[7];
+    helpBox.style.display = 'block';
+    helpBox.innerHTML = `
+      <h3>Dringende Empfehlung: Professionelle Unterstützung beiziehen</h3>
+      <p style="font-size:0.9rem; margin-bottom:8px;">
+        Dein stark beanspruchter Bereich (<strong>${overPole.name}</strong>) wird aktuell als freudlos, erschöpfend oder wenig selbstwirksam erlebt, während gleichzeitig wichtige Erholungs-Pole wegbrechen. Wenn selbst der Hauptantrieb keine Kraft mehr spendet, ist das ein deutliches Warnsignal für eine beginnende oder akute Erschöpfung.
+      </p>
+      <p style="font-size:0.86rem;">
+        <strong>Nächster sinnvoller Schritt:</strong> Besprich deine Situation zeitnah mit deiner <strong>Hausärztin / deinem Hausarzt</strong>, einer <strong>psychologischen Fachstelle</strong> oder einer unabhängigen Beratungsstelle (in der Schweiz z. B. <em>Die Dargebotene Hand Tel. 143</em> rund um die Uhr oder <em>Pro Mente Sana</em>). Du musst diese Last nicht alleine tragen.
+      </p>
+    `;
+  } else {
+    helpBox.style.display = 'none';
+  }
+}
+function buildSummary() {
+  const ev = evaluateStatus();
+  const overPole = POLES.find(p => p.id === state.overusedPoleId) || POLES[7];
+  const lowPoles = POLES.filter((_, i) => state.scores[i] <= 4).map(p => `${p.name.split(' · ')[1]} (${state.scores[POLES.indexOf(p)]}/9)`);
+  const blockedPoles = POLES.filter((_, i) => state.blocked[i]).map(p => p.name.split(' · ')[1]);
+
+  const lines = [
+    `Überlastungs-Check: ${ev.title}`,
+    `• Stark belasteter Arm: ${overPole.name} (Freude ${state.arm.joy}/9, Selbstwirksamkeit ${state.arm.efficacy}/9, Sinn ${state.arm.fulfillment}/9, Erholung ${state.arm.recovery}/9)`
+  ];
+  if (lowPoles.length) lines.push('• Vernachlässigte Pole (≤ 4/9): ' + lowPoles.join(', '));
+  if (blockedPoles.length) lines.push('• Warnsignal «Eigentlich gern, aber keine Kraft»: ' + blockedPoles.join(', '));
+  if (ev.urgentHelp) lines.push('• WICHTIG: Dringende Empfehlung für professionelle medizinische/psychologische Unterstützung ausgelöst.');
+  return lines.join('\n');
+}
+
+function save() {
+  state.overusedPoleId = Number(document.getElementById('overusedPoleSelect').value);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  const summary = buildSummary();
+  localStorage.setItem(EXPORT_KEY, summary);
+  document.getElementById('summaryPreview').textContent = summary;
+  document.getElementById('saveStatus').textContent = 'Gespeichert · ' + new Date().toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' });
+}
+
+function render() {
+  const grid = document.getElementById('polesGrid');
+  grid.innerHTML = POLES.map((p, idx) => `
+    <div class="pole-card" style="border-left-color:${p.color}">
+      <div class="pole-top">
+        <strong>${p.name}</strong>
+        <span style="font-weight:800;">${state.scores[idx]}/9</span>
+      </div>
+      <div class="sub" style="font-size:0.82rem;">${p.q}</div>
+      <input type="range" min="1" max="9" data-pscore="${idx}" value="${state.scores[idx]}" />
+      <div class="sub" style="font-size:0.75rem;">Gegenpol: ${p.opp}</div>
+      <label class="blocked-label">
+        <input type="checkbox" data-pblock="${idx}" ${state.blocked[idx] ? 'checked' : ''} />
+        <span>Eigentlich gern, aber in dieser Phase fehlt mir die Kraft dazu</span>
+      </label>
+    </div>
+  `).join('');
+
+  grid.querySelectorAll('[data-pscore]').forEach(el => el.oninput = e => {
+    state.scores[Number(e.target.dataset.pscore)] = Number(e.target.value);
+    render();
+  });
+  grid.querySelectorAll('[data-pblock]').forEach(el => el.onchange = e => {
+    state.blocked[Number(e.target.dataset.pblock)] = e.target.checked;
+    render();
+  });
+
+  const armGrid = document.getElementById('armSlidersGrid');
+  armGrid.innerHTML = ARM_METRICS.map(m => `
+    <div class="pole-card">
+      <div class="pole-top">
+        <span style="font-size:0.85rem;">${m.label}</span>
+        <strong>${state.arm[m.key]}/9</strong>
+      </div>
+      <input type="range" min="1" max="9" data-arm="${m.key}" value="${state.arm[m.key]}" />
+    </div>
+  `).join('');
+
+  armGrid.querySelectorAll('[data-arm]').forEach(el => el.oninput = e => {
+    state.arm[e.target.dataset.arm] = Number(e.target.value);
+    render();
+  });
+
+  renderAlarm();
+  save();
+}
+
+document.getElementById('overusedPoleSelect').onchange = () => render();
+
+document.getElementById('btnFocus3Min').onclick = () => {
+  const box = document.getElementById('focusTimerBox');
+  box.style.display = box.style.display === 'none' ? 'block' : 'none';
+};
+
+document.getElementById('btnStartTimer').onclick = () => {
+  if (timerInterval) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+    return;
+  }
+  timerInterval = setInterval(() => {
+    if (timerSec <= 0) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      document.getElementById('timerDisplay').textContent = '00:00 · Fertig';
+      return;
+    }
+    timerSec--;
+    const m = String(Math.floor(timerSec / 60)).padStart(2, '0');
+    const s = String(timerSec % 60).padStart(2, '0');
+    document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+  }, 1000);
+};
+
+document.getElementById('btnBack').onclick = () => {
+  if (/^https?:\/\//.test(backUrl) && window.top) window.top.location.href = backUrl;
+  else window.location.href = backUrl;
+};
+
+document.getElementById('btnReset').onclick = () => {
+  if (!confirm('Alle Werte des Überlastungs-Checks wirklich zurücksetzen?')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  localStorage.removeItem(EXPORT_KEY);
+  location.reload();
+};
+
+document.getElementById('btnCopy').onclick = () => {
+  navigator.clipboard.writeText(buildSummary());
+  document.getElementById('saveStatus').textContent = 'Auswertung kopiert!';
+};
+
+document.getElementById('btnToRT').onclick = () => {
+  save();
+  const rtParams = new URLSearchParams();
+  rtParams.set('back', 'pro-ueberlastung.html');
+  if (params.get('profile')) rtParams.set('profile', params.get('profile'));
+  if (params.get('opp')) rtParams.set('opp', params.get('opp'));
+  rtParams.set('goal', buildSummary().slice(0, 1400));
+  window.location.href = 'reflecting-team.html?' + rtParams.toString();
+};
+
+init();
+</script>
+</body>
+</html>
