@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PROTAGONISTAR · 8-Pol-Ernährung &amp; Mitte 9</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card: #181b24;
+      --card-soft: #1e222e;
+      --border: #2a2f3d;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --gold: #fbbf24;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 20px 16px 60px;
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1060px; margin: 0 auto; }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px; margin-bottom: 18px;
+    }
+    .btn {
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      padding: 8px 14px; border-radius: 10px; font-size: 0.9rem; cursor: pointer;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { border-color: #4b5563; background: var(--card-soft); }
+    .btn-primary {
+      background: linear-gradient(135deg, #10b981, #06b6d4);
+      color: #081018; font-weight: 700; border: none;
+    }
+    .hero, .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 18px 20px; margin-bottom: 18px;
+    }
+    .badge {
+      display: inline-block; font-size: 0.78rem; font-weight: 600;
+      padding: 3px 10px; border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14); color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.3); margin-bottom: 8px;
+    }
+    h1 { margin: 0 0 6px; font-size: 1.55rem; }
+    h2 { margin: 0 0 10px; font-size: 1.15rem; }
+    .sub { color: var(--muted); margin: 0; font-size: 0.94rem; }
+    .note-box {
+      margin-top: 12px; padding: 10px 14px; border-radius: 10px;
+      background: rgba(148, 163, 184, 0.08); border-left: 3px solid #06b6d4;
+      font-size: 0.86rem; color: var(--muted);
+    }
+    .center9-card {
+      background: linear-gradient(145deg, rgba(251, 191, 36, 0.12), rgba(16, 185, 129, 0.08));
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      border-radius: 16px; padding: 18px 20px; margin-bottom: 18px;
+    }
+    .center9-head {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px; margin-bottom: 8px;
+    }
+    .center9-score {
+      font-size: 1.25rem; font-weight: 800; color: var(--gold);
+    }
+    .grid-2 {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+    }
+    .pol-card {
+      background: var(--card-soft); border: 1px solid var(--border);
+      border-left: 4px solid var(--border); border-radius: 12px; padding: 14px;
+    }
+    .pol-head {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 6px; margin-bottom: 4px;
+    }
+    .pol-title { font-weight: 700; font-size: 0.96rem; }
+    .tag {
+      font-size: 0.74rem; padding: 2px 8px; border-radius: 999px;
+      background: rgba(255,255,255,0.07); color: #cbd5e1;
+    }
+    .pol-meta {
+      font-size: 0.8rem; color: #38bdf8; font-weight: 600; margin-bottom: 6px;
+    }
+    .pol-desc { font-size: 0.84rem; color: var(--muted); margin: 0 0 10px; }
+    .scale { display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px; }
+    .scale button {
+      background: #12151d; color: var(--muted); border: 1px solid var(--border);
+      border-radius: 6px; padding: 6px 0; font-size: 0.82rem; font-weight: 600;
+      cursor: pointer; transition: 0.12s;
+    }
+    .scale button:hover { border-color: #64748b; color: var(--text); }
+    .scale button.active {
+      background: var(--sel-color, #10b981); color: #090d14;
+      border-color: transparent; font-weight: 800;
+    }
+    .pair-box {
+      background: #131620; border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px; margin-bottom: 10px;
+    }
+    .pol-gift {
+      font-size: 0.79rem; color: #34d399; background: rgba(16, 185, 129, 0.09);
+      border-radius: 7px; padding: 5px 8px; margin-bottom: 9px; line-height: 1.35;
+    }
+    .mini-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 8px; margin: 12px 0;
+    }
+    .mini-pill {
+      background: rgba(15, 23, 42, 0.65); border: 1px solid rgba(251, 191, 36, 0.25);
+      border-radius: 10px; padding: 9px 11px; font-size: 0.81rem; line-height: 1.38;
+    }
+    .mini-pill strong { color: #fbbf24; display: block; margin-bottom: 2px; }
+    label.field-lbl {
+      display: block; font-size: 0.88rem; font-weight: 600; margin: 12px 0 6px;
+    }
+    input[type="text"], textarea, select {
+      width: 100%; background: #11141c; color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; font-family: inherit; font-size: 0.92rem;
+    }
+    textarea { min-height: 74px; resize: vertical; }
+    .export-box {
+      background: #0b0d13; border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.83rem; white-space: pre-wrap; color: #cbd5e1;
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    @media print {
+      .topbar, .actions { display: none !important; }
+      body { background: #fff; color: #000; padding: 0; }
+      .card, .hero, .pol-card, .center9-card { border-color: #ccc; background: #fff; color: #000; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <a id="backLink" class="btn" href="index.html">← Zurück</a>
+        <a href="https://protagonistar.ch" target="_blank" rel="noopener" class="btn" title="Grundlagen auf protagonistar.ch">ⓘ Grundlagen ↗</a>
+      </div>
+    </div>
+
+    <div class="hero">
+      <span class="badge">PROTAGONISTAR · KÖRPER &amp; ENERGIE</span>
+      <h1>8-Pol-Ernährung &amp; die ruhende Mitte 9</h1>
+      <p class="sub">
+        Verbinde die 8 Element-Subtypen und die 8 Geschmacksrichtungen mit deinem Verhalten – und finde über die <strong>Reduktion der Extreme</strong> zur ausgewogenen Mitte 9.
+      </p>
+      <div class="note-box">
+        <strong>System-Prinzip:</strong> Die Pole 1–8 zeigen typische, oft einseitige Ess-Impulse (vom süssen Schlemmen bis zum scharf grillierten Steak). Das Ideal liegt hier nicht im wilden Mix aller Extreme, sondern in der <strong>Beruhigung hin zur Mitte 9</strong>.
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>1. Deine aktuellen Ess- &amp; Geschmacksmuster (Pole 1–8)</h2>
+      <p class="sub" style="margin-bottom:14px;">
+        Wie stark zeigen sich diese 8 Naturelle aktuell bei dir? (1 = kaum · 5 = ausgewogene Mitte · 9 = sehr extrem)
+      </p>
+      <div id="polGrid" class="grid-2"></div>
+    </div>
+
+    <div class="center9-card">
+      <div class="center9-head">
+        <div>
+          <span class="badge" style="background:rgba(251,191,36,0.2);color:#fbbf24;border-color:rgba(251,191,36,0.4);">ZENTRUM · REDUKTION DER EXTREME</span>
+          <h2 style="margin:4px 0 0;">2. Mitte 9 · Ausgewogene Basis &amp; Speisezettel</h2>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:0.78rem;color:#cbd5e1;">Mitte-9-Balance-Index</div>
+          <div id="center9Score" class="center9-score">– %</div>
+        </div>
+      </div>
+      <p id="center9Hint" class="sub" style="margin-bottom:12px;"></p>
+
+      <div class="mini-grid">
+        <div class="mini-pill"><strong>1. Saisonal &amp; regional</strong>Was dort wächst, wo du lebst, passt am besten zu deinem Körper. Wenig Exotisches, im Jahreskreis wechseln.</div>
+        <div class="mini-pill"><strong>2. Einfach &amp; gut gekaut</strong>Verdauung beginnt im Mund. Wenige Lebensmittel pro Mahlzeit entlasten die Verdauungssäfte.</div>
+        <div class="mini-pill"><strong>3. ¾-Sättigung</strong>Bei 75 % aufhören – nach der Verdauung sind 100 % erreicht. Möglichst wenig, aber genug.</div>
+        <div class="mini-pill"><strong>4. Unverarbeitet &amp; komplett</strong>Raffinierte Fette meiden. Protein (Muskeln &amp; Gehirn), ungesättigte Fette, Ballaststoffe &amp; Magnesium sichern.</div>
+      </div>
+
+      <label class="field-lbl" for="dietMode">Wähle deine bevorzugte Ausrichtung für die Mitte 9:</label>
+      <select id="dietMode">
+        <option value="flexi">Flexitarisch · Regional, vollwertig &amp; fleischarm</option>
+        <option value="vegi">Vegetarisch · Regionale Ovo-Lakto-Vollwertkost</option>
+        <option value="vegan">Vegan · Rein pflanzliche, regionale Vollwertkost</option>
+        <option value="fasting">Intervallfasten &amp; Entlastungstag · Rhythmus &amp; Pause</option>
+      </select>
+
+      <div id="dietDetails" class="note-box" style="margin-top:12px;border-left-color:#fbbf24;color:#e2e8f0;"></div>
+    </div>
+
+    <div class="card">
+      <h2>3. Gegenpol-Spiegel (Ergänzung auf 9: Achsen 1–8, 2–7, 3–6, 4–5)</h2>
+      <p class="sub" style="margin-bottom:12px;">
+        Wo ein Pol stark ausschlägt, hilft der gegenüberliegende Pol beim Zurückführen in die Mitte 9:
+      </p>
+      <div id="pairList" class="grid-2"></div>
+    </div>
+
+    <div class="card">
+      <h2>4. Dein persönlicher Nährungs-Anker (in kleinen Schritten)</h2>
+      <div class="note-box" style="margin-top:0;margin-bottom:12px;border-left-color:#10b981;color:#e2e8f0;">
+        <strong>Allgemeine Empfehlung:</strong> Wähle deine Anpassungsschritte so, dass sie <strong>auch bei Stress und Ausnahme-Situationen eingehalten werden können</strong>. Besser kleinere, gefestigte Schritte zum Ziel, statt zu viel auf einmal zu ändern.
+      </div>
+
+      <label class="field-lbl" for="focusPoleSelect">Welchen einzelnen Pol (1–8) möchtest du als Nächstes angehen?</label>
+      <select id="focusPoleSelect">
+        <option value="1">1 Rot · Geniesser (Süss · Natur &amp; Nährung)</option>
+        <option value="2">2 Blau · Spezialist (Bitter · Tiefe)</option>
+        <option value="3">3 Magenta · Inszenierer (Salzig · Oberfläche)</option>
+        <option value="4">4 Schwarz · Bewahrer (Fett · Gravitation)</option>
+        <option value="5">5 Weiss · Optimierer (Alkalisch/Metallisch · Licht)</option>
+        <option value="6">6 Grün · Mitstreiter (Umami · Austausch)</option>
+        <option value="7">7 Gelb · Kreativer (Sauer · Bewegung)</option>
+        <option value="8">8 Cyan · Leader (Scharf · Hitze)</option>
+      </select>
+
+      <div style="margin-top:12px;padding:12px;background:#131620;border:1px solid var(--border);border-radius:12px;">
+        <div style="font-size:0.86rem;font-weight:600;margin-bottom:8px;">Welche Speisen oder Gewohnheiten dieses Pols kommen bei dir vor? (ankreuzen)</div>
+        <div id="foodCheckboxes" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin-bottom:12px;"></div>
+
+        <label class="field-lbl" for="weeklyFreq" style="margin-top:4px;">Wie oft pro Woche konsumierst du diese Kategorie ungefähr?</label>
+        <select id="weeklyFreq">
+          <option value="selten">Selten (0–1 Tage pro Woche)</option>
+          <option value="mittel">Regelmässig (2–4 Tage pro Woche)</option>
+          <option value="oft">Fast täglich (5–7 Tage pro Woche)</option>
+        </select>
+      </div>
+
+      <div id="stepSuggestionBox" class="note-box" style="margin-top:12px;border-left-color:#10b981;color:#e2e8f0;"></div>
+
+      <label class="field-lbl" for="anchorMeal">Mein eigener kleiner Vorsatz für diese Woche (optional):</label>
+      <textarea id="anchorMeal" placeholder="Schreibe hier deinen persönlichen kleinen Schritt auf – so konkret und machbar wie möglich."></textarea>
+
+      <div class="actions">
+        <button type="button" class="btn" onclick="window.print()">Drucken / PDF</button>
+        <button type="button" class="btn" id="resetBtn">Zurücksetzen</button>
+      </div>
+    </div>
+  </div>
+<script>
+    const POLES = [
+      {
+        id: 1, name: "1 Rot · Geniesser", color: "#E30613",
+        subElement: "Erde · Natur & Nährung", taste: "Süss",
+        nutrient: "Rasche Energie & natürliche Süsse",
+        gift: "Beitrag zur Mitte 9: Genussfreude & Polyphenole aus saisonalen Früchten/Beeren.",
+        desc: "Süss, viel, belohnend & gesellig – Früchte, Desserts, Honig, üppiges Schlemmen aus Bauchgefühl."
+      },
+      {
+        id: 2, name: "2 Blau · Spezialist", color: "#009FE3",
+        subElement: "Wasser · Tiefe (Vertiefung)", taste: "Bitter",
+        nutrient: "Bitterstoffe, Polyphenole & Wasser",
+        gift: "Beitrag zur Mitte 9: Bitterstoffe & reines Wasser für Leber, Galle & klare Verdauung.",
+        desc: "Wenig, speziell & diszipliniert – Chicorée, Artischocke, Kräuter, Grüntee & puristische Kost."
+      },
+      {
+        id: 3, name: "3 Magenta · Inszenierer", color: "#D946EF",
+        subElement: "Wasser · Oberfläche (Spiegel)", taste: "Salzig",
+        nutrient: "Elektrolyte, Mineralien & feine Würze",
+        gift: "Beitrag zur Mitte 9: Feine Mineralien, Jod & Elektrolyte durch achtsames Würzen.",
+        desc: "Extravagant, sinnlich & ästhetisch – Meersalz, Kräuter, Oliven, Fermente & besondere Kreationen."
+      },
+      {
+        id: 4, name: "4 Schwarz · Bewahrer", color: "#475569",
+        subElement: "Erde · Gravitation & Gewicht", taste: "Fett",
+        nutrient: "Dichte Lipide, Nüsse & Ballaststoffe",
+        gift: "Beitrag zur Mitte 9: Ungesättigte Fettsäuren (Lein-/Rapsöl, Walnuss) & Ballaststoffe.",
+        desc: "Schwer, erdig & beständig – kräftige Hausmannskost, Nüsse, Öle, Käse & Wurzelgemüse."
+      },
+      {
+        id: 5, name: "5 Weiss · Optimierer", color: "#E2E8F0",
+        subElement: "Feuer · Licht", taste: "Alkalisch / Metallisch",
+        nutrient: "Leichtes Protein, Magnesium & Basen",
+        gift: "Beitrag zur Mitte 9: Magnesium, Spurenelemente & leichtes Protein für Nerven & Gehirn.",
+        desc: "Leicht, gesteuert & fokussiert – Sprossen, Blattgrün, Kürbiskerne, Buchweizen & Klarheit."
+      },
+      {
+        id: 6, name: "6 Grün · Mitstreiter", color: "#10B981",
+        subElement: "Luft · Austausch (Photosynthese)", taste: "Umami",
+        nutrient: "Komplexe Kohlenhydrate & Aminosäuren",
+        gift: "Beitrag zur Mitte 9: Sättigende Vollkorn- & Hülsenfrucht-Basis (Magnesium, B-Vitamine, Zink).",
+        desc: "Kollektiv, nährend & unkompliziert – isst was auf den Tisch kommt: Vollkorn, Hülsenfrüchte, Pilze."
+      },
+      {
+        id: 7, name: "7 Gelb · Kreativer", color: "#FACC15",
+        subElement: "Luft · Bewegung", taste: "Sauer",
+        nutrient: "Vitamine (v. a. Vitamin C) & Fermente",
+        gift: "Beitrag zur Mitte 9: Vitamin C (schliesst Eisen auf), Fermente & saisonale Frische.",
+        desc: "Vielfältig, reizorientiert & frisch – Beeren, Sauerkraut, Apfelessig & saisonale Abwechslung."
+      },
+      {
+        id: 8, name: "8 Cyan · Leader", color: "#06B6D4",
+        subElement: "Feuer · Hitze", taste: "Scharf",
+        nutrient: "Protein (Muskeln & Gehirn) & Durchblutung",
+        gift: "Beitrag zur Mitte 9: Hochwertiges Protein für Muskeln, Botenstoffe & Gehirn plus milde Wärme.",
+        desc: "Scharf, erhitzend & impulsiv – rotes Fleisch, Grilliertes, Chili, Ingwer & direkter Kraft-Treibstoff."
+      }
+    ];
+
+    const DIET_PLANS = {
+      flexi: {
+        title: "Flexitarisch · Regional, vollwertig & fleischarm",
+        nutrients: "<strong>Wochen-Bilanz (nicht alles in einer Mahlzeit nötig):</strong> Heimisches Gemüse & Vollkorn (Ballaststoffe, Magnesium), heimischer Fisch wie <strong>Forelle/Saibling</strong> sowie <strong>Lein-/Rapsöl & Walnüsse</strong> für <strong>Omega-3</strong>, gelegentlich hochwertiges Weidefleisch/Bio-Ei für <strong>Eisen & Vitamin B12</strong>. Stark Verarbeitetes & raffinierte Fette meiden.",
+        menu: "<strong>Einfache Mahlzeiten (¾-Sättigung):</strong> <em>Morgen:</em> Hafer-Porridge mit saisonalen Beeren/Apfel & Walnüssen · <em>Mittag:</em> Linsen-Gemüse-Eintopf mit Kräutern & Rapsöl · <em>Abend:</em> Gedünstetes Saisongemüse mit Kartoffeln oder heimischer Forelle."
+      },
+      vegi: {
+        title: "Vegetarisch · Regionale Ovo-Lakto-Vollwertkost",
+        nutrients: "<strong>Wochen-Bilanz & Mangel-Schutz:</strong> <strong>Protein</strong> (für Muskeln & Gehirn) aus Hülsenfrüchten, Vollkorn, Bio-Eiern & Milchprodukten; <strong>Eisen</strong> (Hafer, Linsen, Kürbiskerne) mit <strong>Vitamin C</strong> (Kohl, Beeren, Kräuter) aufschliessen; <strong>Omega-3</strong> über Leinöl/Walnüsse; <strong>Vitamin B12 & Jod</strong> im Blick behalten.",
+        menu: "<strong>Einfache Mahlzeiten (¾-Sättigung):</strong> <em>Morgen:</em> Vollkornbrot mit Quark/Hüttenkäse & Kresse · <em>Mittag:</em> Buchweizen- oder Gersten-Pfanne mit Saisongemüse & Kürbiskernen · <em>Abend:</em> Warme Gemüsesuppe mit Bio-Ei & kaltgepresstem Leinöl."
+      },
+      vegan: {
+        title: "Vegan · Rein pflanzliche, regionale Vollwertkost",
+        nutrients: "<strong>Wochen-Bilanz & Mangel-Hinweise:</strong> <strong>Vitamin B12</strong> muss zwingend ergänzt werden! Über die Woche gezielt abdecken: <strong>Protein (Muskeln & Gehirn)</strong> aus Linsen, Bohnen, Lupinen & Hanfsamen; <strong>Omega-3</strong> (Leinöl, Walnüsse, Mikroalgenöl); <strong>Eisen + Vitamin C</strong>; <strong>Magnesium, Zink, Kalzium, Jod & Vitamin D</strong>.",
+        menu: "<strong>Einfache Mahlzeiten (¾-Sättigung):</strong> <em>Morgen:</em> Haferflocken mit Leinsamen, saisonalem Obst & Sonnenblumenkernen · <em>Mittag:</em> Heimische Lupinen- oder Linsen-Bowl mit Saisongemüse & Sauerkraut · <em>Abend:</em> Wurzelgemüse-Suppe mit Vollkornbrot & Walnüssen."
+      },
+      fasting: {
+        title: "Intervallfasten & Entlastungstag · Verdauungspause",
+        nutrients: "<strong>Wichtiger Hinweis für Gesunde:</strong> Letzte Mahlzeit idealerweise <strong>vor 18:00 Uhr</strong> für eine lange nächtliche Regenerationsphase, optional <strong>1× pro Woche ein Entlastungs-/Fastentag</strong> (viel Wasser/Kräutertee, evtl. leichte Gemüsebrühe). <em>Gilt nur für Gesunde:</em> Spüre achtsam in dich hinein und achte auf Zeichen von <strong>Unterzuckerung, Schwindel oder Nährstoffmangel</strong> – in den Essensfenstern vollwertig & proteinreich essen!",
+        menu: "<strong>Rhythmus-Beispiel:</strong> <em>08:00–10:00 Uhr:</em> Warmes Hafer- oder Vollkornfrühstück mit Nüssen & Obst · <em>14:00–17:30 Uhr:</em> Einfache, vollwertige Hauptmahlzeit (Gemüse, Hülsenfrüchte/Protein, gutes Öl) bis ¾-Sättigung · <em>Ab 18:00 Uhr:</em> Nur noch Wasser & ungesüsster Kräutertee."
+      }
+    };
+
+    const PAIRS = [
+      { a: 1, b: 8, label: "Achse 1 ↔ 8 · Süss (Natur) vs. Scharf (Hitze)" },
+      { a: 2, b: 7, label: "Achse 2 ↔ 7 · Bitter (Tiefe) vs. Sauer (Bewegung)" },
+      { a: 3, b: 6, label: "Achse 3 ↔ 6 · Salzig (Oberfläche) vs. Umami (Austausch)" },
+      { a: 4, b: 5, label: "Achse 4 ↔ 5 · Fett (Gravitation) vs. Alkalisch/Metallisch (Licht)" }
+    ];
+
+    const POLE_ITEMS = {
+      1: {
+        items: new Array("Schokolade / Gebäck / Desserts", "Süssgetränke / gesüsster Kaffee", "Süsse Snacks zwischendurch", "Frische Früchte / Beeren (wertvoll)"),
+        keepNote: "Frische Beeren und reifes Obst liefern wertvolle Polyphenole und dürfen ruhig bleiben – im Fokus stehen isolierte schnelle Zucker.",
+        lowPraise: "Wertschätzung: Dein Umgang mit Süssem (1) ist bereits sehr massvoll. Unser Körper ist anpassungsfähig und erlaubt durchaus entspannte Genussmomente ohne Reue.",
+        reduceTip: "Lege diese Woche <strong>einen bewussten Tag komplett ohne schnelle Zucker</strong> ein (nur Wasser/ungesüsster Tee und vollwertige Mahlzeiten) oder tausche eine Gewohnheit gezielt aus."
+      },
+      2: {
+        items: new Array("Starker Kaffee / Espresso auf nüchternen Magen", "Strenge Diät- oder Fastenregeln", "Bittersalate (Chicorée, Rucola, Radicchio)", "Kräutertee / Grüntee (wertvoll)"),
+        keepNote: "Bittersalate und Kräutertees unterstützen Leber und Verdauung wunderbar und dürfen gerne bleiben.",
+        lowPraise: "Wertschätzung: Du gehst entspannt und ohne übertriebene Strenge mit diesem Pol um.",
+        reduceTip: "Wenn du mehr Leichtigkeit wünschst, lockere eine strenge Regel an einem Tag der Woche mit einer warmen, nährenden Mahlzeit aus der Mitte 9 auf."
+      },
+      3: {
+        items: new Array("Salzige Knabbereien / Chips", "Fertigprodukte / stark gesalzene Saucen", "Gereifter Käse / Oliven / Algen", "Hochwertiges jodiertes Salz / Kräuter (wertvoll)"),
+        keepNote: "Natürliche Mineralien, Kräuter und etwas jodiertes Salz sind wichtig – es geht nur um versteckte Salz-Spitzen.",
+        lowPraise: "Wertschätzung: Dein Salzkonsum ist bereits angenehm ruhig. Dein Körper hat hier eine gute natürliche Balance.",
+        reduceTip: "Wähle einen Tag oder eine Mahlzeit, an der du Fertigwürze komplett durch frische Kräuter, Zitrone und etwas Olivenöl ersetzt."
+      },
+      4: {
+        items: new Array("Frittiertes / fettreiche Fertigsnacks", "Viel Butter / Rahm / fette Wurstwaren", "Nüsse / Samen / Avocado (wertvoll)", "Kaltgepresstes Oliven- oder Leinöl (wertvoll)"),
+        keepNote: "Nüsse, Samen und kaltgepresste Pflanzenöle sind wertvolle Zellbausteine und sollen ausdrücklich erhalten bleiben.",
+        lowPraise: "Wertschätzung: Du belastest deinen Körper kaum mit schweren Fetten. Achte nur darauf, hochwertige Pflanzenöle oder Nüsse entspannt beizubehalten.",
+        reduceTip: "Tausche bei einer gewohnten Mahlzeit schwere tierische oder erhitzte Fette gegen 1–2 EL kaltgepresstes Oliven- oder Rapsöl aus."
+      },
+      5: {
+        items: new Array("Übermässige Nahrungsergänzung / Pulver", "Sehr kalte Rohkost am Abend", "Sprossen / Kresse / grünes Blattgemüse (wertvoll)", "Leichter Tofu / Buchweizen (wertvoll)"),
+        keepNote: "Frisches Grün, Sprossen und leichtes pflanzliches Protein geben mentale Klarheit und sind eine tolle Basis.",
+        lowPraise: "Wertschätzung: Du isst bodenständig und ohne Optimierungs-Stress – das gibt deinem System Stabilität.",
+        reduceTip: "Wenn du dir mehr Klarheit ohne Schwere wünschst, ergänze an zwei Tagen pro Woche dein Mittagessen mit einer Handvoll frischem Grün oder Sprossen."
+      },
+      6: {
+        items: new Array("Nachschöpfen aus reiner Gewohnheit", "Sehr grosse Mengen Weissbrot / Pasta", "Vollkorn / Hülsenfrüchte / Linsen (wertvoll)", "Pilze / Miso / gemeinsames Kochen (wertvoll)"),
+        keepNote: "Vollkorn, Hülsenfrüchte und gemeinsames Essen sind echte Gesundheitsanker und dürfen gerne bleiben.",
+        lowPraise: "Wertschätzung: Du isst bereits sehr bewusst und ohne Übermass in Gesellschaft.",
+        reduceTip: "Nimm dir an zwei Mahlzeiten vor, nach dem ersten Teller kurz fünf Minuten innezuhalten und dein Sättigungsgefühl zu prüfen."
+      },
+      7: {
+        items: new Array("Hastiges Essen unterwegs / unter Reizflut", "Viele saure Softdrinks / Fruchtsäfte", "Fermentiertes wie Sauerkraut / Kimchi (wertvoll)", "Zitrus / Beeren / abwechslungsreiches Gemüse (wertvoll)"),
+        keepNote: "Bunte Vielfalt, Beeren und fermentierte Lebensmittel sind grossartig für das Mikrobiom.",
+        lowPraise: "Wertschätzung: Dein Essrhythmus ist ruhig und unaufgeregt – dein Nervensystem profitiert davon.",
+        reduceTip: "Schaffe dir diese Woche zweimal einen ruhigen Sitz-Anker ohne Bildschirm oder Hektik, während du isst."
+      },
+      8: {
+        items: new Array("Rotes Fleisch / stark Grilliertes", "Sehr scharfe Gewürze / Chili am Abend", "Viel Alkohol oder aufputschende Drinks", "Ingwer / Kurkuma / Hülsenfrüchte (wertvoll)"),
+        keepNote: "Milde Wärme durch Ingwer, Kurkuma und kraftvolle Hülsenfrüchte sind wertvoll – nur späte Hitze-Extreme belasten den Schlaf.",
+        lowPraise: "Wertschätzung: Dein System wird nicht durch Hitze-Extreme überreizt – dein Körper darf entspannt in seiner Kraft bleiben.",
+        reduceTip: "Lege diese Woche 1–2 ruhige, mild gewürzte Tage ohne Grilliertes oder rotes Fleisch ein und beobachte deine Erholung."
+      }
+    }; const STORAGE_KEY = "prota_ernaehrung_v1";
+    const EXPORT_KEY = "prota_ernaehrung_export";
+
+    const params = new URLSearchParams(window.location.search);
+    const backParam = params.get("back") || "";
+    const profileParam = params.get("profile") || "";
+    const oppParam = params.get("opp") || "";
+    const spParam = params.get("sp") || "";
+    const flParam = params.get("fl") || "";
+
+    function resolveBackUrl(val) {
+      const map = {
+        prota: "https://protagonistar.ch",
+        prota_prog: "https://protagonistar.ch",
+        ka2: "https://ka-2.art",
+        loesung: "https://lösung.expert",
+        asynd: "https://a-syndicate.ch"
+      };
+      if (!val) return "index.html";
+      if (map[val]) return map[val];
+      if (/^https?:\/\/|\.html$/.test(val)) return val;
+      return "index.html";
+    }
+
+    function parseProfileToScale(str) {
+      if (!str) return null;
+      const nums = str.split(",").map(n => parseFloat(n.trim())).filter(n => !isNaN(n));
+      if (nums.length !== 8) return null;
+      return nums.map(v => Math.max(1, Math.min(9, Math.round((v / 100) * 8 + 1))));
+    }
+
+    let state = {
+      scores: new Array(5, 5, 5, 5, 5, 5, 5, 5),
+      dietMode: "flexi",
+      focusPole: 1,
+      checkedItems: new Array(),
+      weeklyFreq: "mittel",
+      anchorMeal: ""
+    };
+
+    function loadState() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      const profileScores = parseProfileToScale(profileParam);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed.scores) && parsed.scores.length === 8) {
+            state = { ...state, ...parsed };
+          }
+        } catch (e) {}
+      } else if (profileScores) {
+        state.scores = profileScores;
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateAll();
+    }
+
+    function calcCenter9Balance() {
+      const totalDev = state.scores.reduce((acc, v) => acc + Math.abs(v - 5), 0);
+      return Math.max(0, Math.round(100 - (totalDev / 32) * 100));
+    }
+
+    function renderPoles() {
+      const grid = document.getElementById("polGrid");
+      grid.innerHTML = "";
+      POLES.forEach((pol, idx) => {
+        const card = document.createElement("div");
+        card.className = "pol-card";
+        card.style.borderLeftColor = pol.color;
+
+        const val = state.scores[idx];
+        let btns = "";
+        for (let n = 1; n <= 9; n++) {
+          const active = n === val ? "active" : "";
+          btns += `<button type="button" class="${active}" style="--sel-color:${pol.color}" data-idx="${idx}" data-val="${n}">${n}</button>`;
+        }
+
+        card.innerHTML = `
+          <div class="pol-head">
+            <span class="pol-title" style="color:${pol.color}">${pol.name}</span>
+            <span class="tag">Geschmack: ${pol.taste}</span>
+          </div>
+          <div class="pol-meta">${pol.subElement} · ${pol.nutrient}</div>
+          <p class="pol-desc">${pol.desc}</p>
+          <div class="pol-gift">${pol.gift || ""}</div>
+          <div class="scale">${btns}</div>
+        `;
+        grid.appendChild(card);
+      });
+
+      grid.querySelectorAll("button[data-idx]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.scores[parseInt(btn.dataset.idx, 10)] = parseInt(btn.dataset.val, 10);
+          saveState();
+          renderPoles();
+        });
+      });
+    }
+
+    function renderCenter9() {
+      const bal = calcCenter9Balance();
+      document.getElementById("center9Score").textContent = `${bal} %`;
+      const hintEl = document.getElementById("center9Hint");
+      if (bal >= 75) {
+        hintEl.textContent = "Starke Mitte 9: Deine Ausschläge sind ruhig und nahe an einer ausgewogenen, bekömmlichen Basis.";
+      } else if (bal >= 50) {
+        hintEl.textContent = "Mittlere Balance: Einzelne Geschmacks- oder Verhaltenspole schlagen deutlich aus – gezielte Reduktion tut gut.";
+      } else {
+        hintEl.textContent = "Hohe Extrem-Ausschläge: Nutze die Speisezettel-Basis unten, um einzelne Übertreibungen spürbar zu beruhigen.";
+      }
+
+      const plan = DIET_PLANS[state.dietMode] || DIET_PLANS.flexi;
+      document.getElementById("dietDetails").innerHTML = `
+        <div style="font-weight:700;color:#fbbf24;margin-bottom:6px;">${plan.title}</div>
+        <div style="margin-bottom:8px;line-height:1.45;">${plan.nutrients}</div>
+        <div style="line-height:1.45;">${plan.menu}</div>
+      `;
+    }
+
+    function renderPairs() {
+      const container = document.getElementById("pairList");
+      container.innerHTML = "";
+      PAIRS.forEach(pair => {
+        const valA = state.scores[pair.a - 1];
+        const valB = state.scores[pair.b - 1];
+        const polA = POLES[pair.a - 1];
+        const polB = POLES[pair.b - 1];
+        const diff = Math.abs(valA - valB);
+
+        let hintHtml = "";
+        if (diff >= 2) {
+          const dom = valA > valB ? polA : polB;
+          const opp = valA > valB ? polB : polA;
+          hintHtml = `<div style="font-size:0.8rem;color:#94a3b8;margin-top:4px;">Übergewicht bei <strong>${dom.name}</strong> (${dom.taste}: ${Math.max(valA, valB)}/9) → Gegenpol <strong>${opp.name}</strong> (${opp.taste}) als sanften Ausgleich nutzen.</div>`;
+        }
+
+        const box = document.createElement("div");
+        box.className = "pair-box";
+        box.innerHTML = `
+          <div style="font-size:0.84rem;font-weight:700;margin-bottom:4px;">${pair.label}</div>
+          <div style="font-size:0.82rem;color:#cbd5e1;">
+            ${polA.name} (${polA.taste}): <strong>${valA}/9</strong> &nbsp;|&nbsp; ${polB.name} (${polB.taste}): <strong>${valB}/9</strong>
+          </div>
+          ${hintHtml}
+        `;
+        container.appendChild(box);
+      });
+    }
+
+    function renderFoodCheckboxes() {
+      const pId = parseInt(state.focusPole, 10) || 1;
+      const info = POLE_ITEMS[pId];
+      const box = document.getElementById("foodCheckboxes");
+      box.innerHTML = "";
+      info.items.forEach(item => {
+        const lbl = document.createElement("label");
+        lbl.style.cssText = "display:flex;align-items:flex-start;gap:8px;font-size:0.84rem;color:#cbd5e1;cursor:pointer;background:#0f121a;padding:8px 10px;border-radius:8px;border:1px solid var(--border);";
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = Array.isArray(state.checkedItems) && state.checkedItems.includes(item);
+        cb.style.marginTop = "3px";
+        cb.addEventListener("change", () => {
+          if (!Array.isArray(state.checkedItems)) state.checkedItems = new Array();
+          if (cb.checked) {
+            if (!state.checkedItems.includes(item)) state.checkedItems.push(item);
+          } else {
+            state.checkedItems = state.checkedItems.filter(x => x !== item);
+          }
+          saveState();
+        });
+        const span = document.createElement("span");
+        span.textContent = item;
+        lbl.appendChild(cb);
+        lbl.appendChild(span);
+        box.appendChild(lbl);
+      });
+    }
+
+    function renderStepSuggestion() {
+      const pId = parseInt(state.focusPole, 10) || 1;
+      const pol = POLES[pId - 1];
+      const val = state.scores[pId - 1];
+      const info = POLE_ITEMS[pId];
+      const selected = Array.isArray(state.checkedItems) ? state.checkedItems : new Array();
+      const freq = state.weeklyFreq || "mittel";
+
+      const headline = `Erster kleiner Schritt für ${pol.name} (Wert: ${val}/9)`;
+      let bodyHtml = "";
+
+      if (val <= 3 && freq === "selten" && selected.length === 0) {
+        bodyHtml = `<div style="margin-bottom:6px;">${info.lowPraise}</div><div>${info.keepNote}</div>`;
+      } else if (val <= 3) {
+        bodyHtml = `<div style="margin-bottom:6px;">${info.lowPraise}</div>`;
+        if (selected.length > 0) {
+          bodyHtml += `<div style="margin-bottom:6px;"><strong>Deine Auswahl (${selected.join(", ")}):</strong> Falls du hier dennoch weiter verfeinern möchtest, genügt ein ganz kleiner Impuls – ${info.reduceTip.charAt(0).toLowerCase() + info.reduceTip.slice(1)}</div>`;
+        }
+        bodyHtml += `<div>${info.keepNote}</div>`;
+      } else {
+        const freqText = freq === "oft" ? "5–7×/Woche" : freq === "mittel" ? "2–4×/Woche" : "0–1×/Woche";
+        const selectionText = selected.length > 0
+          ? `Fokus auf deine Auswahl (<strong>${selected.join(", ")}</strong> · ${freqText}): `
+          : "";
+        bodyHtml = `<div style="margin-bottom:6px;">${selectionText}${info.reduceTip}</div><div>${info.keepNote}</div>`;
+      }
+
+      const groundNote = `<div style="margin-top:8px;padding-top:7px;border-top:1px solid rgba(255,255,255,0.08);font-size:0.81rem;color:#94a3b8;"><strong>Kompass-Anker:</strong> Möglichst wenig aber genug · einfach &amp; gut gekaut (¾-Sättigung) · saisonal, regional &amp; unverarbeitet.</div>`;
+
+      document.getElementById("stepSuggestionBox").innerHTML = `
+        <div style="font-weight:700;color:${pol.color};margin-bottom:6px;">${headline}</div>
+        <div style="line-height:1.48;">${bodyHtml}${groundNote}</div>
+      `;
+    }
+
+    function buildExportText() {
+      const topPoles = POLES
+        .map((p, i) => ({ name: p.name, val: state.scores[i], taste: p.taste, sub: p.subElement }))
+        .sort((a, b) => Math.abs(b.val - 5) - Math.abs(a.val - 5))
+        .slice(0, 3)
+        .map(p => `${p.name} (${p.val}/9 · ${p.taste} · ${p.sub})`)
+        .join(" | ");
+
+      const plan = DIET_PLANS[state.dietMode] || DIET_PLANS.flexi;
+      const bal = calcCenter9Balance();
+      const focusPol = POLES[(parseInt(state.focusPole, 10) || 1) - 1];
+
+      return [
+        "=== PROTAGONISTAR · 8-POL-ERNÄHRUNG & MITTE 9 ===",
+        `Mitte-9-Balance-Index: ${bal} % (Reduktion der Extreme)`,
+        `Stärkste Ausschläge: ${topPoles}`,
+        `Mitte-9-Ausrichtung: ${plan.title}`,
+        `Gewählter Fokus-Pol (1–8): ${focusPol.name} (${state.scores[focusPol.id - 1]}/9)`,
+        `Persönlicher kleiner Schritt: ${state.anchorMeal.trim() || "–"}`
+      ].join("\n");
+    }
+
+    function updateAll() {
+      renderCenter9();
+      renderPairs();
+      renderStepSuggestion();
+      localStorage.setItem(EXPORT_KEY, buildExportText());
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      loadState();
+
+      const backUrl = resolveBackUrl(backParam);
+      const backEl = document.getElementById("backLink");
+      if (/^https?:\/\//.test(backUrl)) {
+        backEl.href = backUrl;
+        backEl.target = "_top";
+      } else {
+        const backQuery = new URLSearchParams();
+        if (profileParam) backQuery.set("profile", profileParam);
+        if (oppParam) backQuery.set("opp", oppParam);
+        if (spParam) backQuery.set("sp", spParam);
+        if (flParam) backQuery.set("fl", flParam);
+        const qStr = backQuery.toString();
+        backEl.href = qStr ? `${backUrl}?${qStr}` : backUrl;
+      }
+
+      const dietEl = document.getElementById("dietMode");
+      const focusEl = document.getElementById("focusPoleSelect");
+      const freqEl = document.getElementById("weeklyFreq");
+      const anchorEl = document.getElementById("anchorMeal");
+
+      dietEl.value = state.dietMode;
+      focusEl.value = String(state.focusPole || 1);
+      freqEl.value = state.weeklyFreq || "mittel";
+      anchorEl.value = state.anchorMeal;
+
+      dietEl.addEventListener("change", () => { state.dietMode = dietEl.value; saveState(); });
+      focusEl.addEventListener("change", () => {
+        state.focusPole = parseInt(focusEl.value, 10);
+        state.checkedItems = new Array();
+        renderFoodCheckboxes();
+        saveState();
+      });
+      freqEl.addEventListener("change", () => { state.weeklyFreq = freqEl.value; saveState(); });
+      anchorEl.addEventListener("input", () => { state.anchorMeal = anchorEl.value; saveState(); });
+
+      document.getElementById("resetBtn").addEventListener("click", () => {
+        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(EXPORT_KEY);
+        state = {
+          scores: new Array(5, 5, 5, 5, 5, 5, 5, 5),
+          dietMode: "flexi",
+          focusPole: 1,
+          checkedItems: new Array(),
+          weeklyFreq: "mittel",
+          anchorMeal: ""
+        };
+        dietEl.value = "flexi";
+        focusEl.value = "1";
+        freqEl.value = "mittel";
+        anchorEl.value = "";
+        renderFoodCheckboxes();
+        renderPoles();
+        updateAll();
+      });
+
+      renderFoodCheckboxes();
+      renderPoles();
+      updateAll();
+    });
+  </script>
+</body>
+</html>   
