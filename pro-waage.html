@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PROTAGONISTAR · Wechsel-Waage (Was hält / Was zieht)</title>
+<style>
+  :root {
+    --bg: #0f1117; --card: #181b24; --border: #2a2f3d; --text: #f1f5f9; --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--text); line-height: 1.45; padding: 16px; max-width: 1120px; margin: 0 auto; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 16px; }
+  h1 { font-size: 1.35rem; letter-spacing: 0.03em; }
+  .sub { color: var(--muted); font-size: 0.88rem; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
+  button, input[type="text"], textarea { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-size: 0.9rem; }
+  button { cursor: pointer; transition: 0.15s; }
+  button:hover { border-color: #64748b; }
+  button.primary { background: #10b981; border-color: #059669; color: #052e16; font-weight: 700; }
+  .context-bar { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: center; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 16px; }
+  .side-head { text-align: center; }
+  .side-head h2 { font-size: 1.05rem; letter-spacing: 0.05em; }
+  .side-head input { width: 100%; margin-top: 6px; text-align: center; background: #11131a; }
+  .bal-icon { display: flex; flex-direction: column; align-items: center; text-align: center; font-size: 0.78rem; color: var(--muted); }
+  .row-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; }
+  .row-grid { display: grid; grid-template-columns: 1fr 190px 1fr; gap: 14px; align-items: center; }
+  .center-col { text-align: center; border-left: 1px solid var(--border); border-right: 1px solid var(--border); padding: 0 8px; }
+  .param-title { font-weight: 700; font-size: 0.92rem; letter-spacing: 0.04em; }
+  .weight-ctrl { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+  .weight-ctrl input[type="range"] { width: 100%; accent-color: #94a3b8; cursor: pointer; }
+  .slider-box { display: flex; flex-direction: column; gap: 4px; }
+  .slider-meta { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); }
+  input[type="range"].seg { width: 100%; height: 10px; border-radius: 6px; cursor: pointer; }
+  .transfer-bar { margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--border); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .transfer-bar label { display: flex; align-items: center; gap: 6px; font-size: 0.84rem; cursor: pointer; color: #cbd5e1; }
+  .transfer-bar input[type="text"] { flex: 1; min-width: 240px; padding: 6px 10px; font-size: 0.85rem; background: #11131a; display: none; }
+  .transfer-bar input[type="text"].show { display: block; }
+  .result-box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-top: 18px; }
+  .score-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 12px 0; }
+  .score-tile { background: #11131a; border: 1px solid var(--border); border-radius: 8px; padding: 12px; text-align: center; }
+  .score-num { font-size: 1.5rem; font-weight: 800; margin: 4px 0; }
+  .verdict { padding: 10px 14px; border-radius: 8px; background: #1e293b; font-weight: 600; margin-bottom: 12px; border-left: 4px solid #10b981; }
+  .out-box { background: #11131a; padding: 12px; border-radius: 8px; font-size: 0.9rem; white-space: pre-wrap; margin-bottom: 12px; border: 1px solid var(--border); }
+  @media (max-width: 760px) { .context-bar, .row-grid { grid-template-columns: 1fr; } .center-col { border: none; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 8px 0; } }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>PROTAGONISTAR · WECHSEL-WAAGE</h1>
+    <div class="sub">Was hält im Bisherigen? Was zieht ins Zukünftige? – Gewichteter System-Vergleich & Transfer-Check</div>
+  </div>
+  <div class="toolbar">
+    <a href="https://protagonistar.ch" target="_blank" rel="noopener" style="background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:0.9rem;text-decoration:none">ⓘ Grundlagen ↗</a>
+    <button id="btnBack">← Zurück</button>
+    <button id="btnReset">Zurücksetzen</button>
+  </div>
+</header>
+
+<section class="context-bar">
+  <div class="side-head">
+    <h2>BISHERIGES SYSTEM</h2>
+    <div class="sub">Was hält? (Skala 1–9)</div>
+    <input type="text" id="oldLabel" placeholder="Name bisheriges System (z. B. Aktuelle Stelle)" />
+  </div>
+  <div class="bal-icon">
+    <svg width="54" height="54" viewBox="0 0 60 60">
+      <circle cx="30" cy="30" r="28" fill="#2a2f3d"/>
+      <circle cx="30" cy="18" r="4" fill="#cbd5e1"/>
+      <path d="M30 23v13M30 36l-6 12M30 36l6 12M14 26h32" stroke="#cbd5e1" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M10 26l6-4v8zM50 26l-6-4v8z" fill="#f1f5f9"/>
+    </svg>
+    <span>Was kann ich mitnehmen?<br>Was kann ich zurücklassen?</span>
+  </div>
+  <div class="side-head">
+    <h2>ZUKÜNFTIGES SYSTEM</h2>
+    <div class="sub">Was zieht? (Skala 1–9)</div>
+    <input type="text" id="newLabel" placeholder="Name zukünftiges System (z. B. Neues Angebot)" />
+  </div>
+</section>
+
+<main id="rowsContainer"></main>
+
+<section class="result-box">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+    <strong>Auswertung, Transfer-Wünsche & Verhandlungs-Satz</strong>
+    <span id="saveStatus" class="sub">Lokal gespeichert</span>
+  </div>
+  <div class="score-grid">
+    <div class="score-tile">
+      <div class="sub">Bisheriges System (gewichtet)</div>
+      <div id="oldTotal" class="score-num">0 Pkt.</div>
+      <div id="oldPct" class="sub">0 % Passung</div>
+    </div>
+    <div class="score-tile">
+      <div class="sub">Zukünftiges System (gewichtet)</div>
+      <div id="newTotal" class="score-num">0 Pkt.</div>
+      <div id="newPct" class="sub">0 % Passung</div>
+    </div>
+    <div class="score-tile">
+      <div class="sub">Differenz (Zukünftig vs. Bisherig)</div>
+      <div id="diffTotal" class="score-num">0 Pkt.</div>
+      <div id="topDriver" class="sub">Stärkster Zugfaktor: –</div>
+    </div>
+  </div>
+  <div id="verdictBox" class="verdict"></div>
+  <div id="negotiationPreview" class="out-box"></div>
+  <div class="toolbar">
+    <button id="btnCopy">Auswertung & Verhandlungstext kopieren</button>
+    <button id="btnToRT" class="primary">Ans Reflecting Team übergeben →</button>
+  </div>
+</section>
+<script>
+const STORAGE_KEY = 'prota_waage_v1';
+const EXPORT_KEY = 'prota_waage_export';
+
+const PARAMS = [
+  { key: 'ideologie', name: 'IDEOLOGIE', color: '#94a3b8', defW: 5 },
+  { key: 'position',  name: 'POSITION',  color: '#009FE3', defW: 8 },
+  { key: 'freude',    name: 'FREUDE',    color: '#FACC15', defW: 6 },
+  { key: 'status',    name: 'STATUS',    color: '#E6007E', defW: 6 },
+  { key: 'team',      name: 'TEAM',      color: '#009640', defW: 4 },
+  { key: 'sinn',      name: 'SINN',      color: '#4f46e5', defW: 5 },
+  { key: 'lohn',      name: 'LOHN',      color: '#E30613', defW: 4 },
+  { key: 'werte',     name: 'WERTE',     color: '#475569', defW: 7 }
+];
+
+const urlParams = new URLSearchParams(window.location.search);
+const backMap = { prota: 'https://protagonistar.ch', prota_prog: 'https://protagonistar.ch', ka2: 'https://ka-2.art', loesung: 'https://lösung.expert', asynd: 'https://a-syndicate.ch' };
+const backParam = urlParams.get('back') || '';
+const backUrl = backMap[backParam] || (/^https?:\/\/|\.html$/.test(backParam) ? backParam : 'index.html');
+
+let state = {
+  oldLabel: '',
+  newLabel: '',
+  items: {}
+};
+
+PARAMS.forEach(p => {
+  state.items[p.key] = { oldVal: 5, newVal: 5, weight: p.defW, takeOver: false, note: '' };
+});
+
+function cleanCH(str) { return (str || '').replace(/ß/g, 'ss'); }
+
+function init() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (saved && saved.items) {
+      state.oldLabel = saved.oldLabel || '';
+      state.newLabel = saved.newLabel || '';
+      PARAMS.forEach(p => {
+        if (saved.items[p.key]) state.items[p.key] = { ...state.items[p.key], ...saved.items[p.key] };
+      });
+    }
+  } catch (e) {}
+
+  const urlGoal = urlParams.get('goal');
+  if (urlGoal && !state.newLabel) state.newLabel = cleanCH(urlGoal).slice(0, 80);
+
+  document.getElementById('oldLabel').value = state.oldLabel;
+  document.getElementById('newLabel').value = state.newLabel;
+  render();
+}
+function el(tag, cls, txt) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (txt !== undefined) n.textContent = txt;
+  return n;
+}
+
+function render() {
+  const c = document.getElementById('rowsContainer');
+  c.innerHTML = '';
+  PARAMS.forEach(p => {
+    const it = state.items[p.key];
+    const card = el('div', 'row-card');
+    card.style.borderLeft = '6px solid ' + p.color;
+    const grid = el('div', 'row-grid');
+
+    const left = el('div', 'slider-box');
+    const lMeta = el('div', 'slider-meta');
+    lMeta.append(el('span', '', 'Bisherig (hält)'), el('strong', '', it.oldVal + '/9'));
+    const lInp = el('input', 'seg');
+    lInp.type = 'range'; lInp.min = 1; lInp.max = 9; lInp.value = it.oldVal;
+    lInp.oninput = e => { it.oldVal = +e.target.value; render(); };
+    left.append(lMeta, lInp);
+
+    const mid = el('div', 'center-col');
+    mid.append(el('div', 'param-title', p.name));
+    const wCtrl = el('div', 'weight-ctrl');
+    wCtrl.append(el('span', '', 'Wichtigkeit: ' + it.weight + '/10'));
+    const wInp = el('input');
+    wInp.type = 'range'; wInp.min = 1; wInp.max = 10; wInp.value = it.weight;
+    wInp.oninput = e => { it.weight = +e.target.value; render(); };
+    wCtrl.append(wInp);
+    mid.append(wCtrl);
+
+    const right = el('div', 'slider-box');
+    const rMeta = el('div', 'slider-meta');
+    rMeta.append(el('span', '', 'Zukünftig (zieht)'), el('strong', '', it.newVal + '/9'));
+    const rInp = el('input', 'seg');
+    rInp.type = 'range'; rInp.min = 1; rInp.max = 9; rInp.value = it.newVal;
+    rInp.oninput = e => { it.newVal = +e.target.value; render(); };
+    right.append(rMeta, rInp);
+
+    grid.append(left, mid, right);
+
+    const tBar = el('div', 'transfer-bar');
+    const lbl = el('label');
+    const chk = el('input');
+    chk.type = 'checkbox'; chk.checked = it.takeOver;
+    chk.onchange = e => { it.takeOver = e.target.checked; render(); };
+    lbl.append(chk, document.createTextNode(' Aus Bisherigem mitnehmen / sichern'));
+    const nInp = el('input', it.takeOver ? 'show' : '');
+    nInp.type = 'text'; nInp.value = it.note;
+    nInp.placeholder = 'Bedingung / Wunsch für ' + p.name + '...';
+    nInp.oninput = e => { it.note = cleanCH(e.target.value); save(); };
+    tBar.append(lbl, nInp);
+
+    card.append(grid, tBar);
+    c.append(card);
+  });
+  updateScore();
+  save();
+}
+
+function updateScore() {
+  let sumOld = 0, sumNew = 0, maxP = 0, topName = '–', topGain = 0;
+  PARAMS.forEach(p => {
+    const it = state.items[p.key];
+    sumOld += it.oldVal * it.weight;
+    sumNew += it.newVal * it.weight;
+    maxP += 9 * it.weight;
+    const gain = (it.newVal - it.oldVal) * it.weight;
+    if (gain > topGain) { topGain = gain; topName = p.name; }
+  });
+  const diff = sumNew - sumOld;
+  document.getElementById('oldTotal').textContent = `${sumOld} Pkt.`;
+  document.getElementById('oldPct').textContent = `${maxP ? Math.round(sumOld / maxP * 100) : 0} % Passung`;
+  document.getElementById('newTotal').textContent = `${sumNew} Pkt.`;
+  document.getElementById('newPct').textContent = `${maxP ? Math.round(sumNew / maxP * 100) : 0} % Passung`;
+  document.getElementById('diffTotal').textContent = `${diff >= 0 ? '+' : ''}${diff} Pkt.`;
+  document.getElementById('topDriver').textContent = `Stärkster Zugfaktor: ${topName}`;
+  const vb = document.getElementById('verdictBox');
+  vb.textContent = diff > 15 ? `Tendenz Zukünftiges (+${diff} Pkt.): Das neue System zieht deutlich stärker.`
+    : diff < -15 ? `Tendenz Bisheriges (${Math.abs(diff)} Pkt. Vorsprung): Das Bestehende hält stark – prüfe deine Bedingungen.`
+    : `Patt-Situation (Differenz ${Math.abs(diff)} Pkt.): Deine Mitnahme-Bedingungen geben den Ausschlag.`;
+}
+
+function buildNegotiationText() {
+  const sysNames = [state.oldLabel, state.newLabel].filter(Boolean).join(' → ');
+  const head = sysNames ? `Wechsel-Waage (${sysNames})` : 'Wechsel-Waage (Systemvergleich)';
+  const kept = PARAMS.filter(p => state.items[p.key].takeOver).map(p => {
+    const n = cleanCH(state.items[p.key].note).trim();
+    return n ? `${p.name} (${n})` : p.name;
+  });
+  if (!kept.length) return `${head}\nMarkiere oben per Checkbox («Aus Bisherigem mitnehmen»), was dir für einen Wechsel wichtig ist.`;
+  const list = kept.length === 1 ? kept[0] : kept.slice(0, -1).join(', ') + ' sowie ' + kept[kept.length - 1];
+  return `${head}\n«Ich würde sehr gerne wechseln, wenn ich ${list} aus meinem bestehenden System in ähnlicher Form übernehmen könnte.»`;
+}
+
+function save() {
+  state.oldLabel = cleanCH(document.getElementById('oldLabel').value);
+  state.newLabel = cleanCH(document.getElementById('newLabel').value);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  const summary = buildNegotiationText();
+  localStorage.setItem(EXPORT_KEY, summary);
+  document.getElementById('negotiationPreview').textContent = summary;
+  document.getElementById('saveStatus').textContent = 'Gespeichert · ' + new Date().toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' });
+}
+
+document.getElementById('oldLabel').oninput = save;
+document.getElementById('newLabel').oninput = save;
+document.getElementById('btnBack').onclick = () => {
+  if (/^https?:\/\//.test(backUrl) && window.top) window.top.location.href = backUrl;
+  else window.location.href = backUrl;
+};
+
+document.getElementById('btnReset').onclick = () => {
+  if (!confirm('Alle Regler, Gewichtungen und Notizen wirklich zurücksetzen?')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  localStorage.removeItem(EXPORT_KEY);
+  location.reload();
+};
+
+document.getElementById('btnCopy').onclick = () => {
+  navigator.clipboard.writeText(buildNegotiationText());
+  document.getElementById('saveStatus').textContent = 'Verhandlungssatz kopiert!';
+};
+
+document.getElementById('btnToRT').onclick = () => {
+  save();
+  const rtParams = new URLSearchParams();
+  rtParams.set('back', 'pro-waage.html');
+  if (urlParams.get('profile')) rtParams.set('profile', urlParams.get('profile'));
+  if (urlParams.get('opp')) rtParams.set('opp', urlParams.get('opp'));
+  const fullGoal = `${document.getElementById('verdictBox').textContent}\n${buildNegotiationText()}`;
+  rtParams.set('goal', fullGoal.slice(0, 1400));
+  window.location.href = 'reflecting-team.html?' + rtParams.toString();
+};
+
+init();
+</script>
+</body>
+</html>
