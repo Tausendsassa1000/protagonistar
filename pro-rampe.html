@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>PROTAGONISTAR · Ziel-Rampe (R-A-M-P-E)</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100dvh;background:#64748b;font-family:system-ui,-apple-system,sans-serif;color:#f8fafc}
+#app{max-width:880px;margin:0 auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+.topBar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:rgba(15,23,42,0.92);border:1px solid rgba(255,255,255,0.2);border-radius:12px;padding:10px 14px}
+.tbtn{background:#334155;color:#f8fafc;border:1px solid #64748b;border-radius:8px;padding:6px 11px;font-size:12.5px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:5px}
+.tbtn:hover{border-color:#38bdf8;background:#1e293b}
+.tbtn.on{background:#0284c7;border-color:#38bdf8;font-weight:600}
+.card{background:rgba(30,41,59,0.94);border:1px solid rgba(255,255,255,0.2);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.rampRow{display:grid;grid-template-columns:56px 1fr;gap:10px;background:#0f172a;border:1px solid #334155;border-radius:11px;padding:10px;cursor:pointer;transition:.15s}
+.rampRow:hover,.rampRow.act{border-color:#38bdf8;background:#162238}
+.letBox{display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;background:#1e293b;border-radius:9px;color:#38bdf8;border:1px solid #475569}
+.polBox{border-left:5px solid #94a3b8;background:#0f172a;border-radius:8px;padding:9px 11px;display:flex;flex-direction:column;gap:6px}
+textarea,input[type=text]{width:100%;background:#1e293b;color:#f8fafc;border:1px solid #475569;border-radius:7px;padding:7px 9px;font-size:13.5px;font-family:inherit}
+.dot{width:11px;height:11px;border-radius:50%;display:inline-block;border:1px solid #fff}
+</style></head><body>
+<div id="app">
+  <div class="topBar">
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <a id="backB" href="index.html" class="tbtn">⌂ Hauptmenü</a>
+      <a id="rtBackB" href="reflecting-team.html" class="tbtn">◎ Zum Reflecting Team</a>
+      <a href="https://protagonistar.ch" target="_blank" rel="noopener" class="tbtn" title="Grundlagen auf protagonistar.ch">ⓘ Grundlagen ↗</a>
+      <b style="font-size:14.5px;color:#38bdf8">◢ PROTAGONISTAR · Ziel-Rampe</b>
+    </div>
+    <span style="font-size:11.5px;color:#cbd5e1">R · A · M · P · E (8 Pole)</span>
+  </div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+      <b style="color:#38bdf8">Dein Vorhaben / Roh-Ziel (positiv formuliert – Prinzip Lila Elefant):</b>
+      <button id="clrB" class="tbtn" style="font-size:11.5px;padding:4px 9px">↺ Zurücksetzen</button>
+    </div>
+    <input id="goalInp" type="text" placeholder="Was genau soll erreicht sein? (Ohne Verneinungen formulieren …)">
+    <div style="font-size:12px;color:#cbd5e1">Klicke eine Stufe von unten (<b>R</b> = Fundament) nach oben (<b>E</b> = Umsetzung) an:</div>
+    <div id="rampVis" style="display:flex;flex-direction:column-reverse;gap:7px"></div>
+  </div>
+  <div id="detailBox" class="card"></div>
+  <div class="card" style="border-color:#22c55e">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+      <b style="color:#86efac">Verdichtetes Rampen-Profil &amp; Übergabe</b>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button id="copyB" class="tbtn">📋 Text kopieren</button>
+        <button id="sendRtB" class="tbtn on">▶ Ziel ins Reflecting Team übernehmen →</button>
+      </div>
+    </div>
+    <pre id="sumOut" style="white-space:pre-wrap;font-family:inherit;font-size:12.5px;line-height:1.45;background:#0f172a;padding:9px 11px;border-radius:8px;margin:0;color:#e2e8f0"></pre>
+  </div>
+</div>
+<script>
+const pCols=['','#ef4444','#3b82f6','#ec4899','#18181b','#f8fafc','#22c55e','#eab308','#06b6d4'];
+const pNames=['','Rot · Geniesser','Blau · Spezialist','Magenta · Inszenierer','Schwarz · Bewahrer','Weiss · Optimierer','Grün · Mitstreiter','Yellow · Kreativer','Cyan · Leader'];
+const steps=[
+  {id:'R',title:'Fundament & Realität',words:'realistisch · relevant · redlich · reif · rentabel · resilient',poles:[
+    {pol:1,qs:['Wie sehr ist das interne und externe System bereit für das Vorhaben?','Wodurch verspricht das Projekt substanzielle Erträge und Mehrwert?','Wie sind Versorgung, Sicherheit und Gesundheit der Beteiligten gewährleistet?']},
+    {pol:4,qs:['Wie ist das Projekt mit den Ressourcen, Mitteln und Möglichkeiten umsetzbar?','Wofür sind die Veränderungen wichtig und unterstützend für das Bestehende?','Wie verträgt sich das Vorhaben mit den Grundwerten und Einstellungen?']}
+  ]},
+  {id:'A',title:'Anziehung & Achtsamkeit',words:'attraktiv · aussergewöhnlich · anspruchsvoll · achtsam · angemessen · abgegrenzt',poles:[
+    {pol:2,qs:['Wie gelingt es dem Projekt, achtsam und sinnhaft zu wirken?','Wodurch ist das nachhaltige Agieren gewährleistet?','Wo wird die Grenze zu anderen oder negativen Bereichen gezogen?']},
+    {pol:3,qs:['Woraus besteht die spezielle Anziehungskraft?','Durch was unterscheidet sich dieses Ziel von anderen Vorhaben?','Was ist die besondere Herausforderung bei der Umsetzung?']}
+  ]},
+  {id:'M',title:'Messbarkeit & Methodik',words:'messbar · methodisch · machbar',poles:[
+    {pol:6,qs:['Welche Kriterien sind errichtet, an denen der Erfolg gemessen wird?','Welche Methoden, Massnahmen und Meilensteine sind bestimmt?','Welche Team-Zusammensetzung macht die Umsetzung möglich?']}
+  ]},
+  {id:'P',title:'Perspektive & Wirkung',words:'positiv · proaktiv · populär',poles:[
+    {pol:7,qs:['Welche positiven Effekte und Veränderungen sind zu erwarten?','Wodurch zeigt sich die zukunftsorientierte Dynamik im Prozess?','Wie kann das Projekt nach aussen interessant gestaltet werden?']}
+  ]},
+  {id:'E',title:'Exekutive & Evaluation',words:'exakt · evaluierbar · endlich · energisch · emanzipiert · erfolgreich',poles:[
+    {pol:8,qs:['Wer hat die Führung und leitet die Prozesse im System?','Wodurch wird die Positionierung und Stärke gefördert?','Wer versorgt das System mit notwendiger Energie zum Erfolg?']},
+    {pol:5,qs:['Wer plant und überwacht die genaue Umsetzung?','Wie werden Zwischenziele und das End-Ergebnis ausgewertet?','Wann sollen die einzelnen Meilensteine und das Ziel erreicht sein?']}
+  ]}
+];
+const q=new URLSearchParams(window.location.search);
+const pBack=q.get('back');
+if(pBack){
+  const m={prota:'https://protagonistar.ch',prota_prog:'https://protagonistar.ch',ka2:'https://ka-2.art',loesung:'https://lösung.expert',asynd:'https://a-syndicate.ch'};
+  const bl=document.getElementById('backB');
+  const u=m[pBack]||(/^https?:\/\//.test(pBack)?pBack:'index.html');
+  bl.href=u;
+  if(/^https?:\/\//.test(u))bl.target='_top';
+}
+const rtPass=new URLSearchParams();
+Array.of('back','profile','opp','goal').forEach(k=>{if(q.get(k))rtPass.set(k,q.get(k));});
+if(rtPass.toString())document.getElementById('rtBackB').href='reflecting-team.html?'+rtPass.toString();
+
+let state=JSON.parse(localStorage.getItem('prota_rampe_v1')||'{"act":0,"goal":"","ans":{}}');
+if(q.get('goal'))state.goal=q.get('goal');
+const save=()=>localStorage.setItem('prota_rampe_v1',JSON.stringify(state));
+
+function buildSummary(){
+  const lines=['ZIEL-RAMPE: '+(state.goal||'(Noch kein Ziel eingetragen)')];
+  steps.forEach(st=>{
+    st.poles.forEach(p=>{
+      const v=(state.ans[p.pol]||'').trim();
+      if(v)lines.push('['+st.id+' · Pol '+p.pol+' '+pNames[p.pol].split(' · ')[0]+'] '+v);
+    });
+  });
+  return lines.join('\n');
+}
+function render(){
+  document.getElementById('goalInp').value=state.goal;
+  const rv=document.getElementById('rampVis');
+  rv.innerHTML=steps.map((st,i)=>{
+    const filled=st.poles.filter(p=>(state.ans[p.pol]||'').trim()).length;
+    const dots=st.poles.map(p=>'<span class="dot" style="background:'+pCols[p.pol]+'"></span>').join(' ');
+    return '<div class="rampRow'+(state.act===i?' act':'')+'" data-i="'+i+'" style="margin-left:'+(i*14)+'px">'
+      +'<div class="letBox">'+st.id+'</div>'
+      +'<div><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><b>'+st.title+'</b><span style="font-size:11.5px;color:#38bdf8">'+dots+' ('+filled+'/'+st.poles.length+' ausgefüllt)</span></div>'
+      +'<div style="font-size:12px;color:#94a3b8;margin-top:2px">'+st.words+'</div></div></div>';
+  }).join('');
+  rv.querySelectorAll('.rampRow').forEach(el=>{el.onclick=()=>{state.act=+el.getAttribute('data-i');save();render();};});
+
+  const cur=steps[state.act];
+  const db=document.getElementById('detailBox');
+  db.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">'
+    +'<b style="color:#38bdf8">Stufe '+cur.id+' · '+cur.title+'</b>'
+    +'<div style="display:flex;gap:6px">'
+    +(state.act>0?'<button id="prevStB" class="tbtn" style="padding:3px 9px">↓ Vorherige Stufe</button>':'')
+    +(state.act<steps.length-1?'<button id="nextStB" class="tbtn on" style="padding:3px 9px">↑ Nächste Stufe</button>':'')
+    +'</div></div>'
+    +cur.poles.map(p=>'<div class="polBox" style="border-left-color:'+pCols[p.pol]+'">'
+      +'<div style="display:flex;align-items:center;gap:7px"><span class="dot" style="background:'+pCols[p.pol]+'"></span><b>Pol '+p.pol+' · '+pNames[p.pol]+'</b></div>'
+      +'<ul style="margin:0;padding-left:18px;font-size:12.5px;color:#cbd5e1;line-height:1.45">'+p.qs.map(x=>'<li>'+x+'</li>').join('')+'</ul>'
+      +'<textarea class="polAns" data-p="'+p.pol+'" rows="2" placeholder="Deine Antwort / Festlegung für Pol '+p.pol+' …">'+(state.ans[p.pol]||'')+'</textarea>'
+      +'</div>').join('');
+  db.querySelectorAll('.polAns').forEach(t=>{t.oninput=()=>{state.ans[t.getAttribute('data-p')]=t.value;save();document.getElementById('sumOut').textContent=buildSummary();};});
+  const pb=document.getElementById('prevStB');if(pb)pb.onclick=()=>{state.act--;save();render();};
+  const nb=document.getElementById('nextStB');if(nb)nb.onclick=()=>{state.act++;save();render();};
+  document.getElementById('sumOut').textContent=buildSummary();
+}
+
+document.getElementById('goalInp').oninput=e=>{state.goal=e.target.value;save();document.getElementById('sumOut').textContent=buildSummary();};
+document.getElementById('clrB').onclick=()=>{if(confirm('Alle Eingaben der Ziel-Rampe löschen?')){state={act:0,goal:'',ans:{}};save();render();}};
+document.getElementById('copyB').onclick=()=>{navigator.clipboard.writeText(buildSummary());document.getElementById('copyB').textContent='✓ Kopiert';};
+document.getElementById('sendRtB').onclick=()=>{
+  const txt=buildSummary();
+  localStorage.setItem('prota_rampe_export',txt);
+  const rp=new URLSearchParams();
+  rp.set('back','pro-rampe.html');
+  if(q.get('profile'))rp.set('profile',q.get('profile'));
+  if(q.get('opp'))rp.set('opp',q.get('opp'));
+  rp.set('goal',state.goal||txt.slice(0,240));
+  window.location.href='reflecting-team.html?'+rp.toString();
+};
+render();
+</script></body></html>
