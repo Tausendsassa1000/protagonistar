@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PROTAGONISTAR · pro-topia (Ethischer Kompass &amp; Ausgleich)</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100dvh;background:#64748b;font-family:system-ui,-apple-system,sans-serif;color:#f8fafc;line-height:1.45}
+#appRoot{max-width:880px;margin:0 auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+.topBar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:rgba(15,23,42,0.92);border:1px solid rgba(255,255,255,0.2);border-radius:12px;padding:10px 14px}
+.tbtn{background:#334155;color:#f8fafc;border:1px solid #64748b;border-radius:8px;padding:6px 11px;font-size:12.5px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:5px;transition:.15s}
+.tbtn:hover{border-color:#38bdf8;background:#1e293b}
+.tbtn.on{background:#0284c7;border-color:#38bdf8;font-weight:600}
+.tbtn.primary{background:#10b981;border-color:#059669;color:#052e16;font-weight:700}
+.tbtn.warn{background:#b45309;border-color:#f59e0b}
+.pkCard{background:rgba(30,41,59,0.94);border:1px solid rgba(255,255,255,0.2);border-radius:14px;padding:15px;display:flex;flex-direction:column;gap:11px}
+.stepBadge{display:inline-block;background:#0f172a;border:1px solid #38bdf8;color:#38bdf8;border-radius:99px;padding:2px 10px;font-size:11px;font-weight:700}
+.tabBar{display:flex;gap:8px;flex-wrap:wrap}
+select,input[type=text],input[type=number],textarea{width:100%;background:#0f172a;color:#f8fafc;border:1px solid #475569;border-radius:8px;padding:8px 10px;font-size:13.5px;font-family:inherit}
+textarea{resize:vertical}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:720px){.grid2{grid-template-columns:1fr}}
+.subBox{background:#0f172a;border:1px solid #334155;border-radius:10px;padding:11px;display:flex;flex-direction:column;gap:7px}
+.poleGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:7px}
+.poleBtn{background:#0f172a;border:1.5px solid #334155;border-radius:9px;padding:8px 9px;color:#f8fafc;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px;font-size:12px}
+.poleBtn:hover{border-color:#38bdf8}
+.poleBtn.sel{border-color:#38bdf8;background:#1e3a5f}
+.outBox{background:#0f172a;border-left:4px solid #10b981;border-radius:8px;padding:11px 13px;font-size:13.5px;white-space:pre-wrap;line-height:1.5}
+.axisRow{background:#0f172a;border:1px solid #334155;border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:4px}
+.axisHead{display:flex;justify-content:space-between;font-size:12px;font-weight:600}
+input[type=range]{width:100%;accent-color:#38bdf8;cursor:pointer}
+details.guardBox{background:#0f172a;border:1px solid #475569;border-radius:10px;padding:10px 12px}
+details.guardBox summary{cursor:pointer;font-weight:700;font-size:13px;color:#fbbf24}
+</style>
+</head>
+<body>
+<div id="appRoot">
+  <div class="topBar">
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <a id="backMainB" href="index.html" class="tbtn">⌂ Hauptmenü</a>
+      <a href="https://protagonistar.ch" target="_blank" rel="noopener" class="tbtn" title="Grundlagen auf protagonistar.ch">ⓘ Grundlagen ↗</a>
+      <b style="font-size:14.5px;color:#38bdf8">⚖ PROTAGONISTAR · pro-topia</b>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button id="toggleAxiomsB" class="tbtn">◈ Gesetz der Mitte</button>
+      <button id="btnReset" class="tbtn warn">↺ Zurücksetzen</button>
+    </div>
+  </div>
+
+  <div id="axiomsDrawer"></div>
+
+  <div class="tabBar">
+    <button id="tab1B" class="tbtn on">1. Selbst-Check &amp; Bilanz-Ausgleich</button>
+    <button id="tab2B" class="tbtn">2. Zwei-Perspektiven-Abgleich (Konsens)</button>
+    <button id="tab3B" class="tbtn">3. Schutz- &amp; Grenz-Kompass</button>
+  </div>
+
+  <main id="mainBody"></main>
+</div><script>
+const STORAGE_KEY = 'prota_topia_v1';
+const EXPORT_KEY = 'prota_topia_export';
+
+const poleCols = Array.of('#94a3b8','#ef4444','#3b82f6','#ec4899','#18181b','#f8fafc','#22c55e','#eab308','#06b6d4');
+const proNames = Array.of('','Geniesser','Spezialist','Inszenierer','Bewahrer','Optimierer','Mitstreiter','Kreativer','Leader');
+
+const topiaPoles = Array.of(null,
+  { pol: 1, name: 'Geniesser', light: 'Vertrauen, Ruhe, Annehmen & Delegieren', shadow: 'Naivität, Bequemlichkeit, Verantwortung abschieben', defense: 'Kapitulation / Deeskalation (Ruhe bewahren, Konfrontation meiden)' },
+  { pol: 2, name: 'Spezialist', light: 'Hingabe, Sorgfalt, Konzentration & Treue', shadow: 'Verschlossenheit, Engstirnigkeit, andere einengen', defense: 'Standhalten / Aushalten (fokussiert bleiben, Belastung tragen)' },
+  { pol: 3, name: 'Inszenierer', light: 'Tapferkeit, Sichtbarkeit, Profil & Inspiration', shadow: 'Eitelkeit, Egozentrik, Abwertung anderer', defense: 'Spiegeln / Reflexion (das Verhalten klar benennen und zurückwerfen)' },
+  { pol: 4, name: 'Bewahrer', light: 'Wahrhaftigkeit, Werte, Halt & Bodenhaftung', shadow: 'Sturheit, Blockade, Verweigerung von Entwicklung', defense: 'Abblocken / Grenze ziehen (klare Regeln und Stop-Linie halten)' },
+  { pol: 5, name: 'Optimierer', light: 'Weisheit, Klarheit, Voraussicht & Lösung', shadow: 'Rücksichtslosigkeit, Arroganz, Bewährtes zerstören', defense: 'Strategischer Vorteil (übergeordnete Lösung oder Ausweg entwickeln)' },
+  { pol: 6, name: 'Mitstreiter', light: 'Nächstenliebe, Loyalität, Teamgeist & Schutz', shadow: 'Mitläufertum, Gruppenzwang, Ausgrenzung', defense: 'Hilfe / Netzwerk (Verbündete und Unterstützung hinzuziehen)' },
+  { pol: 7, name: 'Kreativer', light: 'Toleranz, Freiheit, Humor & Beweglichkeit', shadow: 'Beliebigkeit, Flucht, egoistisches Ausnutzen', defense: 'Ausweichen / Rückzug (Spielraum schaffen, dem Druck entgehen)' },
+  { pol: 8, name: 'Leader', light: 'Gerechtigkeit, Fürsorge, Stärke & Entscheidung', shadow: 'Unterdrückung, Kontrolle, Machtmissbrauch', defense: 'Konfrontation / Selbstverteidigung (aktiv für Schutz und Recht einstehen)' }
+);
+
+const impactLevels = Array.of(
+  { key: 'material', label: 'Materiell / Finanziell', rule: 'Ausgleich zum Zeitwert / Kaufkraft (ohne leistungslosen Zins) oder nach Richtschnur 1 % (dauerhaft) bzw. 1 ‰ (einmalig).' },
+  { key: 'emotional', label: 'Seelisch / Emotional', rule: 'Verantwortung für das Wohlbefinden übernehmen: aufrichtig zuhören, anerkennen und Vertrauen wieder aufbauen.' },
+  { key: 'physical', label: 'Körperlich / Funktional', rule: 'Konkrete Entlastung im Alltag oder Übernahme der beeinträchtigten Funktion leisten.' },
+  { key: 'higher', label: 'Höhere Ebene (Werte & Würde)', rule: 'Wenn auf derselben Ebene kein direkter Ersatz möglich ist (z. B. Trennung), erfolgt der Ausgleich auf höherer Ebene durch Klarheit, Würde und faire Übergabe.' }
+);
+
+const qs = new URLSearchParams(window.location.search);
+const backParam = qs.get('back') || '';
+const backMap = { prota: 'https://protagonistar.ch', prota_prog: 'https://protagonistar.ch', ka2: 'https://ka-2.art', loesung: 'https://lösung.expert', asynd: 'https://a-syndicate.ch' };
+const backMainEl = document.getElementById('backMainB');
+const backTarget = backMap[backParam] || (/^https?:\/\/|\.html$/.test(backParam) ? backParam : 'index.html');
+backMainEl.href = backTarget;
+if (/^https?:\/\//.test(backTarget)) backMainEl.target = '_top';
+
+function cleanCH(str) {
+  let s = (str || '').replace(/ß/g, 'ss').trim();
+  if (s && !/[.!?»"…)]$/.test(s)) s += '.';
+  return s;
+}
+
+const getAiUrl = () => {
+  const u = localStorage.getItem('prota_ai_url');
+  const def = ['https:/', 'prota-ai.stephan-mayenknecht.workers.dev'].join('/');
+  return (!u || u.indexOf('workers.dev') < 0) ? def : u;
+};
+
+async function callProtaAI(systemPrompt, userMsg) {
+  const url = getAiUrl();
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      const ctrl = new AbortController();
+      const tid = setTimeout(() => ctrl.abort(), 20000);
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+        body: JSON.stringify({ system: systemPrompt, messages: [{ role: 'user', content: userMsg }] }),
+        signal: ctrl.signal
+      });
+      clearTimeout(tid);
+      const d = await res.json().catch(() => ({}));
+      if (res.ok && d && d.reply && !d.reply.startsWith('{"error"')) {
+        return cleanCH(d.reply);
+      }
+    } catch (e) {}
+    await new Promise(r => setTimeout(r, attempt * 900));
+  }
+  return '';
+}
+
+let state = {
+  tab: 1,
+  showAxioms: false,
+  s1Text: '',
+  s1MainPol: 4,
+  s1PolVals: Array.of(0, 5, 5, 5, 5, 5, 5, 5, 5),
+  s1Level: 'emotional',
+  s1Amount: 0,
+  s1Inflation: 0,
+  s1Result: '',
+  s2SideA: '',
+  s2SideB: '',
+  s2Axes: Array.of(50, 50, 50, 50),
+  s2Consensus: '',
+  s3Threat: '',
+  s3DefensePol: 4,
+  s3TomorrowOk: true,
+  s3Result: ''
+};
+
+let busyMsg = '';
+
+function loadState() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (raw && typeof raw === 'object') state = { ...state, ...raw };
+    if (!Array.isArray(state.s1PolVals) || state.s1PolVals.length < 9) state.s1PolVals = Array.of(0, 5, 5, 5, 5, 5, 5, 5, 5);
+  } catch (e) {}
+  const urlGoal = qs.get('goal');
+  if (urlGoal && !state.s1Text) state.s1Text = (urlGoal || '').replace(/ß/g, 'ss').slice(0, 500);
+}
+
+function saveState(summaryText) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  if (summaryText) localStorage.setItem(EXPORT_KEY, summaryText);
+}
+
+function buildNavQuery(goalText) {
+  const p = new URLSearchParams();
+  p.set('back', 'pro-topia.html');
+  if (qs.get('profile')) p.set('profile', qs.get('profile'));
+  if (qs.get('opp')) p.set('opp', qs.get('opp'));
+  if (goalText) p.set('goal', goalText.slice(0, 1200));
+  return '?' + p.toString();
+}
+
+function renderAxioms() {
+  const dr = document.getElementById('axiomsDrawer');
+  if (!state.showAxioms) { dr.innerHTML = ''; return; }
+  dr.innerHTML = `<div class="pkCard" style="border:1.5px solid #38bdf8;background:#0f172a">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <b style="color:#38bdf8">◈ Grundgesetz von pro-topia · Das Gesetz der Mitte</b>
+      <button id="closeAxB" class="tbtn" style="padding:3px 9px">✕ Schliessen</button>
+    </div>
+    <div class="grid2" style="font-size:12.5px">
+      <div class="subBox"><b>1. Naturgesetzlicher Ausgleich (Energieerhaltung)</b><span>Energie wird nicht erzeugt oder vernichtet, sondern umgewandelt. Jede Handlung erzeugt eine Gegenwirkung – Bilanzen streben nach Ausgleich.</span></div>
+      <div class="subBox"><b>2. Goldene Regel der Gegenseitigkeit</b><span>Verhalte dich so, wie du selbst behandelt werden möchtest. Unterlasse Verhalten, das du selbst nicht ertragen möchtest.</span></div>
+      <div class="subBox"><b>3. Ausgleich auf gleicher oder höherer Ebene</b><span>Entstandener Schaden wird nicht durch Vergeltung, sondern durch Werterhalt (Zeitwert), Wohlbefinden oder Funktions-Ersatz ausgeglichen.</span></div>
+      <div class="subBox"><b>4. Drei Stufen der Regulation</b><span>Stufe 1: Selbst-Regulation (Ideal). Stufe 2: Konsens durch Gremium (Reflecting Team). Stufe 3: Konsequente Grenzziehung zum Selbstschutz.</span></div>
+    </div>
+  </div>`;
+  document.getElementById('closeAxB').onclick = () => { state.showAxioms = false; renderAxioms(); };
+}
+function getS1ProfileSummary() {
+  const mainP = topiaPoles.at(state.s1MainPol);
+  const mainVal = state.s1PolVals.at(state.s1MainPol);
+  const line = topiaPoles.slice(1).map(p => `${p.pol} ${p.name}: ${state.s1PolVals.at(p.pol)}/9${p.pol === state.s1MainPol ? ' [HAUPT-POL]' : ''}`).join(' · ');
+  return { mainP, mainVal, line };
+}
+
+function localFallbackS1() {
+  const { mainP, mainVal, line } = getS1ProfileSummary();
+  const lv = impactLevels.find(x => x.key === state.s1Level);
+  const zone = mainVal <= 3 ? `Achtung Überzeichnung im Haupt-Pol ${mainP.pol} (${mainP.shadow}): Energie kippt aus der Mitte.` : mainVal >= 7 ? `Starke Ausrichtung im Haupt-Pol ${mainP.pol} (${mainP.light}): Nahe am Gesetz der Mitte.` : `Übergangszone im Haupt-Pol ${mainP.pol} (${mainP.name}, ${mainVal}/9): Gleichgewicht prüfen.`;
+  let calc = '';
+  if (state.s1Level === 'material' && state.s1Amount > 0) {
+    const timeVal = Math.round(state.s1Amount * (1 + (state.s1Inflation / 100)) * 100) / 100;
+    calc = `\n• Zeitwert-Ausgleich (Kaufkraft ohne Zins): ${timeVal} CHF/EUR (Richtschnur: ${Math.round(state.s1Amount * 1) / 100} dauerhaft / ${Math.round(state.s1Amount * 0.1) / 100} einmalig).`;
+  }
+  return `Selbst-Check Haupt-Pol ${mainP.pol} (${mainP.name}, ${mainVal}/9) · Ebene: ${lv.label}\n${zone}\n• 8-Pol-Situationsbild: ${line}\n• Ausgleichs-Prinzip: ${lv.rule}${calc}`;
+}
+
+function renderStep1(body) {
+  const curLv = impactLevels.find(x => x.key === state.s1Level);
+  const poleCards = topiaPoles.slice(1).map(p => {
+    const isMain = state.s1MainPol === p.pol, val = state.s1PolVals.at(p.pol);
+    return `<div class="poleBtn ${isMain ? 'sel' : ''}" style="border-left:5px solid ${poleCols.at(p.pol)};cursor:default">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:4px"><b>${p.pol} · ${p.name}</b><label style="display:flex;align-items:center;gap:4px;font-size:11px;cursor:pointer;color:${isMain ? '#38bdf8' : '#cbd5e1'}"><input type="radio" name="s1MainRad" class="s1MainRad" value="${p.pol}" ${isMain ? 'checked' : ''}/><span>${isMain ? '★ Haupt-Pol' : 'Haupt-Pol'}</span></label></div>
+      <span style="color:#86efac;font-size:11px">+ ${p.light.split(',')[0]}</span><span style="color:#fca5a5;font-size:11px">− ${p.shadow.split(',')[0]}</span>
+      <div style="display:flex;align-items:center;gap:6px;margin-top:3px"><span style="font-size:10.5px;color:#94a3b8">1</span><input type="range" class="s1PolRng" data-pol="${p.pol}" min="1" max="9" step="1" value="${val}"/><b id="s1Pv${p.pol}" style="font-size:11.5px;min-width:2.3em;text-align:right">${val}/9</b></div>
+    </div>`;
+  }).join('');
+
+  const matCalcHtml = state.s1Level === 'material' ? `
+    <div class="grid2" style="margin-top:4px">
+      <div><span style="font-size:11.5px;color:#94a3b8">Betrag / Wertbasis (optional):</span><input type="number" id="s1AmtInp" min="0" step="10" value="${state.s1Amount || ''}" placeholder="z. B. 1000"/></div>
+      <div><span style="font-size:11.5px;color:#94a3b8">Teuerung / Kaufkraft-Anpassung (%):</span><input type="number" id="s1InfInp" min="0" max="50" step="0.5" value="${state.s1Inflation || ''}" placeholder="z. B. 2.5"/></div>
+    </div>` : '';
+
+  body.innerHTML = `<div class="pkCard">
+    <div><span class="stepBadge">Stufe 1 · Autonome Selbst-Regulation</span></div>
+    <h2 style="margin:2px 0;color:#38bdf8">Verhalten prüfen &amp; Bilanz ausgleichen</h2>
+    <p style="font-size:13px;color:#cbd5e1;margin:0">Im besten Fall regelt jeder sein Verhalten selbst. Prüfe hier, ob deine Handlung im Gleichgewicht liegt oder auf welcher Ebene ein Ausgleich stimmig ist.</p>
+    <div class="subBox">
+      <b style="font-size:12.5px">1. Situation oder geplante Handlung beschreiben:</b>
+      <textarea id="s1TxtInp" rows="2" placeholder="Was ist geschehen oder was planst du?">${state.s1Text}</textarea>
+    </div>
+    <div class="subBox">
+      <b style="font-size:12.5px">2. Selbsteinschätzung der 8 PRO-Pole (1 = Überzeichnung, 9 = Mitte) &amp; Haupt-Pol:</b>
+      <div class="poleGrid">${poleCards}</div>
+    </div>
+    <div class="subBox">
+      <b style="font-size:12.5px">3. Betroffene Wirkungs-Ebene:</b>
+      <select id="s1LvlSel">${impactLevels.map(l => `<option value="${l.key}" ${l.key === state.s1Level ? 'selected' : ''}>${l.label}</option>`).join('')}</select>
+      <span style="font-size:12px;color:#bae6fd">${curLv.rule}</span>
+      ${matCalcHtml}
+    </div>
+    <div style="display:flex;justify-content:flex-end"><button id="s1EvalB" class="tbtn primary">⚖ Bilanz &amp; Ausgleich berechnen</button></div>
+    ${busyMsg ? `<div style="font-size:12.5px;color:#fbbf24">${busyMsg}</div>` : ''}
+    ${state.s1Result ? `<div class="outBox">${state.s1Result}</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="s1CopyB" class="tbtn">📋 Auswertung kopieren</button><a href="pro-bilanzen.html${buildNavQuery(state.s1Result)}" class="tbtn">◈ Energie- &amp; Zeit-Bilanz →</a><a href="reflecting-team.html${buildNavQuery(state.s1Result)}" class="tbtn on">◎ Ans Reflecting Team →</a></div>` : ''}
+  </div>`;
+  document.getElementById('s1TxtInp').oninput = e => { state.s1Text = e.target.value; saveState(); };
+  body.querySelectorAll('.s1MainRad').forEach(r => { r.onchange = () => { state.s1MainPol = +r.value; saveState(); renderApp(); }; });
+  body.querySelectorAll('.s1PolRng').forEach(rng => { rng.oninput = () => { const pol = +rng.getAttribute('data-pol'); state.s1PolVals[pol] = +rng.value; document.getElementById('s1Pv' + pol).textContent = rng.value + '/9'; saveState(); }; });
+  document.getElementById('s1LvlSel').onchange = e => { state.s1Level = e.target.value; saveState(); renderApp(); };
+  const ai1 = document.getElementById('s1AmtInp'); if (ai1) ai1.oninput = e => { state.s1Amount = parseFloat(e.target.value) || 0; saveState(); };
+  const ii1 = document.getElementById('s1InfInp'); if (ii1) ii1.oninput = e => { state.s1Inflation = parseFloat(e.target.value) || 0; saveState(); };
+
+  document.getElementById('s1EvalB').onclick = async () => {
+    const { mainP, mainVal, line } = getS1ProfileSummary();
+    const lv = impactLevels.find(x => x.key === state.s1Level);
+    busyMsg = 'Ethischer Kompass prüft Bilanz und 8-Pol-Profil …'; renderApp();
+    const sys = 'Du bist der ethische Kompass im Protagonistar-System (pro-topia). Grundgesetz: Energieerhaltung, Goldene Regel und Ausgleich auf gleicher oder höherer Ebene ohne Vergeltung. Berücksichtige besonders den markierten Haupt-Pol sowie auffällige Überzeichnungen (1–3) oder Stärken (7–9) in den übrigen Polen. Schweizer Rechtschreibung (ss statt ß), Du-Form, konkret (max. 4 Sätze).';
+    const usr = `Situation: ${state.s1Text || 'Standortprüfung'}\nHaupt-Pol: Pol ${mainP.pol} (${mainP.name}, ${mainVal}/9).\nAlle 8 Pole (1=Überzeichnung, 9=Mitte): ${line}.\nEbene: ${lv.label}.` + (state.s1Level === 'material' && state.s1Amount > 0 ? `\nWertbasis: ${state.s1Amount}, Inflation: ${state.s1Inflation}%.` : '');
+    const rep = await callProtaAI(sys, usr); busyMsg = '';
+    state.s1Result = rep ? `${rep}\n\n[8-Pol-Situationsprofil · Haupt-Pol ${mainP.pol} ${mainP.name}: ${line}]` : localFallbackS1();
+    saveState(state.s1Result); renderApp();
+  };
+  const cb = document.getElementById('s1CopyB');
+  if (cb) cb.onclick = () => { navigator.clipboard.writeText(state.s1Result); cb.textContent = '✓ Kopiert'; };
+}
+
+function localFallbackS2() {
+  const axNames = Array.of('Geniesser (1) vs. Leader (8)', 'Spezialist (2) vs. Kreativer (7)', 'Inszenierer (3) vs. Mitstreiter (6)', 'Bewahrer (4) vs. Optimierer (5)');
+  const focus = state.s2Axes.map((v, i) => `${axNames.at(i)}: ${v}% / ${100 - v}%`).join(' | ');
+  return `Gemeinsames Klärungsziel (pro-topia Konsens-Brücke):\nBeide Seiten wollen eine faire Lösung auf Augenhöhe erreichen, in der Sicht A («${(state.s2SideA || 'eigenes Bedürfnis').slice(0, 80)}») und Sicht B («${(state.s2SideB || 'Gegenperspektive').slice(0, 80)}») gleichwertig geachtet werden.\nAchsen-Spannung: ${focus}`;
+}
+
+function renderStep2(body) {
+  const axisDefs = Array.of(
+    { l: '1 Geniesser (Ruhe)', r: '8 Leader (Wirkung)' },
+    { l: '2 Spezialist (Tiefe)', r: '7 Kreativer (Freiheit)' },
+    { l: '3 Inszenierer (Profil)', r: '6 Mitstreiter (Team)' },
+    { l: '4 Bewahrer (Werte)', r: '5 Optimierer (Klarheit)' }
+  );
+  body.innerHTML = `<div class="pkCard">
+    <div><span class="stepBadge">Stufe 2 · Zwei-Perspektiven-Abgleich</span></div>
+    <h2 style="margin:2px 0;color:#38bdf8">Unterschiedliche Sichtweisen verbinden</h2>
+    <div class="grid2">
+      <div class="subBox"><b style="font-size:12.5px;color:#38bdf8">Perspektive A:</b><textarea id="s2AInp" rows="3" placeholder="Was ist Seite A wichtig?">${state.s2SideA}</textarea></div>
+      <div class="subBox"><b style="font-size:12.5px;color:#fbbf24">Perspektive B:</b><textarea id="s2BInp" rows="3" placeholder="Was ist Seite B wichtig?">${state.s2SideB}</textarea></div>
+    </div>
+    <div class="subBox">
+      <b style="font-size:12.5px">Bedürfnis-Schwerpunkt (4 Achsen):</b>
+      ${axisDefs.map((ax, i) => `<div class="axisRow"><div class="axisHead"><span>${ax.l}: ${state.s2Axes.at(i)}%</span><span>${100 - state.s2Axes.at(i)}% :${ax.r}</span></div><input type="range" class="s2AxRng" data-i="${i}" min="0" max="100" step="5" value="${state.s2Axes.at(i)}"/></div>`).join('')}
+    </div>
+    <div style="display:flex;justify-content:flex-end"><button id="s2BuildB" class="tbtn primary">◎ Konsens-Ziel formulieren</button></div>
+    ${busyMsg ? `<div style="font-size:12.5px;color:#fbbf24">${busyMsg}</div>` : ''}
+    ${state.s2Consensus ? `<div class="outBox">${state.s2Consensus}</div><div style="display:flex;gap:8px;flex-wrap:wrap"><a href="reflecting-team.html${buildNavQuery(state.s2Consensus)}" class="tbtn primary">◎ Ans Reflecting Team →</a><a href="aufstellung.html${buildNavQuery(state.s2Consensus)}" class="tbtn">△ Aufs 3D-Brett →</a><button id="s2CopyB" class="tbtn">📋 Kopieren</button></div>` : ''}
+  </div>`;
+
+  document.getElementById('s2AInp').oninput = e => { state.s2SideA = e.target.value; saveState(); };
+  document.getElementById('s2BInp').oninput = e => { state.s2SideB = e.target.value; saveState(); };
+  body.querySelectorAll('.s2AxRng').forEach(r => { r.oninput = () => { state.s2Axes[+r.getAttribute('data-i')] = +r.value; saveState(); renderApp(); }; });
+  document.getElementById('s2BuildB').onclick = async () => {
+    busyMsg = 'Gemeinsamer Nenner wird formuliert …';
+    renderApp();
+    const sys = 'Du bist der Konsens-Mediator in Protagonistar (pro-topia). Formuliere aus zwei Sichtweisen einen positiven gemeinsamen Nenner ohne Schuldzuweisung (Prinzip Lila Elefant) als Ziel für das Reflecting Team. Schweizer Rechtschreibung (ss statt ß), max. 3 Sätze.';
+    const rep = await callProtaAI(sys, `Perspektive A: ${state.s2SideA || 'Offen'}\nPerspektive B: ${state.s2SideB || 'Offen'}`);
+    busyMsg = '';
+    state.s2Consensus = rep || localFallbackS2();
+    saveState(state.s2Consensus);
+    renderApp();
+  };
+  const cb = document.getElementById('s2CopyB');
+  if (cb) cb.onclick = () => { navigator.clipboard.writeText(state.s2Consensus); cb.textContent = '✓ Kopiert'; };
+}
+function localFallbackS3() {
+  const p = topiaPoles.at(state.s3DefensePol);
+  const tom = state.s3TomorrowOk
+    ? 'Zukunfts-Check bestanden: Diese Grenzziehung ist auch morgen mit deinen Werten vereinbar.'
+    : 'Zukunfts-Check Hinweis: Prüfe eine Variante mit noch geringerem Schadenspotenzial, damit du morgen ruhig dahinterstehen kannst.';
+  return `Schutz- & Grenz-Strategie · Pol ${p.pol} (${p.name}):\n• Gewählte Richtung: ${p.defense}.\n• Systemische Konsequenz: Kein Vergeltungs-Handeln, sondern konsequenter Schutzraum (Entzug von Vertrauen, Zeit und Kooperation, solange kein freiwilliger Ausgleich stattfindet).\n• ${tom}`;
+}
+
+function renderStep3(body) {
+  const defBtns = topiaPoles.slice(1).map(p => `
+    <button class="poleBtn ${state.s3DefensePol === p.pol ? 'sel' : ''}" data-dpol="${p.pol}" style="border-left:5px solid ${poleCols.at(p.pol)}">
+      <b>${p.pol} · ${p.name}</b>
+      <span style="color:#cbd5e1">${p.defense}</span>
+    </button>`).join('');
+
+  body.innerHTML = `<div class="pkCard">
+    <div><span class="stepBadge">Stufe 3 · Schutz- &amp; Grenz-Kompass</span></div>
+    <h2 style="margin:2px 0;color:#38bdf8">Selbstschutz mit geringstem Schadenspotenzial</h2>
+    <p style="font-size:13px;color:#cbd5e1;margin:0">Wenn eine Gegenseite den Ausgleich verweigert oder Grenzen verletzt, gehört Selbstfürsorge zum System: Wähle die Antwort mit dem <b>geringstmöglichen Schadenspotenzial</b> für Gegenwart und Zukunft.</p>
+    <details class="guardBox" open>
+      <summary>Abwägung der 8 Schutz- &amp; Handlungsrichtungen öffnen</summary>
+      <div style="display:flex;flex-direction:column;gap:9px;margin-top:9px">
+        <div>
+          <b style="font-size:12.5px">Welche Grenzüberschreitung oder Drucksituation liegt vor?</b>
+          <textarea id="s3TxtInp" rows="2" placeholder="Beschreibe kurz die einseitige Belastung oder Grenzverletzung …">${state.s3Threat}</textarea>
+        </div>
+        <div>
+          <b style="font-size:12.5px">Welche der 8 Richtungen erzeugt insgesamt den geringsten Schaden?</b>
+          <div class="poleGrid" style="margin-top:5px">${defBtns}</div>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer;background:#1e293b;padding:8px 10px;border-radius:8px">
+          <input type="checkbox" id="s3TomChk" ${state.s3TomorrowOk ? 'checked' : ''}/>
+          <span><b>Zukunfts-Check:</b> Ich kann mit dieser Entscheidung auch morgen noch im Einklang mit meinen Werten leben.</span>
+        </label>
+        <div style="display:flex;justify-content:flex-end"><button id="s3EvalB" class="tbtn primary">🛡 Schutz-Strategie prüfen</button></div>
+      </div>
+    </details>
+    ${busyMsg ? `<div style="font-size:12.5px;color:#fbbf24">${busyMsg}</div>` : ''}
+    ${state.s3Result ? `<div class="outBox">${state.s3Result}</div><div style="display:flex;gap:8px;flex-wrap:wrap"><a href="resilienz-wuerfel.html${buildNavQuery(state.s3Result)}" class="tbtn on">❖ Im Resilienz-Würfel stärken →</a><a href="aufstellung.html${buildNavQuery(state.s3Result)}" class="tbtn">△ Grenz-Gespräch trainieren →</a></div>` : ''}
+    <div style="font-size:11.5px;color:#cbd5e1;background:rgba(180,83,9,0.22);border:1px solid #f59e0b;border-radius:8px;padding:8px 10px">
+      <b>Hinweis bei akuter Gefährdung:</b> Bei körperlicher Gewalt oder akuter Notlage hat unmittelbarer Schutz Vorrang – wende dich sofort an <b>Notruf 112 / 144</b> oder <b>Tel. 143</b>.
+    </div>
+  </div>`;
+
+  document.getElementById('s3TxtInp').oninput = e => { state.s3Threat = e.target.value; saveState(); };
+  body.querySelectorAll('[data-dpol]').forEach(b => { b.onclick = () => { state.s3DefensePol = +b.getAttribute('data-dpol'); saveState(); renderApp(); }; });
+  document.getElementById('s3TomChk').onchange = e => { state.s3TomorrowOk = e.target.checked; saveState(); };
+
+  document.getElementById('s3EvalB').onclick = async () => {
+    const p = topiaPoles.at(state.s3DefensePol);
+    busyMsg = 'Schutz- und Balance-Check läuft …';
+    renderApp();
+    const sys = 'Du berätst im Protagonistar-System (pro-topia, Stufe 3: Selbstschutz). Grundsatz: Keine Vergeltung, sondern konsequenter Selbstschutz mit dem geringstmöglichen Schadenspotenzial für Gegenwart und Zukunft (Entzug von Vertrauen/Kooperation statt Gegenangriff). Schweizer Rechtschreibung (ss statt ß), Du-Form, max. 4 Sätze.';
+    const usr = `Drucksituation: ${state.s3Threat || 'Grenzüberschreitung'}\nRichtung: Pol ${p.pol} (${p.name} – ${p.defense}).\nZukunfts-Check: ${state.s3TomorrowOk ? 'Ja' : 'Unsicher'}.`;
+    const rep = await callProtaAI(sys, usr);
+    busyMsg = '';
+    state.s3Result = rep || localFallbackS3();
+    saveState(state.s3Result);
+    renderApp();
+  };
+}
+
+function renderApp() {
+  renderAxioms();
+  ['1', '2', '3'].forEach(n => {
+    document.getElementById('tab' + n + 'B').classList.toggle('on', state.tab === +n);
+  });
+  const body = document.getElementById('mainBody');
+  if (state.tab === 1) renderStep1(body);
+  else if (state.tab === 2) renderStep2(body);
+  else renderStep3(body);
+}
+
+document.getElementById('toggleAxiomsB').onclick = () => { state.showAxioms = !state.showAxioms; renderAxioms(); };
+document.getElementById('tab1B').onclick = () => { state.tab = 1; saveState(); renderApp(); };
+document.getElementById('tab2B').onclick = () => { state.tab = 2; saveState(); renderApp(); };
+document.getElementById('tab3B').onclick = () => { state.tab = 3; saveState(); renderApp(); };
+document.getElementById('btnReset').onclick = () => {
+  if (!confirm('Alle Eingaben in pro-topia wirklich zurücksetzen?')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  localStorage.removeItem(EXPORT_KEY);
+  location.reload();
+};
+
+loadState();
+renderApp();
+</script>
+</body>
+</html>
