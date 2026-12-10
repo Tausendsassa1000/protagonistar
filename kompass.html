@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>PROTAGONISTAR · PRO-Kompass</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100dvh;background:#64748b;font-family:system-ui,-apple-system,sans-serif;color:#f8fafc}
+#appRoot{max-width:780px;margin:0 auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+.topBar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:rgba(15,23,42,0.92);border:1px solid rgba(255,255,255,0.2);border-radius:12px;padding:10px 14px}
+.tbtn{background:#334155;color:#f8fafc;border:1px solid #64748b;border-radius:8px;padding:6px 11px;font-size:12.5px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:5px}
+.tbtn:hover{border-color:#38bdf8;background:#1e293b}
+.tbtn.on{background:#0284c7;border-color:#38bdf8;font-weight:600}
+.pkCard{background:rgba(30,41,59,0.94);border:1px solid rgba(255,255,255,0.2);border-radius:14px;padding:15px;display:flex;flex-direction:column;gap:10px}
+.pkAns{padding:9px 0;border-top:1px solid rgba(255,255,255,0.12)}
+.pkAns:first-of-type{border-top:none}
+.pkRow{display:flex;align-items:center;gap:10px;margin-top:5px}
+.pkRow input[type=range]{flex:1;accent-color:#38bdf8;height:26px}
+.pkVal{min-width:2.8em;text-align:center;font-weight:700;background:#0f172a;border:1px solid #475569;border-radius:6px;padding:2px 5px}
+.pkChart{display:flex;align-items:flex-end;gap:8px;height:185px;padding:10px 6px 4px}
+.pkBarW{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.pkBar{width:100%;max-width:48px;border:1px solid rgba(255,255,255,0.45);border-radius:5px 5px 0 0}
+</style></head><body>
+<div id="appRoot">
+  <div class="topBar">
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <a id="backMainB" href="index.html" class="tbtn">⌂ Hauptmenü</a>
+      <a href="https://protagonistar.ch" target="_blank" rel="noopener" class="tbtn" title="Grundlagen auf protagonistar.ch">ⓘ Grundlagen ↗</a>
+      <b style="font-size:14.5px;color:#38bdf8">✦ PROTAGONISTAR · PRO-Kompass</b>
+    </div>
+    <span style="font-size:11.5px;color:#cbd5e1">19 Fragen · 100 % lokal ohne Datenspeicherung</span>
+  </div>
+  <div id="psyBody"></div>
+</div>
+<script>
+const poleCols=Array.of('#94a3b8','#ef4444','#3b82f6','#ec4899','#18181b','#f8fafc','#22c55e','#eab308','#06b6d4');
+const proNames=Array.of('','Geniesser','Spezialist','Inszenierer','Bewahrer','Optimierer','Mitstreiter','Kreativer','Leader');
+let evalMode='self'; // 'self' | 'opp'
+let backParam='';
+
+(()=>{
+  const qs=new URLSearchParams(window.location.search);
+  backParam=qs.get('back')||'';
+  if(qs.get('mode')==='opp')evalMode='opp';
+  const bl=document.getElementById('backMainB');
+  if(bl&&backParam){
+    const mapBack={prota:'https://protagonistar.ch',prota_prog:'https://protagonistar.ch',ka2:'https://ka-2.art',loesung:'https://lösung.expert',asynd:'https://a-syndicate.ch'};
+    const u=mapBack[backParam]||(/^https?:\/\//.test(backParam)?backParam:'index.html');
+    bl.href=u;
+    if(/^https?:\/\//.test(u))bl.target='_top';
+  }
+})();
+
+const kompassFragen=Array.of(
+  {q:'Stellen Sie sich vor, es gibt eine Umfrage im Bekanntenkreis. Wie würden die meisten Menschen diese Person beschreiben?',a:Array.of(
+    {p:1,t:'Gutmütig; kann friedvoll mit anderen umgehen.'},{p:8,t:'Durchsetzungsstark; zeigt eine natürliche Autorität.'},
+    {p:2,t:'Ernst; ist sehr bewandert in seinem Spezial-Gebiet.'},{p:7,t:'Humorvoll; sorgt für Unterhaltung und Auflockerung.'},
+    {p:3,t:'Schillernd; fällt durch seine Art, Kleidung und Ansichten auf.'},{p:6,t:'Gesellig; ist hilfsbereit und mitstreitend.'},
+    {p:4,t:'Bodenständig; ist realistisch und wertebasiert.'},{p:5,t:'Fortschrittlich; intelligent und lösungsorientiert.'}
+  )},
+  {q:'Nun findet die Befragung im engeren Freundeskreis statt, und zwar in Bezug auf negative Attribute des Auftretens.',a:Array.of(
+    {p:1,t:'Etwas zu unterwürfig gegenüber Stärkeren.'},{p:8,t:'Manchmal wirkt die konfrontative und direkte Art bedrohlich.'},
+    {p:2,t:'Kann humorlos und langweilig im selben Themenbereich gefangen sein.'},{p:7,t:'Übertreibt es manchmal mit Witzen und kann andere in Verlegenheit bringen.'},
+    {p:3,t:'Der Hang aufzufallen und sich in Szene zu setzen wird manchmal peinlich.'},{p:6,t:'Vertritt zu oft den Mainstream und hängt sein Fähnchen in den Wind.'},
+    {p:4,t:'Beharrt auf seiner Meinung, ist gegen Argumente immun und lässt sich kaum belehren.'},{p:5,t:'Wirkt kopflastig, hat idealisierte Vorstellungen und bewegt sich in eigenen Sphären.'}
+  )},
+  {q:'An einem guten Tag, wenn Zufriedenheit herrscht: Welche Aussagen treffen am ehesten zu?',a:Array.of(
+    {p:1,t:'Geborgen; fühlt sich beschützt und genährt.'},{p:8,t:'Einflussreich; das Ziel der Expansion wurde erreicht.'},
+    {p:2,t:'Konzentriert; konnte ein neues Level erreichen.'},{p:7,t:'Flexibel; konnte durch Beweglichkeit mehrere Aufgaben parallel erledigen.'},
+    {p:3,t:'Speziell; wurde für Aussergewöhnlichkeit besonders anerkannt.'},{p:6,t:'Integriert; die Gruppe war erfolgreich und es wurde gemeinsam gefeiert.'},
+    {p:4,t:'Verwurzelt; die Rückbesinnung auf Werte stärkte die Widerstandsfähigkeit.'},{p:5,t:'Gebildet; konnte Erforschtes anderen Interessierten übermitteln.'}
+  )},
+  {q:'An einem schlechten Tag, wenn das Erwünschte nicht erreicht wurde: Wie stark treffen die Aussagen zu?',a:Array.of(
+    {p:1,t:'Bedroht; versucht noch stärker zu vermitteln, keine Bedrohung zu sein.'},{p:8,t:'Nachlässig; es läuft aus dem Ruder, das wird nun durch zusätzliche Kontrollen korrigiert.'},
+    {p:2,t:'Getrennt; Anstrengungen zur Verschmelzung sind auf Widerstand gestossen, richtet sich noch konzentrierter aus.'},{p:7,t:'Eingeengt; Streben nach Freiheit wird mit Bindungsversuchen quittiert, sorgt für mehr Spielraum.'},
+    {p:3,t:'Missachtet; spezielle Ansichten werden missachtet, achtet noch mehr auf Individualität.'},{p:6,t:'Ausgegrenzt; Leistungen werden kaum wahrgenommen, zeigt Unterstützung noch deutlicher.'},
+    {p:4,t:'Haltlos; Reformkräfte erschweren Stabilität, muss diese Tendenzen noch stärker verhindern.'},{p:5,t:'Blockiert; Vorschläge wurden blockiert, betreibt noch mehr Aufklärungsarbeit.'}
+  )},
+  {q:'Um gut durchs Leben zu kommen, wurden verschiedene Ressourcen entwickelt. Welche treffen zu?',a:Array.of(
+    {p:1,t:'Vertrauen, Wohlwollen, Schmeichelei; vertraut dem Leben und kann Verantwortung gut delegieren.'},{p:8,t:'Stärke, Führung, Selbstvertrauen; nimmt fordernde Aufgaben an und übernimmt Verantwortung.'},
+    {p:2,t:'Disziplin, Verbundenheit, Sorgfalt; widmet sich einer Sache hingebungsvoll und verzichtet auf Ablenkung.'},{p:7,t:'Offenheit, Optimismus, Kommunikation; schaut positiv in die Welt und knüpft schnell Kontakte.'},
+    {p:3,t:'Tapferkeit, Besonderheit, Reflexion; tritt für das Eigene ein und nimmt seinen besonderen Platz ein.'},{p:6,t:'Loyalität, Unterstützung, Resonanz; stellt persönliche Bedürfnisse zurück und schwingt sich auf die Gruppe ein.'},
+    {p:4,t:'Ehrung, Gespür, Intuition; ehrt bewährte Strukturen und spürt intuitiv, was richtig ist.'},{p:5,t:'Überblick, Voraussicht, Kognition; nimmt eine Meta-Position ein und findet durch Analyse Lösungen.'}
+  )},
+  {q:'Wie ist das Verhalten in engen Beziehungen, wenn es gut läuft?',a:Array.of(
+    {p:1,t:'Hat Vertrauen, fühlt sich sicher und umsorgt und kann sich fallen lassen.'},{p:8,t:'Fühlt sich respektiert sowie verantwortlich, möchte beschützen und versorgen.'},
+    {p:2,t:'Verschmilzt zu einem Ganzen und teilt Zeit, Ziel und Emotion.'},{p:7,t:'Fühlt sich wohl und frei und zeigt dies mit Humor und fantasievollen Aktivitäten.'},
+    {p:3,t:'Fühlt sich bewundert und anerkannt, belohnt dies mit Aufmerksamkeit.'},{p:6,t:'Fühlt sich eingebettet und zugehörig im erweiterten Familien- und Freundeskreis.'},
+    {p:4,t:'Orientiert sich an Versprechen, Abmachungen und Regeln. Das festigt die Beziehung.'},{p:5,t:'Fühlt sich im geistigen Austausch bereichert und verfolgt gemeinsame Ideologien.'}
+  )},
+  {q:'Wie verändert sich das Verhalten in engen Beziehungen, wenn Trennung droht?',a:Array.of(
+    {p:1,t:'Befürchtet Einsamkeit, fühlt sich schutzlos und in der Existenz bedroht.'},{p:8,t:'Ist in der Ehre gekränkt, bestraft und entzieht Zuwendungen.'},
+    {p:2,t:'Fühlt sich nur als halber Mensch und reagiert mit tiefer Verzweiflung.'},{p:7,t:'Fühlt sich durch Schmerz eingeschränkt und reagiert mit Ablenkung und Flucht.'},
+    {p:3,t:'Fühlt sich missachtet und reagiert mit Abwertung und Diffamierung.'},{p:6,t:'Möchte das Umfeld auf die eigene Seite ziehen und versucht im System zu bleiben.'},
+    {p:4,t:'Beharrt auf dem Gelübde und versucht beharrlich Veränderungen zu blockieren.'},{p:5,t:'Begegnet emotionalen Problemen argumentativ und agiert bewertend und belehrend.'}
+  )},
+  {q:'Es gibt Umgebungen, in denen man sich besonders wohlfühlt und die aktiv gesucht werden. Was trifft zu?',a:Array.of(
+    {p:1,t:'Sicherheit, Genuss; liebt die Höhle der Geborgenheit in Frieden, Ruhe und Wohlstand.'},{p:8,t:'Einfluss, Macht; empfindet Wirkfähigkeit in anspruchsvollen Situationen und erweitert Einfluss.'},
+    {p:2,t:'Bestimmung, Symbiose; verbringt viel Zeit mit ernsthafter Vertiefung und Konzentration.'},{p:7,t:'Freiheit, Austausch; ist überall zuhause und entscheidet jederzeit frei, was unternommen wird.'},
+    {p:3,t:'Ansehen, Anerkennung; reizen Plätze, an denen Individualität wahrgenommen wird.'},{p:6,t:'Zugehörigkeit, Verbundenheit; ist gerne Teil einer Gruppe, Verein oder Gemeinschaft.'},
+    {p:4,t:'Struktur, Halt; pflegt Tradition und Überliefertes auf einem soliden Fundament.'},{p:5,t:'Fortschritt, Optimierung; sucht Umgebungen mit Forschung, Entwicklung, Licht und Klarheit.'}
+  )},
+  {q:'Mit Konflikten gehen Menschen unterschiedlich um. Was trifft am ehesten zu?',a:Array.of(
+    {p:1,t:'Kapitulation, unterwerfen; scheut Konfrontation, beugt sich der Macht und kapituliert.'},{p:8,t:'Kampf, angreifen; zeigt in Konflikten Stärke und greift frühzeitig an.'},
+    {p:2,t:'Kränkung, abtauchen; ist bei Vorwürfen gekränkt, wird sprachlos und verschliesst sich.'},{p:7,t:'Kompromiss, verhandeln; Konflikte sind aktive Kommunikation, findet vorteilhaften Kompromiss.'},
+    {p:3,t:'Provokation, zurückwerfen; hält dem Angreifenden eigene Anteile am Problem vor Augen.'},{p:6,t:'Flucht, ausweichen; sucht Verbündete in der Gruppe oder tritt allein die Flucht an.'},
+    {p:4,t:'Blockade, beharren; werden Regeln in Frage gestellt, reagiert mit Beharren und Blockieren.'},{p:5,t:'Konsens, annehmen; nimmt Argumente entgegen, überdenkt sie und sucht bessere Lösungen.'}
+  )},
+  {q:'Welche Haltungen werden besonders geschätzt und gelebt?',a:Array.of(
+    {p:1,t:'Dankbarkeit ist eine Gabe; durch Befolgen von Geboten wird der Mensch genährt und geschützt.'},{p:8,t:'Verantwortungsbewusstsein; mit Beispiel voranzugehen und Fürsorge anzubieten erfordert Stärke.'},
+    {p:2,t:'Vertiefung in eine Materie; Berufung und Bestimmung zu finden erfordert Hingabe.'},{p:7,t:'Vielseitigkeit ist die Sprache der Natur; das Leben ist Unterhaltung, Austausch und Abenteuer.'},
+    {p:3,t:'Selbstbestimmtheit; seinen eigenen Weg zu gehen und Gruppenzwang kritisch zu begegnen.'},{p:6,t:'Gemeinschaft; bereit zu sein, eigene Interessen zugunsten der Zugehörigkeit zurückzustellen.'},
+    {p:4,t:'Ordnung ist das Fundament; was sich bewährt hat, soll erhalten bleiben.'},{p:5,t:'Anpassung und Evolution; rechtzeitig wichtige Korrekturen und Neuerungen einzuführen.'}
+  )}
+);
+kompassFragen.push(
+  {q:'Bei welchem Verhalten kann es geschehen, dass man in eine negative Rolle gerät?',a:Array.of(
+    {p:1,t:'Naiv; rückwirkend bei Entscheidungen zu naiv vertraut.'},{p:8,t:'Selbstgerecht; Auftreten war überschätzend und hat Risiken unterbewertet.'},
+    {p:2,t:'Verschlossen; bei Verletzung dichtgemacht und sich manchmal selbst geschadet.'},{p:7,t:'Oberflächlich; zu tiefe Gespräche vermieden und Thema oder Gruppe gewechselt.'},
+    {p:3,t:'Egozentrisch; in Gruppen dafür gesorgt, dass das eigene Thema bald die Stimmung angibt.'},{p:6,t:'Mitläuferisch; der Mehrheit zu sehr angepasst und eigene Bedürfnisse vernachlässigt.'},
+    {p:4,t:'Stur; oft grundsätzlich alles abgelehnt, was neu ist.'},{p:5,t:'Rücksichtslos; beim Reformieren zu wenig Rücksicht auf bestehende Strukturen genommen.'}
+  )},
+  {q:'Alles hat auch seinen Preis. Wofür wird besonders viel Energie eingesetzt?',a:Array.of(
+    {p:1,t:'Zuwendung und Schutz; möchte versorgt und sicher sein und ordnet sich dafür unter.'},{p:8,t:'Wirksamkeit; Stärke ist die beste Versicherung, nicht in Ohnmacht zu geraten.'},
+    {p:2,t:'Bestimmung; das Eine zu finden, wofür sich Verzicht und volle Konzentration lohnen.'},{p:7,t:'Abenteuer und Freiheit; schafft ein Netz an Möglichkeiten, um ungebunden zu bleiben.'},
+    {p:3,t:'Einzigartigkeit; erträgt für Individualität auch Ausgrenzung oder Anfeindung.'},{p:6,t:'Lob und Bestätigung; stellt Persönliches zugunsten der Gruppe zurück.'},
+    {p:4,t:'Besitz und Vermächtnis; durch Tradition und beharrliche Arbeit bleibt der Beitrag bestehen.'},{p:5,t:'Erkenntnis; Klarheit des Geistes öffnet Portale und führt Richtung Licht.'}
+  )},
+  {q:'Einiges ist unangenehm und wird vermieden. Was trifft am ehesten zu?',a:Array.of(
+    {p:1,t:'Konfrontation ist sehr belastend.'},{p:8,t:'Nachgiebigkeit wirkt gegen angestrebte Ziele; strenge Führung ist notwendig.'},
+    {p:2,t:'Oberflächlichkeit birgt Gefahr von Fehlern; ihr muss mit Sorgfalt entgegengewirkt werden.'},{p:7,t:'Eintönigkeit ist Zeitverschwendung und macht blind für Möglichkeiten.'},
+    {p:3,t:'Gewöhnlichkeit und Ausrichtung auf die Masse wirken individuellen Bedürfnissen entgegen.'},{p:6,t:'Egoismus schadet der Gesellschaft; fürs Zusammenleben muss ein Beitrag geleistet werden.'},
+    {p:4,t:'Veränderung schwächt oft das System; dauernde Reformen gefährden Stabilität.'},{p:5,t:'Stillstand und Festhalten an Veraltetem verhindern zukunftsorientiertes Wachstum.'}
+  )},
+  {q:'Welche Rolle in einem Typen-Modell passt am besten?',a:Array.of(
+    {p:1,t:'Geniesser'},{p:8,t:'Leader'},{p:2,t:'Spezialist'},{p:7,t:'Kreativer'},
+    {p:3,t:'Inszenierer'},{p:6,t:'Mitstreiter'},{p:4,t:'Bewahrer'},{p:5,t:'Optimierer'}
+  )},
+  {q:'Welche überzeichnete Verwendung von Fähigkeiten trifft am ehesten zu?',a:Array.of(
+    {p:1,t:'Koketterie'},{p:8,t:'Unterdrückung'},{p:2,t:'Selbstaufopferung'},{p:7,t:'(Selbst-)Betrug'},
+    {p:3,t:'Eitelkeit'},{p:6,t:'Mitläufertum'},{p:4,t:'Sturheit'},{p:5,t:'Arroganz'}
+  )},
+  {q:'Welche Grundbefürchtung / Angst zeigt sich am deutlichsten?',a:Array.of(
+    {p:1,t:'Verantwortung birgt die Angst, Fehler zu machen und schuldig zu werden.'},{p:8,t:'Ohnmacht birgt die Gefahr, nicht Herr über das eigene Leben zu sein.'},
+    {p:2,t:'Sinnlosigkeit erzeugt die Angst, das Leben zu verschwenden.'},{p:7,t:'Schmerz bedeutet, dass Freude und Freiheit aus dem Leben verschwinden.'},
+    {p:3,t:'Bedeutungslosigkeit macht Angst vor Nicht-Existenz und Verschwinden des Ichs.'},{p:6,t:'Ausschluss ist der Verlust von Zugehörigkeit und Verbundenheit.'},
+    {p:4,t:'Entwurzelung ohne festen Grund erzeugt Orientierungslosigkeit.'},{p:5,t:'Rückständigkeit erzeugt die Angst, wesentliche Erkenntnisse zu verpassen.'}
+  )},
+  {q:'Welche Tugend steht besonders im Vordergrund?',a:Array.of(
+    {p:1,t:'Glaube an eine höhere Existenz, die beschützend wacht.'},{p:8,t:'Gerechtigkeit aktiv umsetzen durch Urteil und Korrektur.'},
+    {p:2,t:'Hingabe und Bereitschaft, alles für die Bestimmung einzusetzen.'},{p:7,t:'Toleranz ermöglicht, positiv in Austausch treten zu können.'},
+    {p:3,t:'Tapferkeit, für das Eigene einzustehen.'},{p:6,t:'Nächstenliebe bedeutet, Bedürfnisse anderer als gleichwertig zu betrachten.'},
+    {p:4,t:'Integrität, um Werte für die Nachwelt zu bewahren.'},{p:5,t:'Weisheit, zukunftsweisende Entscheidungen zu treffen.'}
+  )},
+  {q:'Wie stark treffen diese Element-Qualitäten zu?',a:Array.of(
+    {p:7,t:'Wind: Überall zuhause, wirbelt auf und bringt Bewegung, mitreissend und spielerisch.'},{p:2,t:'Meer: Aussen anpassungsfähig, schöpft Kraft aus der tiefen Stille und Konzentration.'},
+    {p:8,t:'Blitz: Verkörperung von Energie und Entladung, wirkungsvoll und durchsetzend.'},{p:4,t:'Gravitation: Hält Teile zusammen und am Boden, schafft Realität und Gewicht.'},
+    {p:5,t:'Licht: Bringt Helligkeit, deckt Verborgenes auf und schafft Klarheit.'},{p:3,t:'Spiegelung: Widerschein im Licht, zeigt Glanz und besondere Ausstrahlung.'},
+    {p:6,t:'Wald: Wirkt zusammen, teilt Ressourcen und unterstützt die Gemeinschaft.'},{p:1,t:'Erde: Bietet Schutz und Nahrung, stabilisiert und gleicht aus.'}
+  )},
+  {q:'Wie stark ist die Verbindung zu diesen Tier-Qualitäten?',a:Array.of(
+    {p:8,t:'Bär: Stark, verteidigt und schützt sein Revier und seine Gruppe.'},{p:1,t:'Hamster: Fühlt sich wohl im geschützten Zuhause, geniesst Geborgenheit.'},
+    {p:2,t:'Tiefseekrake: Taucht tief zum Wesentlichen, liebt Stille und Konzentration.'},{p:7,t:'Schmetterling: Flattert frei von Blüte zu Blüte, braucht Ungebundenheit.'},
+    {p:6,t:'Biene: Arbeitet fleissig im Team für das Wohl des ganzen Stocks.'},{p:3,t:'Pfau: Auffällig, zeigt Besonderheit und beeindruckt.'},
+    {p:4,t:'Elefant: Feste Grösse, lebt mit verlässlichen Ritualen und Regeln.'},{p:5,t:'Albatros: Steigt hoch, hat den Überblick und erkennt Strömungen früh.'}
+  )}
+);
+let pkAnswers=kompassFragen.map(()=>Array.of(0,5,5,5,5,5,5,5,5)),pkStep=-1;
+
+const awPoleData=Array.of(null,
+  {s2:'Du hast erste Erfahrungen gesammelt, bist aber vorsichtig, wem und was du vertraust. | An welchen Orten kannst du besonders gut loslassen?',s4:'Du hast erweiterte Fähigkeiten, Vertrauen zu entwickeln. | Vergrössere dabei auch deine eigene Stärke.',s5:'Du hast grosses Potenzial, das Leben zu geniessen und vertrauensvoll zu gestalten. | Achte darauf, deine Stärken voll auszuschöpfen.',low:'Achte darauf, was dir zufällt. Das Leben hält ein Geschenk bereit, du musst es nur finden.',high:'Vertrauen | in eine Welt, die das Wachstum unterstützt und in der alles vorhanden ist, was zum Gedeihen förderlich ist. | Dabei aber auch alles, was in der eigenen Macht steht, eingesetzt wird.'},
+  {s2:'Du hast erste Erfahrungen gesammelt, deine Berufung aber noch nicht gefunden. | Welches Themengebiet interessiert dich besonders?',s4:'Du hast erweiterte Fähigkeiten, dich zu konzentrieren. | Suche auch Austausch mit anderen Disziplinen.',s5:'Du hast grosses Potenzial, dich einer Sache oder Person völlig hinzugeben. | Achte darauf, auch andere Möglichkeiten zu erkunden.',low:'Verzichte auf vielseitige Ablenkung. Konzentriere deine Aufmerksamkeit im Gewirr auf eine Stimme.',high:'Hingabe | an die persönliche Berufung und Verschmelzung mit der Aufgabe, um in deren Tiefe zu wachsen. | Dabei aber auch Offenheit besteht für die Wege anderer, die gesamthaft vernetzt wirken.'},
+  {s2:'Du hast erste Erfahrungen gesammelt, bist aber im persönlichen Ausdruck zurückhaltend. | Auf welcher Bühne getraust du dich, deine Besonderheit zu zeigen?',s4:'Du hast erweiterte Fähigkeiten, deine Individualität zu zeigen. | Vernetze dich auch mit Gleichgesinnten.',s5:'Du hast grosses Potenzial, mutig deinen individuellen Weg zu gehen. | Achte darauf, Gleichgesinnte miteinzubeziehen.',low:'Erlebe deine Einzigartigkeit. Zeige Mut und stelle dich etwas stärker ins Rampenlicht.',high:'Tapferkeit | beim Eintreten für den persönlichen Ausdruck und die individuelle Gestaltung des Weges. | Dabei aber auch die Gemeinsamkeit aller individuellen Wege erkannt wird.'},
+  {s2:'Du hast erste Erfahrungen gesammelt, legst aber weniger Wert auf enge Strukturen. | Welche Werte sind dir besonders wichtig?',s4:'Du hast erweiterte Fähigkeiten, durch Intuition Übereinstimmung zu erreichen. | Überdenke zusätzlich deine Entscheidungen.',s5:'Du hast grosses Potenzial, Wertvolles für die Nachkommen zu bewahren. | Achte darauf, auch Neues zu integrieren.',low:'Strukturen helfen bei der Orientierung. Ehre die wichtigsten Werte in deinem Leben.',high:'Wahrhaftigkeit | beim Bewahren der grundlegenden Werte und dem Verinnerlichen der Gesetze der Natur. | Dabei aber auch Reformen zugelassen werden, zur Verbesserung des Bestehenden.'},
+  {s2:'Du hast erste Erfahrungen gesammelt, hast aber auch ausserhalb des Kognitiven Erkenntniskanäle. | Welche Reformen könnten einen Mehrwert schaffen?',s4:'Du hast erweiterte Fähigkeiten, durch Analyse Erkenntnisse zu gewinnen. | Bleibe dabei nicht kopflastig und berücksichtige auch dein Gespür.',s5:'Du hast grosses Potenzial, Reformen in die Welt zu bringen und Neues zu erschliessen. | Achte darauf, für die Verankerung zu sorgen.',low:'Ein erhöhter Standpunkt erweitert den Blick. Sortiere dein Leben und verändere, was nötig ist.',high:'Weisheit | bei der Erschliessung neuer Wege zu mehr Klarheit und Verständnis zugunsten aller. | Dabei aber auch Rücksicht auf Bestehendes und Strukturen gezeigt wird, für die Sicherheit anderer.'},
+  {s2:'Du hast erste Erfahrungen gesammelt, richtest dich aber nicht allzu stark nach der Gemeinschaft aus. | Was hast du mit deinem Umfeld gemeinsam?',s4:'Du hast erweiterte Fähigkeiten, dich in eine Gemeinschaft einzufügen. | Vergiss dabei deine individuellen Bedürfnisse nicht.',s5:'Du hast grosses Potenzial, für die Gemeinschaft unterstützend zu wirken. | Achte darauf, dies auf deine besondere Art zu tun.',low:'Pflege deine Freundschaften. Eine Einladung zu gemeinsamer Aktivität wird die Verbindung stärken.',high:'Nächstenliebe | durch die Erfahrung, dass das Wohl der anderen zum eigenen Mehrwert führt. | Dabei aber auch die eigenen individuellen Bedürfnisse genauso liebevoll gestillt werden.'},
+  {s2:'Du hast erste Erfahrungen gesammelt, schöpfst aber nur vereinzelt alle Möglichkeiten aus. | Welches Abenteuer ruft dich?',s4:'Du hast erweiterte Fähigkeiten, dich flexibel zwischen Möglichkeiten zu bewegen. | Tauche auch von der Breite des Angebots in die Tiefe.',s5:'Du hast grosses Potenzial, das Leben in seiner Vielfältigkeit auszukosten. | Achte darauf, deine besondere Berufung zu finden.',low:'Geniesse deine Freiheit. Es ist Zeit für ein kleines Abenteuer.',high:'Toleranz | im Streben nach persönlicher Freiheit und im vielfältigen Austausch mit anderen. | Dabei aber auch die Tiefe in einzelnen Disziplinen als zusätzliche Möglichkeiten erschlossen wird.'},
+  {s2:'Du hast erste Erfahrungen gesammelt, nimmst aber nur selten die Führungsposition in Anspruch. | Wo könntest du mehr Verantwortung übernehmen?',s4:'Du hast erweiterte Fähigkeiten, durch Stärke zu führen. | Integriere dabei Orte, an denen du Verantwortung abgeben darfst.',s5:'Du hast grosses Potenzial, mit Stärke voranzugehen und gerecht zu führen. | Achte darauf, Vertrauen in die höhere Führung zu entwickeln.',low:'Mach dich für etwas stark. Eine Aufgabe braucht deinen besonderen Einsatz.',high:'Gerechtigkeit | durch die Stärke, Entscheidungen zum Wohle aller treffen zu können und mit Beispiel voranzugehen. | Dabei aber auch Vertrauen wirkt in Gerechtigkeit, ausserhalb des eigenen Einflussbereichs.'}
+);
+const awAchsenHint=Array.of(null,
+  {a:1,b:8,hint:'Kraftvolles Agieren innerhalb der eigenen Fähigkeiten und Vertrauen in das, was darüber hinaus wirkt.'},
+  {a:2,b:7,hint:'Vertiefung in der persönlichen Berufung und gleichzeitiges Vernetzen in der Fülle der Möglichkeiten.'},
+  {a:3,b:6,hint:'Gehen des Weges in individueller Gestaltung, im Achten der Gemeinsamkeit der Weggefährten.'},
+  {a:4,b:5,hint:'Verinnerlichung und Verkörperung von Werten und Routinen in Offenheit für neue Erkenntnisse.'}
+);
+
+function calcKompass(){
+  const res=Array.of(null);
+  for(let p=1;p<=8;p++){
+    let sum=0;pkAnswers.forEach(row=>{sum+=row.at(p);});
+    const pct=Math.round((sum/kompassFragen.length)*100)/10;
+    const st5=pct<=20?1:(pct<=40?2:(pct<=60?3:(pct<=80?4:5)));
+    res.push({pol:p,prozent:pct,stufe5:st5,stufe3:pct<=40?1:(pct<=60?2:3)});
+  }
+  return res;
+}
+
+function getPoleEvalText(p,st5){
+  if(st5===1)return 'Du meidest diesen Pol. In welchen Situationen könnte es sich lohnen, dieses Verhalten vermehrt anzuwenden?';
+  if(st5===3)return 'Du hast ein ausgewogenes Niveau erreicht. Achte darauf, auch im Gegenpol ein ähnliches Potenzial zu erreichen.';
+  const d=awPoleData.at(p),raw=st5===2?d.s2:(st5===4?d.s4:d.s5);
+  return raw.split('|').map(s=>s.trim()).join(' ');
+}
+
+function polDynCol(pol,prozent){
+  const p=prozent/100,pl=Math.round(128+127*p),mn=Math.round(128-128*p);
+  const c=pol===1?Array.of(pl,mn,mn):(pol===2?Array.of(mn,mn,pl):(pol===3?Array.of(pl,mn,pl):(pol===4?Array.of(mn,mn,mn):(pol===5?Array.of(pl,pl,pl):(pol===6?Array.of(mn,pl,mn):(pol===7?Array.of(pl,pl,mn):Array.of(mn,pl,pl)))))));
+  return 'rgb('+c.at(0)+','+c.at(1)+','+c.at(2)+')';
+}
+const awAchsenMap={
+  'NN_1-8':'Die Achse 1–8 ist bei dir wenig ausgeprägt. Dies birgt die Chance, beide Pole gemeinsam zu stärken und auf Projektionen zu verzichten. Die Pole schliessen sich nicht aus, sondern sind wertvolle gegenseitige Ergänzung. Achte darauf, bei Steigerung zum einen Pol auch den Gegenpol zu stärken, um im Gleichgewicht zu bleiben.',
+  'NN_2-7':'Die Achse 2–7 ist bei dir wenig ausgeprägt. Dies birgt die Chance, beide Pole gemeinsam zu stärken und auf Projektionen zu verzichten. Die Pole schliessen sich nicht aus, sondern sind wertvolle gegenseitige Ergänzung. Achte darauf, bei Steigerung zum einen Pol auch den Gegenpol zu stärken, um im Gleichgewicht zu bleiben.',
+  'NN_3-6':'Die Achse 3–6 ist bei dir wenig ausgeprägt. Dies birgt die Chance, beide Pole gemeinsam zu stärken und auf Projektionen zu verzichten. Die Pole schliessen sich nicht aus, sondern sind wertvolle gegenseitige Ergänzung. Achte darauf, bei Steigerung zum einen Pol auch den Gegenpol zu stärken, um im Gleichgewicht zu bleiben.',
+  'NN_4-5':'Die Achse 4–5 ist bei dir wenig ausgeprägt. Dies birgt die Chance, beide Pole gemeinsam zu stärken und auf Projektionen zu verzichten. Die Pole schliessen sich nicht aus, sondern sind wertvolle gegenseitige Ergänzung. Achte darauf, bei Steigerung zum einen Pol auch den Gegenpol zu stärken, um im Gleichgewicht zu bleiben.',
+  'MM_1-8':'Die Achse 1–8 ist bei dir mittelstark ausgeprägt. Du hast in beiden Polen schon Erfahrungen und Fähigkeiten entwickelt. Auf dieser Grundlage ist es möglich, beide Pole gleichwertig zu steigern. Es scheint, dass du die gegenüberliegenden Pole ohne Vorurteile integriert hast. Behalte dies bei der Stärkung eines Pols weiterhin bei.',
+  'MM_2-7':'Die Achse 2–7 ist bei dir mittelstark ausgeprägt. Du hast in beiden Polen schon Erfahrungen und Fähigkeiten entwickelt. Auf dieser Grundlage ist es möglich, beide Pole gleichwertig zu steigern. Es scheint, dass du die gegenüberliegenden Pole ohne Vorurteile integriert hast. Behalte dies bei der Stärkung eines Pols weiterhin bei.',
+  'MM_3-6':'Die Achse 3–6 ist bei dir mittelstark ausgeprägt. Du hast in beiden Polen schon Erfahrungen und Fähigkeiten entwickelt. Auf dieser Grundlage ist es möglich, beide Pole gleichwertig zu steigern. Es scheint, dass du die gegenüberliegenden Pole ohne Vorurteile integriert hast. Behalte dies bei der Stärkung eines Pols weiterhin bei.',
+  'MM_4-5':'Die Achse 4–5 ist bei dir mittelstark ausgeprägt. Du hast in beiden Polen schon Erfahrungen und Fähigkeiten entwickelt. Auf dieser Grundlage ist es möglich, beide Pole gleichwertig zu steigern. Es scheint, dass du die gegenüberliegenden Pole ohne Vorurteile integriert hast. Behalte dies bei der Stärkung eines Pols weiterhin bei.'
+};
+Object.assign(awAchsenMap,{
+  'HH_1-8':'Die Achse 1–8 ist bei dir stark ausgeprägt. Du hast in beiden Polen bereits hohe Erfahrungswerte entwickelt. Nun bist du bereit, beide Pole gleichwertig zu integrieren. Gehe dazu über, diese beiden Pole vom „Entweder-oder“ zum „Sowohl-als-auch“ zu transferieren. Kraftvolles Agieren innerhalb der eigenen Fähigkeiten und Vertrauen in das, was darüber hinaus wirkt.',
+  'HH_2-7':'Die Achse 2–7 ist bei dir stark ausgeprägt. Du hast in beiden Polen bereits hohe Erfahrungswerte entwickelt. Nun bist du bereit, beide Pole gleichwertig zu integrieren. Gehe dazu über, diese beiden Pole vom „Entweder-oder“ zum „Sowohl-als-auch“ zu transferieren. Vertiefung in der persönlichen Berufung und gleichzeitiges Vernetzen in der Fülle der Möglichkeiten.',
+  'HH_3-6':'Die Achse 3–6 ist bei dir stark ausgeprägt. Du hast in beiden Polen bereits hohe Erfahrungswerte entwickelt. Nun bist du bereit, beide Pole gleichwertig zu integrieren. Gehe dazu über, diese beiden Pole vom „Entweder-oder“ zum „Sowohl-als-auch“ zu transferieren. Gehen des Weges in individueller Gestaltung, im Achten der Gemeinsamkeit der Weggefährten.',
+  'HH_4-5':'Die Achse 4–5 ist bei dir stark ausgeprägt. Du hast in beiden Polen bereits hohe Erfahrungswerte entwickelt. Nun bist du bereit, beide Pole gleichwertig zu integrieren. Gehe dazu über, diese beiden Pole vom „Entweder-oder“ zum „Sowohl-als-auch“ zu transferieren. Verinnerlichung und Verkörperung von Werten und Routinen in Offenheit für neue Erkenntnisse.',
+  'NM_1-8':'Die Achse 1–8 weist eine Verlagerung zu einem Pol auf. Der Pol 8 wird von dir stärker aufgesucht. Es kann ausgleichend wirken, den schwächeren Pol 1 stärker zu berücksichtigen. Wo kannst du noch mehr Verantwortung abgeben und Vertrauen wagen?',
+  'NM_2-7':'Die Achse 2–7 weist eine Verlagerung zu einem Pol auf. Der Pol 7 wird von dir stärker aufgesucht. Es kann ausgleichend wirken, den schwächeren Pol 2 stärker zu berücksichtigen. In welchem Bereich möchtest du noch tiefere Erfahrungen sammeln?',
+  'NM_3-6':'Die Achse 3–6 weist eine Verlagerung zu einem Pol auf. Der Pol 6 wird von dir stärker aufgesucht. Es kann ausgleichend wirken, den schwächeren Pol 3 stärker zu berücksichtigen. Welche deiner besonderen Fähigkeiten wirst du vermehrt zeigen?',
+  'NM_4-5':'Die Achse 4–5 weist eine Verlagerung zu einem Pol auf. Der Pol 5 wird von dir stärker aufgesucht. Es kann ausgleichend wirken, den schwächeren Pol 4 stärker zu berücksichtigen. Welche Werte möchtest du unbedingt für die Zukunft bewahren?',
+  'NM_5-4':'Die Achse 5–4 weist eine Verlagerung zu einem Pol auf. Der Pol 4 wird von dir stärker aufgesucht. Es kann ausgleichend wirken, den schwächeren Pol 5 stärker zu berücksichtigen. Welche neue Erkenntnis wirst du in dein Repertoire aufnehmen?',
+  'NM_6-3':'Die Achse 6–3 weist eine Verlagerung zu einem Pol auf. Der Pol 3 wird von dir stärker aufgesucht. Es kann ausgleichend wirken, den schwächeren Pol 6 stärker zu berücksichtigen. Welche Gemeinschaft möchtest du zusätzlich unterstützen?',
+  'NM_7-2':'Die Achse 7–2 weist eine Verlagerung zu einem Pol auf. Der Pol 2 wird von dir stärker aufgesucht. Es kann ausgleichend wirken, den schwächeren Pol 7 stärker zu berücksichtigen. Wie kannst du vermehrt in Austausch mit anderen treten?',
+  'NM_8-1':'Die Achse 8–1 weist eine Verlagerung zu einem Pol auf. Der Pol 1 wird von dir stärker aufgesucht. Es kann ausgleichend wirken, den schwächeren Pol 8 stärker zu berücksichtigen. Wo kannst du noch mehr Verantwortung übernehmen?'
+});
+Object.assign(awAchsenMap,{
+  'NH_1-8':'Die Achse 1–8 weist eine starke Verlagerung zu einem Pol auf. Der Pol 8 wird von dir bedeutend stärker aufgesucht. Überprüfe, ob du dem Gegenpol 1 kritisch gegenüberstehst. Betrachte das Vertrauen in eine nährende Energie als wertvolle Ergänzung zu deiner Leistungsfähigkeit.',
+  'NH_2-7':'Die Achse 2–7 weist eine starke Verlagerung zu einem Pol auf. Der Pol 7 wird von dir bedeutend stärker aufgesucht. Überprüfe, ob du dem Gegenpol 2 kritisch gegenüberstehst. Einschränkung der Möglichkeiten kann auch mehr Kreativität in der Tiefe der Auswahl bedeuten.',
+  'NH_3-6':'Die Achse 3–6 weist eine starke Verlagerung zu einem Pol auf. Der Pol 6 wird von dir bedeutend stärker aufgesucht. Überprüfe, ob du dem Gegenpol 3 kritisch gegenüberstehst. Es gibt Gemeinschaften, in denen individuelle Besonderheit und Zusammengehörigkeit keine Widersprüche sind.',
+  'NH_4-5':'Die Achse 4–5 weist eine starke Verlagerung zu einem Pol auf. Der Pol 5 wird von dir bedeutend stärker aufgesucht. Überprüfe, ob du dem Gegenpol 4 kritisch gegenüberstehst. Intuition, als zusätzlicher Sinn, kann deine kognitiven Fähigkeiten bedeutend erweitern.',
+  'NH_5-4':'Die Achse 5–4 weist eine starke Verlagerung zu einem Pol auf. Der Pol 4 wird von dir bedeutend stärker aufgesucht. Überprüfe, ob du dem Gegenpol 5 kritisch gegenüberstehst. Das Reformieren bestehender, wertvoller Strukturen kann als Wertschätzung dieser betrachtet werden.',
+  'NH_6-3':'Die Achse 6–3 weist eine starke Verlagerung zu einem Pol auf. Der Pol 3 wird von dir bedeutend stärker aufgesucht. Überprüfe, ob du dem Gegenpol 6 kritisch gegenüberstehst. Gemeinschaften können Besonderheiten der Einzelnen bewusst anerkennen und feiern.',
+  'NH_7-2':'Die Achse 7–2 weist eine starke Verlagerung zu einem Pol auf. Der Pol 2 wird von dir bedeutend stärker aufgesucht. Überprüfe, ob du dem Gegenpol 7 kritisch gegenüberstehst. Freude an der Fülle kann den, auch steinigen, Weg zu einem Abenteuer machen.',
+  'NH_8-1':'Die Achse 8–1 weist eine starke Verlagerung zu einem Pol auf. Der Pol 1 wird von dir bedeutend stärker aufgesucht. Überprüfe, ob du dem Gegenpol 8 kritisch gegenüberstehst. Die eigene Stärke bis zur Grenze einzusetzen bedeutet auch Ehrung des Höheren.',
+  'MH_1-8':'Die Achse 1–8 weist eine leichte Verlagerung zu einem Pol auf. Der Pol 8 wird von dir stärker aufgesucht. Die Stärke des Gegenpols 1 zeigt aber, dass dieser gut integriert ist. Zum Ausgleich könnte es trotzdem unterstützend sein, in nächster Zeit den Dingen auch freien Fluss zu lassen.',
+  'MH_2-7':'Die Achse 2–7 weist eine leichte Verlagerung zu einem Pol auf. Der Pol 7 wird von dir stärker aufgesucht. Die Stärke des Gegenpols 2 zeigt aber, dass dieser gut integriert ist. Zum Ausgleich könnte es trotzdem unterstützend sein, dein breites Interesse durch Tiefe im Einzelnen zu erweitern.',
+  'MH_3-6':'Die Achse 3–6 weist eine leichte Verlagerung zu einem Pol auf. Der Pol 6 wird von dir stärker aufgesucht. Die Stärke des Gegenpols 3 zeigt aber, dass dieser gut integriert ist. Zum Ausgleich könnte es trotzdem unterstützend sein, nebst deinem sozialen Engagement auch deine ganz persönlichen Bedürfnisse ins Zentrum zu rücken.',
+  'MH_4-5':'Die Achse 4–5 weist eine leichte Verlagerung zu einem Pol auf. Der Pol 5 wird von dir stärker aufgesucht. Die Stärke des Gegenpols 4 zeigt aber, dass dieser gut integriert ist. Zum Ausgleich könnte es trotzdem unterstützend sein, nebst dem Streben nach neuen Erkenntnissen das bereits Vorhandene besonders zu ehren.',
+  'MH_5-4':'Die Achse 5–4 weist eine leichte Verlagerung zu einem Pol auf. Der Pol 4 wird von dir stärker aufgesucht. Die Stärke des Gegenpols 5 zeigt aber, dass dieser gut integriert ist. Zum Ausgleich könnte es trotzdem unterstützend sein, deine Kenntnisse in Bewährtem mit neuen Errungenschaften zu verbinden.',
+  'MH_6-3':'Die Achse 6–3 weist eine leichte Verlagerung zu einem Pol auf. Der Pol 3 wird von dir stärker aufgesucht. Die Stärke des Gegenpols 6 zeigt aber, dass dieser gut integriert ist. Zum Ausgleich könnte es trotzdem unterstützend sein, deine individuellen Fähigkeiten in einem gemeinnützigen Projekt einzusetzen.',
+  'MH_7-2':'Die Achse 7–2 weist eine leichte Verlagerung zu einem Pol auf. Der Pol 2 wird von dir stärker aufgesucht. Die Stärke des Gegenpols 7 zeigt aber, dass dieser gut integriert ist. Zum Ausgleich könnte es trotzdem unterstützend sein, deine Disziplin mit dem einen oder anderen Fest zu ergänzen.',
+  'MH_8-1':'Die Achse 8–1 weist eine leichte Verlagerung zu einem Pol auf. Der Pol 1 wird von dir stärker aufgesucht. Die Stärke des Gegenpols 8 zeigt aber, dass dieser gut integriert ist. Zum Ausgleich könnte es trotzdem unterstützend sein, in nächster Zeit noch zusätzlich Verantwortung zu übernehmen.'
+});
+function getAxisEvalText(idx,erg){
+  const ax=awAchsenHint.at(idx),ea=erg.at(ax.a),eb=erg.at(ax.b),sa=ea.stufe3,sb=eb.stufe3;
+  const cd=Array.of('','N','M','H');
+  if(sa===sb)return awAchsenMap[cd.at(sa)+cd.at(sb)+'_'+ax.a+'-'+ax.b]||'';
+  const wk=sa<sb?ax.a:ax.b,st=sa<sb?ax.b:ax.a;
+  return awAchsenMap[cd.at(Math.min(sa,sb))+cd.at(Math.max(sa,sb))+'_'+wk+'-'+st]||'';
+}
+
+function buildSpiderSvg(erg){
+  const cx0=150,cy0=140,rMax=96;
+  let rings='',spokes='',polyPts='',dots='';
+  for(let lv=1;lv<=5;lv++){
+    const rr=(rMax*lv)/5;let rPts='';
+    for(let p=1;p<=8;p++){const ang=((p-1)*Math.PI)/4-Math.PI/2;rPts+=(cx0+Math.cos(ang)*rr).toFixed(1)+','+(cy0+Math.sin(ang)*rr).toFixed(1)+' ';}
+    rings+='<polygon points="'+rPts.trim()+'" fill="none" stroke="rgba(148,163,184,0.35)" stroke-width="1"/>';
+  }
+  for(let p=1;p<=8;p++){
+    const ang=((p-1)*Math.PI)/4-Math.PI/2,pct=erg.at(p).prozent,rr=(rMax*pct)/100;
+    const xEnd=cx0+Math.cos(ang)*rMax,yEnd=cy0+Math.sin(ang)*rMax,xVal=cx0+Math.cos(ang)*rr,yVal=cy0+Math.sin(ang)*rr;
+    const xLbl=cx0+Math.cos(ang)*(rMax+18),yLbl=cy0+Math.sin(ang)*(rMax+18);
+    spokes+='<line x1="'+cx0+'" y1="'+cy0+'" x2="'+xEnd.toFixed(1)+'" y2="'+yEnd.toFixed(1)+'" stroke="rgba(148,163,184,0.35)" stroke-width="1"/>';
+    polyPts+=xVal.toFixed(1)+','+yVal.toFixed(1)+' ';
+    dots+='<circle cx="'+xVal.toFixed(1)+'" cy="'+yVal.toFixed(1)+'" r="4.5" fill="'+poleCols.at(p)+'" stroke="#fff" stroke-width="1.3"/>';
+    dots+='<text x="'+xLbl.toFixed(1)+'" y="'+(yLbl+3).toFixed(1)+'" fill="#f8fafc" font-size="9.5" font-weight="700" text-anchor="middle">'+p+' '+proNames.at(p)+'</text>';
+  }
+  return '<svg viewBox="0 0 300 280" style="width:100%;max-width:300px;height:auto">'+rings+spokes+'<polygon points="'+polyPts.trim()+'" fill="rgba(56,189,248,0.28)" stroke="#38bdf8" stroke-width="2"/>'+dots+'</svg>';
+}
+function renderKompass(){
+  const body=document.getElementById('psyBody');
+  if(pkStep<0){
+    body.innerHTML='<div class="pkCard">'
+      +'<h2 style="margin:0;color:#38bdf8">PRO-Kompass · Persönliche Pol-Ausprägung</h2>'
+      +'<p style="font-size:13.5px;line-height:1.5;margin:0">Bewerte alle Aussagen auf einer Skala von <b>0 bis 10</b> (in 0,5er-Schritten). Du kannst den Kompass für dich selbst ausfüllen oder als <b>Fremdeinschätzung einer engen Bezugsperson</b> für das Beziehungs-Sparring nutzen.</p>'
+      +'<div style="display:flex;gap:8px;flex-wrap:wrap">'
+      +'<button id="modeSelfB" class="tbtn '+(evalMode==='self'?'on':'')+'">● Selbsteinschätzung (Mein Profil)</button>'
+      +'<button id="modeOppB" class="tbtn '+(evalMode==='opp'?'on':'')+'">◐ Fremdeinschätzung (Gegenüber für Beziehung)</button>'
+      +'</div>'
+      +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">'
+      +'<button id="pkStartB" class="tbtn on" style="padding:9px 18px">▶ Fragebogen starten (19 Fragen)</button>'
+      +'<button id="pkDemoB" class="tbtn">✦ Mit Beispiel-Profil testen</button>'
+      +'</div></div>';
+    document.getElementById('modeSelfB').onclick=()=>{evalMode='self';renderKompass();};
+    document.getElementById('modeOppB').onclick=()=>{evalMode='opp';renderKompass();};
+    document.getElementById('pkStartB').onclick=()=>{pkStep=0;renderKompass();};
+    document.getElementById('pkDemoB').onclick=()=>{
+      const demo=evalMode==='opp'?Array.of(0,7.5,6.0,3.5,8.0,4.5,7.0,4.0,5.5):Array.of(0,6.5,4.0,7.5,3.5,8.5,6.0,7.0,5.0);
+      pkAnswers=kompassFragen.map(()=>demo.slice());
+      pkStep=kompassFragen.length;renderKompass();
+    };
+    return;
+  }
+  if(pkStep<kompassFragen.length){
+    const item=kompassFragen.at(pkStep),pct=Math.round((pkStep/kompassFragen.length)*100);
+    let h='<div style="font-size:12px;display:flex;justify-content:space-between"><span>'+(evalMode==='opp'?'Fremdeinschätzung Gegenüber':'Selbsteinschätzung')+' · Frage '+(pkStep+1)+' von '+kompassFragen.length+'</span><span>'+pct+'%</span></div>'
+      +'<div class="pkCard"><div style="font-weight:700;margin-bottom:6px;line-height:1.45">'+item.q+'</div>';
+    item.a.forEach((ans,idx)=>{
+      const val=pkAnswers.at(pkStep).at(ans.p);
+      h+='<div class="pkAns"><div style="font-size:13px">'+ans.t+'</div>'
+        +'<div class="pkRow"><input type="range" min="0" max="10" step="0.5" value="'+val+'" data-p="'+ans.p+'" id="pkS'+idx+'">'
+        +'<span class="pkVal" id="pkO'+idx+'">'+val+'</span></div></div>';
+    });
+    h+='</div><div style="display:flex;justify-content:space-between">'
+      +'<button id="pkPrevB" class="tbtn">← Zurück</button>'
+      +'<button id="pkNextB" class="tbtn on">'+(pkStep===kompassFragen.length-1?'✓ Auswertung anzeigen':'Weiter →')+'</button>'
+      +'</div>';
+    body.innerHTML=h;
+    item.a.forEach((ans,idx)=>{
+      const sl=document.getElementById('pkS'+idx),out=document.getElementById('pkO'+idx);
+      sl.oninput=()=>{const v=parseFloat(sl.value);pkAnswers.at(pkStep)[ans.p]=v;out.textContent=v;};
+    });
+    document.getElementById('pkPrevB').onclick=()=>{pkStep--;renderKompass();};
+    document.getElementById('pkNextB').onclick=()=>{pkStep++;renderKompass();};
+    return;
+  }
+  const erg=calcKompass(),stLabels=Array.of('','0–20 %','21–40 %','41–60 %','61–80 %','81–100 %');
+  let bars='',poleCards='',maxP=-1,minP=101;
+  const pctList=Array.of(1,2,3,4,5,6,7,8).map(p=>Math.round(erg.at(p).prozent)).join(',');
+  for(let p=1;p<=8;p++){
+    const e=erg.at(p),hPx=Math.max(8,Math.round(e.prozent*1.45)),dCol=polDynCol(p,e.prozent);
+    if(e.prozent>maxP)maxP=e.prozent;
+    if(e.prozent<minP)minP=e.prozent;
+    bars+='<div class="pkBarW"><span style="font-size:11px;font-weight:700">'+e.prozent+'%</span>'
+      +'<div class="pkBar" style="height:'+hPx+'px;background:'+dCol+'"></div>'
+      +'<span style="font-size:10px;text-align:center">'+p+'<br>'+proNames.at(p)+'</span></div>';
+    poleCards+='<div style="background:#0f172a;border-left:5px solid '+dCol+';border-radius:8px;padding:8px 10px;font-size:12.5px">'
+      +'<b>'+p+' · '+proNames.at(p)+'</b> <span style="color:#38bdf8">('+e.prozent+'% · Bereich '+stLabels.at(e.stufe5)+')</span><br>'
+      +'<span style="color:#e2e8f0">'+getPoleEvalText(p,e.stufe5)+'</span></div>';
+  }
+  const hiPoles=new Array(),loPoles=new Array();
+  for(let p=1;p<=8;p++){if(erg.at(p).prozent===maxP)hiPoles.push(p);if(erg.at(p).prozent===minP)loPoles.push(p);}
+  let hiLoHtml='<div style="font-size:11.5px;color:#cbd5e1;margin-bottom:5px">Dieser Pol hat die höchste Punktzahl erreicht. Überprüfe, ob die Fähigkeit sich zur Tugend hin ausrichtet.</div>';
+  hiPoles.forEach(hp=>{
+    const pts=awPoleData.at(hp).high.split('|').map(s=>s.trim());
+    hiLoHtml+='<div style="margin-bottom:6px"><b style="color:#fbbf24">Höchster Pol: '+hp+' · '+proNames.at(hp)+' ('+maxP+'%) – Tugend: '+pts.at(0)+'</b>'
+      +'<p style="font-size:12.5px;margin:4px 0"><b>'+pts.at(0)+'</b> '+pts.at(1)+' <i>'+pts.at(2)+'</i></p></div>';
+  });
+  hiLoHtml+='<div style="font-size:11.5px;color:#cbd5e1;margin:8px 0 4px">Dieser Pol hat die geringste Punktzahl erreicht. Hier eine Einladung, in den nächsten Tagen die Aufmerksamkeit auf diesen Pol zu legen.</div>';
+  loPoles.forEach(lp=>{
+    hiLoHtml+='<div style="margin-bottom:4px"><b style="color:#38bdf8">Tiefster Pol: '+lp+' · '+proNames.at(lp)+' ('+minP+'%)</b>'
+      +'<p style="font-size:12.5px;margin:4px 0 0"><i>'+awPoleData.at(lp).low+'</i></p></div>';
+  });
+  let axCards='';
+  for(let k=1;k<=4;k++){
+    const ax=awAchsenHint.at(k);
+    axCards+='<div style="background:#0f172a;border:1px solid #334155;border-radius:8px;padding:8px 10px;font-size:12.5px">'
+      +'<b>Achse '+ax.a+' ('+proNames.at(ax.a)+') ↔ '+ax.b+' ('+proNames.at(ax.b)+')</b><br>'
+      +'<span style="color:#cbd5e1">'+getAxisEvalText(k,erg)+'</span></div>';
+  }
+
+  const qs=new URLSearchParams(window.location.search);
+  const gq=qs.get('goal')?('&goal='+encodeURIComponent(qs.get('goal'))):'';
+  const bq=(backParam?('&back='+encodeURIComponent(backParam)):'')+gq;
+  const transferHtml=evalMode==='opp'
+    ?'<a href="aufstellung.html?opp='+pctList+bq+'" class="tbtn on">△ Als Gegenüber ins Beziehungs-Sparring übernehmen →</a>'
+    :'<a href="aufstellung.html?profile='+pctList+bq+'" class="tbtn on">△ Zum Aufstellungs-Brett (Team nach Grösse) →</a>'
+     +'<a href="farbwelt.html?profile='+pctList+bq+'" class="tbtn">❖ Im 3D-Sternoktaeder anzeigen →</a>'
+     +'<a href="resilienz-wuerfel.html?profile='+pctList+bq+'" class="tbtn">⬡ Im Resilienz-Würfel prüfen →</a>';
+
+  body.innerHTML='<div class="pkCard">'
+    +'<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">'
+    +'<h2 style="margin:0;color:#38bdf8">'+(evalMode==='opp'?'Fremdeinschätzung Gegenüber':'Deine 8 PRO-Ausprägungen (5-Stufen-Raster)')+'</h2>'
+    +'<button id="pkPrintB" class="tbtn">⎙ Drucken / PDF</button></div>'
+    +'<div style="display:grid;grid-template-columns:1.2fr 1fr;gap:12px;align-items:center;margin-top:6px">'
+    +'<div class="pkChart">'+bars+'</div><div style="display:flex;justify-content:center">'+buildSpiderSvg(erg)+'</div></div>'
+    +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">'+transferHtml
+    +'<button id="pkRestartB" class="tbtn">↺ Neu starten</button></div></div>'
+    +'<div class="pkCard">'+hiLoHtml+'</div>'
+    +'<div class="pkCard"><b style="color:#38bdf8">Einzelauswertung der 8 Pole</b><div style="display:flex;flex-direction:column;gap:6px;margin-top:6px">'+poleCards+'</div></div>'
+    +'<div class="pkCard"><b style="color:#38bdf8">Die vier Gegenpol-Achsen</b><div style="display:flex;flex-direction:column;gap:6px;margin-top:6px">'+axCards+'</div></div>';
+  document.getElementById('pkPrintB').onclick=()=>window.print();
+  document.getElementById('pkRestartB').onclick=()=>{pkStep=-1;renderKompass();};
+}
+renderKompass();
+</script></body></html>
+
