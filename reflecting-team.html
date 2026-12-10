@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>PROTAGONISTAR · Online-Reflektion-Team (ORT)</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100dvh;background:#64748b;font-family:system-ui,-apple-system,sans-serif;color:#f8fafc}
+#appRoot{max-width:860px;margin:0 auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+.topBar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:rgba(15,23,42,0.92);border:1px solid rgba(255,255,255,0.2);border-radius:12px;padding:10px 14px}
+.tbtn{background:#334155;color:#f8fafc;border:1px solid #64748b;border-radius:8px;padding:6px 11px;font-size:12.5px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:5px}
+.tbtn:hover{border-color:#38bdf8;background:#1e293b}
+.tbtn.on{background:#0284c7;border-color:#38bdf8;font-weight:600}
+.tbtn.warn{background:#b45309;border-color:#f59e0b}
+.pkCard{background:rgba(30,41,59,0.94);border:1px solid rgba(255,255,255,0.2);border-radius:14px;padding:15px;display:flex;flex-direction:column;gap:10px}
+.stepBadge{display:inline-block;background:#0f172a;border:1px solid #38bdf8;color:#38bdf8;border-radius:99px;padding:2px 9px;font-size:11px;font-weight:700}
+select,input[type=text],textarea{width:100%;background:#0f172a;color:#f8fafc;border:1px solid #475569;border-radius:8px;padding:7px 9px;font-size:14px;font-family:inherit}
+.rtCard{background:#1e293b;border:2px solid #475569;border-left-width:6px;border-radius:10px;padding:11px 13px;display:flex;flex-direction:column;gap:5px;font-size:13.5px;line-height:1.48}
+.stepList{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:8px}
+.stepItem{background:#0f172a;border:1px solid #334155;border-radius:9px;padding:9px;font-size:12px;line-height:1.4}
+</style></head><body>
+<div id="appRoot">
+  <div class="topBar">
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <a id="backMainB" href="index.html" class="tbtn">⌂ Hauptmenü</a>
+      <a href="https://protagonistar.ch" target="_blank" rel="noopener" class="tbtn" title="Grundlagen auf protagonistar.ch öffnen">ⓘ Grundlagen ↗</a>
+      <b style="font-size:14.5px;color:#38bdf8">◎ PROTAGONISTAR · Online-Reflektion-Team</b>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+      <select id="ortPresetSel" class="tbtn" style="width:auto;padding:5px 8px" title="Schnellstart für Tests ohne Vorlauf">
+        <option value="">🧪 Test-Szenario wählen…</option>
+        <option value="rentner_is">Test IS: Rentner &amp; Projekt-Risiko</option>
+        <option value="rentner_rt">Direkt RT: Rentner &amp; Worst-Case-Waage</option>
+        <option value="wechsel_rt">Direkt RT: Jobwechsel vs. Sicherheit</option>
+        <option value="burnout_rt">Direkt RT: Überlastung &amp; Abgrenzung</option>
+      </select>
+      <button id="ortToggleToolsB" class="tbtn">◈ Pro-Methoden</button>
+      <button id="ortExportB" class="tbtn" title="Sitzung lokal pausieren &amp; als Datei sichern">💾 Pausieren/Sichern</button>
+      <label class="tbtn" style="margin:0" title="Gespeicherte Sitzung fortsetzen">📂 Laden<input id="ortImportInp" type="file" accept=".json" style="display:none"></label>
+    </div>
+  </div>
+  <div id="ortToolsDrawer"></div>
+  <div id="mainBody"></div>
+</div>
+<script>
+const poleCols=Array.of('#94a3b8','#ef4444','#3b82f6','#ec4899','#18181b','#f8fafc','#22c55e','#eab308','#06b6d4');
+const ortColorNames=Array.of('','Rot','Blau','Magenta','Schwarz','Weiss','Grün','Yellow','Cyan');
+const ortDeptRoles=Array.of(null,
+  {pol:1,col:'Rot',role:'Geniesser · Energie & Regeneration',focus:'Energiehaushalt, Wohlbehagen, Schutz vor Überlastung',tools:'Überlastung erkennen, Energie-Bilanz, Bedürfnis-Bilanz'},
+  {pol:2,col:'Blau',role:'Spezialist · Forschung & Analyse',focus:'Faktenprüfung, Fachwissen, Passung von Anforderung und Fähigkeit',tools:'Fähigkeit-Anforderung, Zeit-Bilanz, 4 Ohren'},
+  {pol:3,col:'Magenta',role:'Inszenierer · Auftritt & Kommunikation',focus:'Sichtbarkeit, klare Botschaft, positive Zielformulierung',tools:'Elevator Pitch, Lila Elefant, Skizzieren'},
+  {pol:4,col:'Schwarz',role:'Bewahrer · Finanzen, Substanz & Risiko',focus:'Budget, materielle Werte, Bodenhaftung, Schutz des Bestehenden',tools:'CRAM-Strategie, SWOT, Realitäts-Check'},
+  {pol:5,col:'Weiss',role:'Optimierer · Strategie & Meilensteine',focus:'Struktur, Etappenplanung, messbare Zwischenziele, Klarheit',tools:'Pro Rampe, Ein-Fach, Roter Faden, Eisenhower-Matrix'},
+  {pol:6,col:'Grün',role:'Mitstreiter · Team & Netzwerk',focus:'Verbündete, Rollenverteilung, Unterstützung im Umfeld',tools:'Monitor Ring, Mentor Ring, Team-Rollen, 8 bis zu Allem'},
+  {pol:7,col:'Yellow',role:'Kreativer · Innovation & Spielraum',focus:'Alternativen, Denkschleifen stoppen, Abwägen von Optionen',tools:'Was hält/zieht?, Swipen, Münz-Orakel'},
+  {pol:8,col:'Cyan',role:'Leader · Führung & Umsetzung',focus:'Prioritäten, Entscheidungskraft, Verantwortung, nächster Schritt',tools:'Step by step, Plattform, Stop/Go-Punkte'}
+);
+const resCubeScales=Array.of(null,
+  {id:1,col:'Rot',title:'Akzeptanz & Abgeben von Verantwortung',desc:'Vertrauen ins Gelingen, Gelassenheit, Loslassen können'},
+  {id:2,col:'Blau',title:'Empathie & Mitgefühl',desc:'Mitgefühl mit sich selbst und anderen, tiefes Zuhören'},
+  {id:3,col:'Magenta',title:'Selbstverwirklichung & Ausdruckskraft',desc:'Kreativität, eigener Weg, persönliche Sichtbarkeit'},
+  {id:4,col:'Schwarz',title:'Realismus & Ressourcen-Sicherheit',desc:'Bodenhaftung, Pragmatismus, bewährte Werte & Halt'},
+  {id:5,col:'Weiss',title:'Lösungs- & Zukunftsorientierung',desc:'Weitsicht, Klarheit, neue Perspektiven entwickeln'},
+  {id:6,col:'Grün',title:'Netzwerkorientierung & Zugehörigkeit',desc:'Verbundenheit, Unterstützung im Umfeld & Team'},
+  {id:7,col:'Yellow',title:'Optimismus & Freiheitsgefühl',desc:'Leichtigkeit, Freude, Beweglichkeit & Spielraum'},
+  {id:8,col:'Cyan',title:'Selbstwirksamkeit & (Selbst-)Fürsorge',desc:'Verantwortung übernehmen, handeln, für sich sorgen'},
+  {id:9,col:'Mitte',title:'Regulations- & Ausgleichsfähigkeit',desc:'Innere Balance, Steuerungsfähigkeit im Alltag'}
+);
+
+let ortPhase='intro',ortSafeAck=false,ortChat=new Array(),ortGoalText='',ortGoalReady=false,ortGoalBusy=false;
+let ortRound=1,ortRtSub=1,ortRtIdx=0,ortRtTimer=null,ortRtLines=new Array(),ortRtHistory=new Array(),ortSoloPol=0,ortCustomFocus='';
+let ortShowTools=false,ortSelTool=0,ortSavedNotes=new Array();
+const ortProMethods=[
+  {name:'Pro Rampe (Ziel-Schärfung)',pol:5,when:'Wenn das Ziel noch unscharf oder zu gross wirkt',steps:'1. Positives Endbild formulieren (keine Verneinungen – Prinzip Lila Elefant).\n2. Konkreten Termin & sichtbares Ergebnis festlegen.\n3. Prüfen: Welcher Mehrwert entsteht für dich und dein Umfeld?'},
+  {name:'CRAM-Strategie (Belastungs-Check)',pol:4,when:'Wenn ein Vorhaben Finanzen, Zeit oder Familie zu überlasten droht',steps:'1. SWOT für das Einzelprojekt (Stärken, Schwächen, Chancen, Risiken).\n2. Auswirkung auf den Gesamtbetrieb / Alltag prüfen.\n3. Stop/Go-Entscheid fällen: Was wird dafür bewusst weggelassen?'},
+  {name:'Was hält / Was zieht? (Entscheidungs-Waage)',pol:7,when:'Bei Zerrissenheit zwischen Bisherigem und Neuem',steps:'1. Auf den 8 Ebenen notieren, was am Alten hält und was ins Neue zieht.\n2. Jede Ebene von 0–10 nach persönlicher Wichtigkeit gewichten.\n3. Prüfen: Was lässt sich vom Neuen bereits ins Bestehende holen?'},
+  {name:'Ein-Fach & Roter Faden',pol:5,when:'Bei Verzettelung und zu vielen Baustellen gleichzeitig',steps:'1. Gesamtproblem in getrennte Fächer aufteilen – nur ein Fach gleichzeitig öffnen.\n2. Den verbindenden roten Faden suchen (oft das Thema, das man zuerst ausklammert).\n3. Nächsten kleinen Schritt für genau dieses Fach festlegen.'},
+  {name:'Step by step & Stop/Go-Punkte',pol:8,when:'Wenn der Weg lang ist und Etappen gebraucht werden',steps:'1. Weg in 3 überschaubare Etappen unterteilen.\n2. Pro Etappe festlegen, welche der 8 Rollen/Haltungen gerade dran ist.\n3. Fixe Stop/Go-Kontrollpunkte im Kalender eintragen.'},
+  {name:'Energie- & Bedürfnis-Bilanz',pol:1,when:'Bei Erschöpfung oder wenn eigene Bedürfnisse untergehen',steps:'1. 3-Minuten-Check: Gelingt es, die Gedanken kurz vom Problem zu lösen?\n2. Zeit- und Energiefresser den echten Kraftquellen gegenüberstellen.\n3. Eine tägliche Schutz-Insel für Regeneration verbindlich einplanen.'},
+  {name:'Fähigkeit – Anforderung & 4 Ohren',pol:2,when:'Bei Unsicherheit über Machbarkeit oder heiklen Gesprächen',steps:'1. Reale Anforderungen nüchtern den eigenen Fähigkeiten gegenüberstellen.\n2. Lücken benennen: Was fehlt an Wissen, Zeit oder Unterstützung?\n3. Botschaften für Gespräche auf Sach-, Beziehungs- und Appell-Ebene klären.'},
+  {name:'Elevator Pitch & Skizzieren',pol:3,when:'Wenn das Anliegen anderen klar präsentiert werden soll',steps:'1. Das Vorhaben in max. 3 klaren Sätzen auf den Punkt bringen.\n2. Zusammenhänge auf ein Blatt skizzieren – wo es hakt, zeigt sich die Unklarheit.\n3. Pitch testen: Was kommt beim Gegenüber an?'},
+  {name:'Monitor- & Mentor-Ring',pol:6,when:'Wenn Aussenperspektiven, Verbündete oder Begleitung fehlen',steps:'1. Konkreten Unterstützungsbedarf benennen (Know-how, Feedback, Entlastung).\n2. Vertrauenswürdige Personen für ein kleines Probe-Projekt anfragen.\n3. Klare Rollen und Spielregeln für die Zusammenarbeit vereinbaren.'}
+];
+let ortRating=0,ortComment='',ortRetryInfo='';
+let resCubeState=resCubeScales.map(s=>s?{id:s.id,pre:5,dir:'keep',post:5}:null);
+let resSitPre=5,resSitPost=5;
+
+(()=>{
+  const pBack=new URLSearchParams(window.location.search).get('back');
+  const bl=document.getElementById('backMainB');
+  if(!bl||!pBack)return;
+  const mapBack={prota:'https://protagonistar.ch',prota_prog:'https://protagonistar.ch',ka2:'https://ka-2.art',loesung:'https://lösung.expert',asynd:'https://a-syndicate.ch'};
+  const u=mapBack[pBack]||(/^https?:\/\//.test(pBack)?pBack:'index.html');
+  bl.href=u;
+  if(/^https?:\/\//.test(u))bl.target='_top';
+})();
+const ortProfile=(new URLSearchParams(window.location.search).get('profile')||'').split(',').map(Number).filter(n=>!isNaN(n));
+
+const getAiUrl=()=>{
+  const u=localStorage.getItem('prota_ai_url');
+  const def=['https:/','prota-ai.stephan-mayenknecht.workers.dev'].join('/');
+  return (!u||u.indexOf('workers.dev')<0)?def:u;
+};
+
+function ortFilterOutput(txt){
+  let s = (txt || '')
+    .replace(/ß/g, 'ss')
+    .replace(/\bmuss zwingend\b/gi,'könnte')
+    .replace(/\bzwingend\b/gi,'konsequent')
+    .trim();
+  if (s && !/[.!?»"…)]$/.test(s)) {
+    s += ' … [Verbindungsunterbruch: Satz wurde abgeschnitten – bitte kurz nachhaken oder fortfahren.]';
+  }
+  return s;
+}
+
+function collectProContext(){
+  const urlGoal = ortFilterOutput((new URLSearchParams(window.location.search).get('goal') || '').trim());
+  const keys = Array.of(
+    'prota_rampe_export','prota_swot_cram_export','prota_waage_export',
+    'prota_step_export','prota_bilanzen_export','prota_faehigkeit_export',
+    'prota_businessplan_export','prota_proline_export','prota_heldenreise_export',
+    'prota_4ohren_export','prota_ueberlastung_export','prota_topia_export','prota_ernaehrung_export'
+  );
+  const items = new Array();
+  if (urlGoal) items.push('Direkt übergebenes Anliegen:\n' + urlGoal);
+  keys.forEach(k => {
+    const v = ortFilterOutput((localStorage.getItem(k) || '').trim());
+    if (v && (!urlGoal || urlGoal.indexOf(v.slice(0, 40)) < 0)) items.push(v);
+  });
+  return items.join('\n---\n').slice(0, 2200);
+}
+
+async function callProtaAI(systemPrompt,messages,onRetry){
+  const url=getAiUrl();
+  for(let attempt=1;attempt<=4;attempt++){
+    try{
+      if(attempt>1&&typeof onRetry==='function')onRetry(attempt);
+      const ctrl=new AbortController();
+      const tid=setTimeout(()=>ctrl.abort(),24000);
+      const res=await fetch(url,{
+        method:'POST',
+        headers:{'Content-Type':'text/plain;charset=UTF-8'},
+        body:JSON.stringify({system:systemPrompt,messages}),
+        signal:ctrl.signal
+      });
+      clearTimeout(tid);
+      const d=await res.json().catch(()=>({}));
+      if(res.ok&&d&&d.reply&&!d.reply.startsWith('{"error"')){
+        return ortFilterOutput(d.reply);
+      }
+    }catch(e){}
+    await new Promise(r=>setTimeout(r,attempt*1100));
+  }
+  return '';
+}
+
+function resCubeSummaryText(){
+  const chg=new Array(),keep=new Array();
+  for(let i=1;i<=9;i++){
+    const s=resCubeScales.at(i),st=resCubeState.at(i);
+    if(st.dir==='more')chg.push(s.id+' '+s.title+' (aktuell '+st.pre+'/9 → Ziel: MEHR)');
+    else if(st.dir==='less')chg.push(s.id+' '+s.title+' (aktuell '+st.pre+'/9 → Ziel: WENIGER)');
+    else keep.push(s.id+' '+s.title+' ('+st.pre+'/9, beibehalten)');
+  }
+  const sitLbl=resSitPre<=3?'belastend':(resSitPre>=7?'belebend':'ausgewogen');
+  return 'Situations-Einschätzung: '+resSitPre+'/9 ('+sitLbl+').\nVeränderungs-Ziele (GAS): '+(chg.length?chg.join('; '):'Noch offen')+'.\nStabile Basis (beibehalten): '+(keep.length?keep.join('; '):'Keine')+'.';
+}
+
+const ortProAppCatalog = Array.of(
+  { file: 'pro-rampe.html', label: 'Ziel-Rampe (R-A-M-P-E)', rx: /(pro[\s\-]?rampe|ziel[\s\-]?rampe|rampe)/i },
+  { file: 'pro-swot-cram.html', label: 'SWOT & CRAM', rx: /(swot|cram)/i },
+  { file: 'pro-waage.html', label: 'Wechsel-Waage (Was hält / zieht?)', rx: /(wechsel[\s\-]?waage|was hält|was zieht|waage)/i },
+  { file: 'pro-step-by-step.html', label: 'Step by Step (Etappen)', rx: /(step[\s\-]?by[\s\-]?step|etappen[\s\-]?plan)/i },
+  { file: 'pro-bilanzen.html', label: 'Energie-, Bedürfnis- & Zeit-Bilanz', rx: /(energie[\s\-]?bilanz|bedürfnis[\s\-]?bilanz|zeit[\s\-]?bilanz|bilanzen|dilts|wirkungs[\s\-]?ebene)/i },
+  { file: 'pro-faehigkeit.html', label: 'Fähigkeit & Anforderung', rx: /(fähigkeit[\s\/\-&]*anforderung|fähigkeiten[\s\/\-&]*anforderungen|überforderung)/i },
+  { file: 'pro-business-plan.html', label: 'Business Plan & Projekt-Check', rx: /(business[\s\-]?plan|projekt[\s\-]?plan|ubs[\s\-]?standard)/i },
+  { file: 'pro-line.html', label: 'Pro Line (Biografie & Ressourcen)', rx: /(pro[\s\-]?line|lebens[\s\-]?linie|ressourcen[\s\-]?rucksack)/i },
+  { file: 'pro-heldenreise.html', label: 'Kleine Heldenreise', rx: /(heldenreise|mut[\s\-]?aufgabe)/i },
+  { file: 'pro-4-ohren.html', label: '4-Ohren-Prisma & Zitate-Filter', rx: /(4[\s\-]?ohren|vier[\s\-]?ohren|zitate[\s\-]?filter)/i },
+  { file: 'pro-ueberlastung.html', label: 'Überlastung erkennen (4-Punkte-Sicherung)', rx: /(überlastung|4[\s\-]?punkte[\s\-]?sicherung|burnout)/i },
+  { file: 'pro-topia.html', label: 'pro-topia (Ethischer Kompass & Konsens)', rx: /(pro[\s\-]?topia|ethischer[\s\-]?kompass|gesetz[\s\-]?der[\s\-]?mitte|konsens[\s\-]?brücke)/i },
+  { file: 'pro-ernaehrung.html', label: '8-Pol-Ernährung & Mitte 9', rx: /(ernährung|mitte[\s\-]?9|geschmack)/i }
+);
+
+function detectMentionedApps(text){
+  const t = text || '';
+  return ortProAppCatalog.filter(app => app.rx.test(t));
+}
+
+function ortSystemPromptIS(){
+  const proCtx = collectProContext();
+  const ctxInfo = proCtx ? '\nVorliegende Ergebnisse aus Pro-Tools / Übergabe:\n' + proCtx + '\n' : '';
+  const nextRtNum = ortRtHistory.length + (ortRtLines.length ? 1 : 0) + 1;
+  const appNames = ortProAppCatalog.map(a => a.label).join(', ');
+  return 'Du führst im Protagonistar Online-Reflektion-Team ein ruhiges, offenes Gespräch (Interviewer-System) auf Augenhöhe. '
+    +'Grundhaltung: Nur Fähigkeiten und Ressourcen betrachten (keine Defizite). Jeder Mensch ist Experte für sein eigenes Leben. '
+    +'Verfügbare Protagonistar-Apps (erkenne sie auch bei leicht abweichender Schreibweise wie «Fähigkeit/Anforderung»): '+appNames+'.\n'
+    +'Ausgangslage aus dem Resilienz-Würfel:\n'+resCubeSummaryText()+ctxInfo
+    +(ortRound===1
+      ?'Runde 1 (Zielklärung): Kläre in 1–2 kurzen Schritten Thema, konkretes Ziel und realistische Machbarkeit für das Reflecting Team. WICHTIG: Das GAS-Vorher-Mass (Skala 1–9) ist in Schritt 1 bereits erfasst; der Nachher-Vergleich folgt nach der Team-Runde in Schritt 4.'
+      :'Runde '+ortRound+' (Nachbesprechung & Vertiefung): Nimm JEDEN Wunsch, jede Rückfrage und jeden Sonderimpuls des Gastes offen und konstruktiv auf – blocke nichts ab! Wenn der Gast ein Pro-Tool nennt (z.B. Fähigkeit/Anforderung), bestätige es kompetent und lade ein, diesen Blickwinkel direkt über den grünen Button „▶ Mit diesem Impuls Team-Runde '+nextRtNum+' starten →“ ins Team zu geben.')
+    +' VERBOTEN: Erfinde niemals Ausreden über die Benutzeroberfläche, beende die Sitzung NIEMALS selbst und behaupte NIEMALS, du würdest das Wort jetzt schon an das Team übergeben! Verweise immer auf die echten Buttons unter dem Chat.'
+    +' Stil: Natürliches Schweizer Hochdeutsch (ss statt ß), keine Lobeshymnen, kein „Ich frage mich“. Max. 3 vollständige Sätze.';
+}
+
+function ortSystemPromptRT(subRound,soloPol){
+  const focus=resCubeScales.slice(1,9).map(s=>{
+    const st=resCubeState.at(s.id),d=ortDeptRoles.at(s.id);
+    const prof=ortProfile.length>=8?' | Kompass-Wert: '+ortProfile[s.id-1]+'%':'';
+    return d.col+' ['+d.role+']: Fokus='+d.focus+' | Tools: '+d.tools+' | Skala '+st.pre+'/9 ('+(st.dir==='more'?'ZIEL: MEHR':(st.dir==='less'?'ZIEL: WENIGER':'STABIL'))+')'+prof;
+  }).join('\n');
+  const rules='CHARAKTER & REGELN DES GREMIUMS (8 ABTEILUNGSLEITER IM PROJEKT):\n'
+    +'1. NATÜRLICHE, CHARAKTERTYPISCHE SPRACHE: Vermeidet starre Satz-Schablonen! Jede Farbe spricht lebendig und praxisnah aus ihrer eigenen Haltung (Rot sinnlich-regenerativ, Blau analytisch, Magenta wirkungsorientiert, Schwarz substanz- und risikobewusst, Weiss strategisch-fokussierend, Grün verbindend, Yellow spielerisch-alternativ, Cyan entscheidend) – ohne Esoterik.\n'
+    +'2. KEIN ZWANG & KEIN STREIT: Verwendet niemals „muss“, „sollte“, „zwingend“ oder „Aber“. Formuliert einladend und konstruktiv (z. B. „Mir fällt auf, dass …“, „Dieser Schritt gewinnt an Tragkraft, wenn …“, „Aus Sicht von [Farbe] lohnt sich …“).\n'
+    +'3. KEINE DIREKTE ANSPRACHE DES GASTES: Sprecht NIEMALS den Gast mit „du“, „dir“, „dein“ oder „ihr“ an. Sprecht in der 3. Person über den Gast bzw. das Vorhaben und direkt untereinander mit Farbnamen.\n'
+    +'4. PRO-APPS DOSIERT VERLINKEN: Empfehlt im ganzen Team nur dort (höchstens bei 1–2 Stimmen!), wo es konkret weiterhilft, eine passende App exakt in dieser Schreibweise [[DATEINAME.html|App-Name]]: [[pro-rampe.html|Ziel-Rampe]], [[pro-swot-cram.html|SWOT & CRAM]], [[pro-waage.html|Wechsel-Waage]], [[pro-step-by-step.html|Step by Step]], [[pro-bilanzen.html|Bilanzen]], [[pro-faehigkeit.html|Fähigkeit & Anforderung]], [[pro-business-plan.html|Business Plan]], [[pro-line.html|Pro Line]], [[pro-heldenreise.html|Kleine Heldenreise]], [[pro-4-ohren.html|4-Ohren-Prisma]], [[pro-ueberlastung.html|Überlastungs-Check]], [[pro-topia.html|pro-topia]], [[pro-ernaehrung.html|8-Pol-Ernährung]].\n'
+    +'5. FORMAT: Schweizer Rechtschreibung (ss statt ß), kein „Ich frage mich“. '
+    +(soloPol?'SONDERRUNDE NUR FÜR '+ortColorNames.at(soloPol).toUpperCase()+' ('+ortDeptRoles.at(soloPol).role+'): Exakt 1 Absatz mit 4-5 konkreten Sätzen im Format '+ortColorNames.at(soloPol)+': Text.':'Exakt 8 Zeilen im Format FARBE: Text (je 2 vollständige, kompakte Sätze unter 255 Zeichen, damit nichts abgeschnitten wird).');
+  const stageGoal = soloPol
+    ? 'Sonderrunde zur tiefen Ausarbeitung eines einzelnen Ansatzes.'
+    : (ortCustomFocus
+      ? 'NEUER IMPULS / SONDERFRAGE DES GASTES AUS DEM GESPRÄCH (Löst die feste Runden-Hierarchie ab – geht frisch und gezielt auf genau diesen neuen Aspekt ein, unter Wahrung des bisherigen Gesamtkontexts!): «'+ortCustomFocus+'» – Jede der 8 Abteilungen antwortet konkret aus ihrer Perspektive und ihrem Eigenbedarf auf diese neue Frage.'
+      : (subRound === 1
+        ? 'RUNDE 1 · ERSTE RESONANZ & PERSPEKTIVEN: Jede Abteilung beleuchtet das Ziel und den aktuellen Stand aus ihrer Fachsicht.'
+        : (subRound === 2
+          ? 'RUNDE 2 · KONKRETISIERUNG & UMSETZUNG (KEINE WIEDERHOLUNG VON RUNDE 1!): Geht deutlich tiefer in die Praxis. Nennt handfeste nächste Schritte, konkrete Prüfkriterien, Zeit-/Budget-Rahmen oder klare Stop/Go-Bedingungen.'
+          : 'RUNDE '+subRound+' · BEDÜRFNIS-BAUPLAN FÜR DIE ZUKUNFT (KEINE WIEDERHOLUNG!): Jeder der 8 Anteile spricht jetzt ausdrücklich aus SEINEM EIGENEN BEDÜRFNIS und seiner obigen Skalierung (1–9 / Kompass-Wert) und formuliert als Team-Mitglied, wie er bei diesem und künftigen Vorhaben optimal eingebunden werden möchte (ehrliche Balance aus Wertschätzung und klarem Eigenbedarf, z.B. „Das Engagement passt, damit dieser Bereich langfristig aber nicht untergeht, braucht es vorab …“).')));
+  return stageGoal+'\nFormuliertes Ziel: „'+ortGoalText+'“\nAbteilungen & Ausgangslage:\n'+focus+'\n\n'+rules;
+}
+
+function parseRtResponse(raw){
+  const parsed=new Array();
+  if(!raw)return parsed;
+  raw.split('\n').forEach(ln=>{
+    const m=ln.replace(/\*\*/g,'').match(/^(Rot|Blau|Magenta|Schwarz|Weiss|Grün|Yellow|Cyan)\s*:\s*(.+)$/i);
+    if(m){
+      const p=ortColorNames.findIndex(x=>x.toLowerCase()===m.at(1).toLowerCase());
+      if(p>0)parsed.push({pol:p,name:ortColorNames.at(p),col:poleCols.at(p),txt:ortFilterOutput(m.at(2).trim())});
+    }
+  });
+  return parsed;
+}
+
+function containsPiiHint(txt){
+  return /(@|www\.|http|\+41|\+49|07[6-9]|strasse|str\.|gasse|platz|herr |frau )/i.test(txt);
+}
+function renderIntro(body){
+  body.innerHTML='<div class="pkCard">'
+    +'<div><span class="stepBadge">Einführung &amp; Ablauf</span></div>'
+    +'<h2 style="margin:2px 0;color:#38bdf8">Willkommen im Online-Reflektion-Team</h2>'
+    +'<p style="font-size:13.5px;line-height:1.5;margin:0">Hier betrachtest du ein persönliches Thema gemeinsam mit einem systemischen Gesprächspartner und acht inneren Perspektiven (den 8 Farben nach dem PRO-Modell). Der Fokus liegt ausschliesslich auf deinen Fähigkeiten und Zielen – du allein entscheidest, ob und was sich verändern soll.</p>'
+    +'<div class="stepList">'
+    +'<div class="stepItem"><b style="color:#38bdf8">1. Standort &amp; Skalierung (1–9)</b><br>Du schätzt 9 Resilienz-Bereiche und deine aktuelle Situation auf einer Skala von 1 bis 9 ein und wählst, was gleich bleiben, mehr oder weniger werden soll.</div>'
+    +'<div class="stepItem"><b style="color:#38bdf8">2. Gespräch &amp; Ziel formulieren</b><br>Im Dialog klärst du dein Anliegen. Sobald genügend Informationen vorliegen, formulierst du über den Ziel-Button dein konkretes Ziel.</div>'
+    +'<div class="stepItem"><b style="color:#38bdf8">3. Reflecting Team (8 Farben)</b><br>Die 8 Persönlichkeits-Anteile besprechen dein Ziel untereinander als Team – ohne direkte Ansprache, ohne Ratschläge oder Zwänge.</div>'
+    +'<div class="stepItem"><b style="color:#38bdf8">4. Rückgabe &amp; GAS-Vergleich</b><br>Du besprichst die Eindrücke im Gespräch und vergleichst am Schluss deine Skalenwerte von Anfang und Ende (Goal Attainment Scaling).</div>'
+    +'</div>'
+    +'<div style="background:rgba(180,83,9,0.22);border:1px solid #f59e0b;border-radius:9px;padding:9px 11px;font-size:12.5px">'
+    +'<b>Wichtiger Sicherheitshinweis:</b> Dieses Angebot ersetzt keine ärztliche oder therapeutische Behandlung. Bei akuter Notlage wende dich bitte sofort an <b>Tel. 143</b> (Die Dargebotene Hand), <b>Tel. 147</b> oder den <b>Notruf 144</b>. Bitte gib keine echten Namen oder Kontaktdaten ein.</div>'
+    +'<label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer"><input type="checkbox" id="ortSafeChk"'+(ortSafeAck?' checked':'')+'><span>Ich habe die Einführung und den Hinweis gelesen und möchte starten.</span></label>'
+    +'<div style="display:flex;justify-content:flex-end"><button id="toCubeB" class="tbtn on" style="padding:9px 16px">Weiter zu Schritt 1: Skalierung →</button></div>'
+    +'</div>';
+  document.getElementById('ortSafeChk').onchange=e=>{ortSafeAck=e.target.checked;};
+  document.getElementById('toCubeB').onclick=()=>{
+    if(!ortSafeAck){alert('Bitte bestätige kurz den Hinweis oben.');return;}
+    ortPhase='cube_init';renderApp();
+  };
+}
+
+function renderResCubeInit(body){
+  let rows='';
+  for(let i=1;i<=9;i++){
+    const s=resCubeScales.at(i),st=resCubeState.at(i),dc=i<=8?poleCols.at(i):'#94a3b8';
+    rows+='<div style="background:#0f172a;border:1px solid #334155;border-radius:9px;padding:8px 10px;display:flex;flex-direction:column;gap:5px">'
+      +'<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px"><div><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:'+dc+';border:1px solid #fff;margin-right:6px"></span><b>'+i+'. '+s.title+'</b> <span style="font-size:11.5px;color:#94a3b8">('+s.desc+')</span></div>'
+      +'<select class="rcDirSel" data-id="'+i+'" style="width:auto;font-size:12.5px;padding:3px 7px"><option value="keep"'+(st.dir==='keep'?' selected':'')+'>● Beibehalten</option><option value="more"'+(st.dir==='more'?' selected':'')+'>▲ Mehr davon</option><option value="less"'+(st.dir==='less'?' selected':'')+'>▼ Weniger davon</option></select></div>'
+      +'<div style="display:flex;align-items:center;gap:8px"><span style="font-size:11px;color:#94a3b8">1</span><input type="range" class="rcPreRng" data-id="'+i+'" min="1" max="9" step="1" value="'+st.pre+'" style="flex:1;accent-color:#38bdf8"><span style="font-size:11px;color:#94a3b8">9</span><span id="rcVal'+i+'" style="min-width:2.2em;text-align:center;font-weight:700;background:#1e293b;border-radius:5px;padding:2px 6px">'+st.pre+'</span></div></div>';
+  }
+  body.innerHTML='<div class="pkCard">'
+    +'<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px"><span class="stepBadge">Schritt 1 · Standortbestimmung</span><button id="backIntroB" class="tbtn" style="padding:3px 9px;font-size:11.5px">← Einführung</button></div>'
+    +'<p style="font-size:12.5px;color:#cbd5e1;margin:0">Die Skala von <b>1 (wenig ausgeprägt)</b> bis <b>9 (ideales Niveau)</b> dient als Kompass: Bereiche auf „Beibehalten“ bilden deine stabile Ressourcen-Basis; Bereiche mit „Mehr“ oder „Weniger“ fliessen in deinen Ziel-Abgleich (GAS) am Ende ein.</p>'
+    +rows
+    +'<div style="background:#0f172a;border:1px solid #38bdf8;border-radius:9px;padding:9px 11px"><b>10. Momentane Situations-Einschätzung</b>'
+    +'<div style="display:flex;align-items:center;gap:8px;margin-top:5px"><span style="font-size:11.5px;color:#fca5a5">1 belastend</span><input type="range" id="rcSitRng" min="1" max="9" step="1" value="'+resSitPre+'" style="flex:1;accent-color:#38bdf8"><span style="font-size:11.5px;color:#86efac">9 belebend</span><span id="rcSitVal" style="min-width:2.2em;text-align:center;font-weight:700;background:#1e293b;border-radius:5px;padding:2px 6px">'+resSitPre+'</span></div></div>'
+    +'<div style="display:flex;justify-content:flex-end"><button id="ortStartTalkB" class="tbtn on" style="padding:9px 16px">▶ Schritt 2: Gespräch beginnen →</button></div>'
+    +'</div>';
+  document.getElementById('backIntroB').onclick=()=>{ortPhase='intro';renderApp();};
+  body.querySelectorAll('.rcPreRng').forEach(r=>{r.oninput=()=>{const id=+r.getAttribute('data-id'),v=+r.value;resCubeState.at(id).pre=v;resCubeState.at(id).post=v;document.getElementById('rcVal'+id).textContent=v;};});
+  body.querySelectorAll('.rcDirSel').forEach(s=>{s.onchange=()=>{resCubeState.at(+s.getAttribute('data-id')).dir=s.value;};});
+  document.getElementById('rcSitRng').oninput=e=>{resSitPre=+e.target.value;resSitPost=resSitPre;document.getElementById('rcSitVal').textContent=resSitPre;};
+  document.getElementById('ortStartTalkB').onclick=()=>{
+    const tg=resCubeScales.slice(1).filter(s=>resCubeState.at(s.id).dir!=='keep').map(s=>(resCubeState.at(s.id).dir==='more'?'Mehr ':'Weniger ')+s.title);
+    const urlGoal=ortFilterOutput((new URLSearchParams(window.location.search).get('goal')||'').trim());
+    if(!ortGoalText)ortGoalText=urlGoal?urlGoal.split('\n').at(0).slice(0,260):tg.join(', ');
+    if(!ortChat.length){
+      if(urlGoal){
+        ortChat.push({role:'usr',txt:urlGoal});
+        ortChat.push({role:'mod',txt:'Willkommen! Deine mitgebrachte Auswertung liegt mir vor. Soll ich dieses Anliegen direkt so für unser Reflecting Team formulieren – oder möchtest du vorab noch einen Punkt ergänzen?'});
+        ortGoalReady=true;
+      }else{
+        ortChat.push({role:'mod',txt:'Willkommen. '+(tg.length?'Du hast bei '+tg.join(' und ')+' eine Veränderung gewählt. ':'')+'Worum geht es in deiner Situation konkret, und was möchtest du hier zuerst ausbreiten, bevor wir gemeinsam das Ziel für das Team formulieren?'});
+      }
+    }
+    ortPhase='is_talk';renderApp();
+  };
+}
+async function startRtRound(subNum,contextText,soloPol=0){
+  if(ortRtLines.length)ortRtHistory.push({sub:ortRtSub,solo:ortSoloPol,lines:[...ortRtLines]});
+  ortRtSub=subNum;ortSoloPol=soloPol;ortRtLines=new Array();ortRtIdx=0;
+  ortRetryInfo=soloPol?'Sonderrunde: '+ortColorNames.at(soloPol)+' ('+ortDeptRoles.at(soloPol).role+') arbeitet den Ansatz aus …':(subNum===1?'Das Gremium der 8 Abteilungsleiter berät über Ziel und Umsetzung …':'Runde '+subNum+': Das Gremium vertieft die nächsten konkreten Schritte …');
+  ortPhase='rt_talk';renderApp();
+  const raw=await callProtaAI(ortSystemPromptRT(subNum,soloPol),[{role:'user',content:contextText}],att=>{
+    ortRetryInfo='Verbindung wird wiederhergestellt (Versuch '+att+'/4) …';
+    if(ortPhase==='rt_talk')renderApp();
+  });
+  const parsed=parseRtResponse(raw);
+  ortRetryInfo='';
+  if(parsed.length>=(soloPol?1:4)){ortRtLines=parsed;ortRtIdx=1;}
+  if(ortPhase==='rt_talk')renderApp();
+}
+
+function renderIsTalk(body){
+  let logHtml=ortChat.map(m=>'<div style="background:'+(m.role==='mod'?'#0f172a':'#1e3a5f')+';border-left:4px solid '+(m.role==='mod'?'#38bdf8':'#fbbf24')+';border-radius:8px;padding:9px 11px;font-size:13.5px;line-height:1.48">'+m.txt+'</div>').join('');
+  if(ortRetryInfo)logHtml+='<div style="font-size:12px;color:#fbbf24;padding:4px 8px">'+ortRetryInfo+'</div>';
+  const usrMsgs=ortChat.filter(m=>m.role==='usr');
+  const canFormulate=usrMsgs.length>=1;
+  body.innerHTML='<div class="pkCard">'
+    +'<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px"><span class="stepBadge">Schritt 2 · Gespräch (Runde '+ortRound+')</span><button id="ortBackCubeB" class="tbtn" style="padding:3px 9px;font-size:11.5px">◈ Skalierung ansehen</button></div>'
+    +(ortGoalText?'<div style="font-size:12px;color:#cbd5e1;background:#0f172a;padding:7px 10px;border-radius:8px;border-left:3px solid #22c55e"><b>Aktuelles Ziel für das Team:</b> '+ortGoalText+'</div>':'')
+    +'<div id="ortLogBox" style="display:flex;flex-direction:column;gap:7px;max-height:42dvh;overflow-y:auto">'+logHtml+'</div>'
+    +'<div style="display:flex;gap:6px"><textarea id="ortMsgInp" rows="2" placeholder="Deine Antwort …"></textarea><button id="ortSendB" class="tbtn on">Senden</button></div>'
+    +(ortRound>1?'<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:8px 10px;background:#052e16;border:1.5px solid #22c55e;border-radius:9px"><span style="font-size:12.5px;color:#86efac"><b>Neue Perspektive / Rückfrage ans Team übergeben:</b></span><button id="ortDirectNextRtB" class="tbtn" style="background:#16a34a;border-color:#22c55e;color:#fff;font-weight:700">▶ Mit diesem Impuls Team-Runde '+(ortRtSub+1)+' starten →</button></div>':'')
+    +(canFormulate&&!ortGoalReady?'<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:8px 10px;background:#0f172a;border:1px solid #38bdf8;border-radius:9px"><span style="font-size:12.5px;color:#bae6fd"><b>Bereit fürs Reflecting Team?</b> Ziel-Vorschlag prüfen und die 8 Anteile starten:</span><button id="ortOpenGoalB" class="tbtn on">◎ Ziel formulieren &amp; Team starten →</button></div>':'')
+    +(()=>{
+      const recentTxt = ortChat.slice(-3).map(m => m.txt).join(' ');
+      const hits = detectMentionedApps(recentTxt);
+      if (!hits.length) return '';
+      const qBase = new URLSearchParams(); qBase.set('back', 'reflecting-team.html');
+      const p = new URLSearchParams(window.location.search).get('profile') || localStorage.getItem('prota_profile') || '';
+      if (p) qBase.set('profile', p);
+      if (ortGoalText) qBase.set('goal', ortGoalText.slice(0, 900));
+      const links = hits.map(a => '<a href="'+a.file+'?'+qBase.toString()+'" class="tbtn on" style="padding:3px 9px;font-size:12px">↗ '+a.label+' öffnen</a>').join('');
+      return '<div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:6px 10px;background:#0f172a;border:1px solid #38bdf8;border-radius:8px;font-size:12px"><span style="color:#93c5fd"><b>Erkanntes Pro-Modul:</b></span>'+links+'</div>';
+    })()
+    +(ortGoalReady?'<div style="background:#0f172a;border:1.5px solid #38bdf8;border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:7px">'
+      +'<b style="font-size:12.5px;color:#38bdf8">Ziel für das Reflecting Team festlegen / verfeinern:</b>'
+      +'<input id="ortGoalInp" type="text" value="'+ortGoalText.replace(/"/g,'&quot;')+'" placeholder="Was genau möchtest du mit Hilfe des Teams erreichen?"/>'
+      +'<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">'
+      +'<button id="ortDirectCloseB" class="tbtn">Ich bin zufrieden → Zum Schluss-Vergleich (GAS)</button>'
+      +'<button id="ortToRtB" class="tbtn on">▶ Ziel bestätigen &amp; Reflecting Team starten →</button>'
+      +'</div></div>':'')
+    +'</div>';
+  const lb=document.getElementById('ortLogBox');if(lb)lb.scrollTop=lb.scrollHeight;
+  document.getElementById('ortBackCubeB').onclick=()=>{ortPhase='cube_init';renderApp();};
+  const dnr=document.getElementById('ortDirectNextRtB');
+  if(dnr)dnr.onclick=()=>{
+    const lastUsr=ortChat.filter(m=>m.role==='usr').slice(-2).map(m=>m.txt).join(' / ');
+    ortCustomFocus=lastUsr.slice(0,400);
+    const fullCtx='Ziel: '+ortGoalText+'\nNEUER FOKUS / IMPULS DES GASTES: '+ortCustomFocus+'\nAusgangslage:\n'+resCubeSummaryText()+'\nGespräch:\n'+ortChat.map(m=>(m.role==='mod'?'Interviewer: ':'Gast: ')+m.txt).join('\n')+'\nBisherige Team-Runden:\n'+[...ortRtHistory.flatMap(h=>h.lines),...ortRtLines].map(r=>r.name+': '+r.txt).join('\n');
+    startRtRound(ortRtSub+1,fullCtx,0);
+  };
+  document.getElementById('ortSendB').onclick=async()=>{
+    const inp=document.getElementById('ortMsgInp'),t=inp.value.trim();if(!t)return;
+    inp.value='';ortChat.push({role:'usr',txt:t});ortRetryInfo='…';renderApp();
+    const rep=await callProtaAI(ortSystemPromptIS(),ortChat.map(m=>({role:m.role==='mod'?'assistant':'user',content:m.txt})),att=>{ortRetryInfo='Verbindung wird wiederhergestellt (Versuch '+att+'/4) …';renderApp();});
+    ortRetryInfo='';ortChat.push({role:'mod',txt:rep||'Die Verbindung war kurz unterbrochen. Bitte sende deine Nachricht noch einmal.'});renderApp();
+  };
+  const og=document.getElementById('ortOpenGoalB');
+  if(og)og.onclick=async()=>{
+    ortGoalBusy=true;ortRetryInfo='Ziel-Vorschlag wird aus dem Gespräch verdichtet …';renderApp();
+    const conv=ortChat.map(m=>(m.role==='mod'?'Interviewer: ':'Gast: ')+m.txt).join('\n');
+    const gp='Fasse das bisherige Gespräch in 1-2 glasklaren, positiv formulierten Sätzen als konkretes Projektziel für das Reflecting Team zusammen (Prinzip Lila Elefant: keine Verneinungen, alle genannten Lösungsansätze und Rahmenbedingungen des Gastes vollständig bewahren). Gib nur den Ziel-Text aus, ohne Einleitung.';
+    const res=await callProtaAI(gp,[{role:'user',content:conv}]);
+    if(res)ortGoalText=res.trim();
+    else if(!ortGoalText&&usrMsgs.length)ortGoalText=usrMsgs.map(m=>m.txt).join(' ').slice(0,220);
+    ortGoalBusy=false;ortRetryInfo='';ortGoalReady=true;renderApp();
+  };
+  const gi=document.getElementById('ortGoalInp');
+  if(gi)gi.oninput=e=>{ortGoalText=e.target.value;};
+  const dc=document.getElementById('ortDirectCloseB');
+  if(dc)dc.onclick=()=>{ortPhase='gas_post';renderApp();};
+  const tr=document.getElementById('ortToRtB');
+  if(tr)tr.onclick=()=>{
+    const val=(document.getElementById('ortGoalInp').value||'').trim();
+    if(!val){alert('Bitte formuliere zuerst ein kurzes Ziel für das Team.');return;}
+    ortGoalText=val;
+    const transcript='Formuliertes Ziel: '+ortGoalText+'\n\nStandortbestimmung:\n'+resCubeSummaryText()+'\n\nGespräch:\n'+ortChat.map(m=>(m.role==='mod'?'Interviewer: ':'Gast: ')+m.txt).join('\n');
+    startRtRound(1,transcript);
+  };
+}
+function renderRtTalk(body){
+  const prevHtml=ortRtHistory.map(h=>'<details style="background:#0f172a;border:1px solid #334155;border-radius:8px;padding:6px 10px"><summary style="cursor:pointer;font-size:12px;color:#94a3b8">Bisheriger Durchgang '+h.sub+(h.solo?' (Sonderrunde '+ortColorNames.at(h.solo)+')':'')+' anzeigen ('+h.lines.length+' Beiträge)</summary><div style="display:flex;flex-direction:column;gap:6px;margin-top:6px">'+h.lines.map(r=>'<div style="font-size:12.5px;border-left:3px solid '+r.col+';padding-left:8px"><b>'+r.name+':</b> '+r.txt+'</div>').join('')+'</div></details>').join('');
+  const curP=new URLSearchParams(window.location.search);
+  const profStr=curP.get('profile')||localStorage.getItem('prota_profile')||'';
+  const oppStr=curP.get('opp')||'';
+  const linkifyRt=txt=>txt.replace(/\[\[([a-z0-9\-]+\.html)\|([^\]]+)\]\]/gi,(_,file,label)=>{
+    const q=new URLSearchParams();q.set('back','reflecting-team.html');
+    if(profStr)q.set('profile',profStr);if(oppStr)q.set('opp',oppStr);if(ortGoalText)q.set('goal',ortGoalText.slice(0,900));
+    return '<a href="'+file+'?'+q.toString()+'" class="tbtn on" style="padding:1px 8px;font-size:11.5px;margin:0 2px">→ '+label+'</a>';
+  });
+  const cards=ortRtLines.slice(0,ortRtIdx).map((r,idx)=>{const d=ortDeptRoles.at(r.pol);const plain=r.txt.replace(/\[\[([a-z0-9\-]+\.html)\|([^\]]+)\]\]/gi,'$2');const tag=r.name+': '+plain;const picked=ortSavedNotes.includes(tag);return '<div class="rtCard" style="border-color:'+r.col+'"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px"><div style="display:flex;align-items:center;gap:7px"><span style="width:11px;height:11px;border-radius:50%;background:'+r.col+';border:1px solid #fff"></span><b style="color:#f8fafc">'+r.name+'</b> <span style="font-size:11.5px;color:#94a3b8">('+d.role+')</span></div><div style="display:flex;align-items:center;gap:6px"><span style="font-size:11px;color:#38bdf8">Tools: '+d.tools+'</span><button class="tbtn ortPinB'+(picked?' on':'')+'" data-i="'+idx+'" style="padding:2px 7px;font-size:11px">'+(picked?'✓ Gemerkt':'+ Aktions-Zettel')+'</button></div></div><div>'+linkifyRt(r.txt)+'</div></div>';}).join('');
+  const finishedCurrent=(ortRtLines.length>0&&ortRtIdx>=ortRtLines.length);
+  const soloOpts=ortDeptRoles.slice(1).map(d=>'<option value="'+d.pol+'">'+d.col+' – '+d.role+'</option>').join('');
+  body.innerHTML='<div class="pkCard">'
+    +'<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px"><span class="stepBadge">Schritt 3 · '+(ortSoloPol?'Sonderrunde '+ortColorNames.at(ortSoloPol):'Reflecting Team · Runde '+ortRtSub)+'</span><button id="ortEndRtB" class="tbtn">Zurück ins Gespräch</button></div>'
+    +'<div style="font-size:12px;color:#cbd5e1;background:#0f172a;padding:7px 10px;border-radius:8px"><b>Fokus-Ziel:</b> '+ortGoalText+'</div>'
+    +prevHtml
+    +(ortRetryInfo?'<div style="font-size:13px;color:#fbbf24">'+ortRetryInfo+'</div>':'')
+    +'<div style="display:flex;flex-direction:column;gap:8px">'+cards+'</div>'
+    +(ortRtLines.length===0&&!ortRetryInfo?'<div style="display:flex;justify-content:flex-end"><button id="ortRetryRtB" class="tbtn on">↻ Erneut abrufen</button></div>':'')
+    +(!finishedCurrent&&ortRtLines.length>0?'<div style="display:flex;justify-content:flex-end"><button id="ortNextVoiceB" class="tbtn">Nächste Stimme einblenden →</button></div>':'')
+    +(finishedCurrent?'<div style="background:#0f172a;border:1.5px solid #38bdf8;border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px">'
+      +'<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><span style="font-size:12.5px;color:#e2e8f0"><b>Wie weiter?</b></span><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="ortContRtB" class="tbtn">+ Nächste Team-Runde (alle 8)</button><button id="ortBackIsB" class="tbtn on">✓ Runde beenden → Zurück ins Gespräch</button></div></div>'
+      +'<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;border-top:1px solid #334155;padding-top:8px"><span style="font-size:12px;color:#cbd5e1">Sonderrunde (1 Ansatz vertiefen):</span><select id="ortSoloSel" style="width:auto;font-size:12px;padding:4px 8px">'+soloOpts+'</select><button id="ortSoloGoB" class="tbtn">◎ Sonderrunde starten</button></div>'
+      +'</div>':'')
+    +'</div>';
+  document.getElementById('ortEndRtB').onclick=()=>{ortPhase='is_talk';renderApp();};
+  const rrb=document.getElementById('ortRetryRtB');if(rrb)rrb.onclick=()=>{ortPhase='is_talk';renderApp();};
+  const nv=document.getElementById('ortNextVoiceB');if(nv)nv.onclick=()=>{ortRtIdx++;renderApp();};
+  body.querySelectorAll('.ortPinB').forEach(b=>{b.onclick=()=>{const r=ortRtLines[+b.getAttribute('data-i')];const tag=r.name+': '+r.txt;const pos=ortSavedNotes.indexOf(tag);if(pos>=0)ortSavedNotes.splice(pos,1);else ortSavedNotes.push(tag);renderApp();};});
+  const buildFullContext=()=>'Ziel: '+ortGoalText+'\nAusgangslage:\n'+resCubeSummaryText()+'\nGespräch:\n'+ortChat.map(m=>(m.role==='mod'?'Interviewer: ':'Gast: ')+m.txt).join('\n')+'\nBisherige Team-Runden:\n'+[...ortRtHistory.flatMap(h=>h.lines),...ortRtLines].map(r=>r.name+': '+r.txt).join('\n');
+  const cb=document.getElementById('ortContRtB');
+  if(cb)cb.onclick=()=>{ortCustomFocus='';startRtRound(ortRtSub+1,buildFullContext(),0);};
+  const sb=document.getElementById('ortSoloGoB');
+  if(sb)sb.onclick=()=>{ortCustomFocus='';startRtRound(ortRtSub+1,buildFullContext(),+document.getElementById('ortSoloSel').value);};
+  const bi=document.getElementById('ortBackIsB');
+  if(bi)bi.onclick=()=>{
+    ortRound++;
+    ortChat.push({role:'mod',txt:'Willkommen zurück aus dem Reflecting Team. Was von dem, was die acht Anteile besprochen haben, passt für dich zu deinem Ziel – oder bist du bereits zufrieden und möchtest zum Schluss-Vergleich wechseln?'});
+    ortPhase='is_talk';renderApp();
+  };
+  if(ortRtLines.length>0&&ortRtIdx<ortRtLines.length){
+    ortRtTimer=setTimeout(()=>{if(ortPhase==='rt_talk'){ortRtIdx++;renderApp();}},5200);
+  }
+}
+function renderGasClose(body){
+  let gasRows=resCubeScales.slice(1).filter(s=>resCubeState.at(s.id).dir!=='keep').map(s=>{
+    const st=resCubeState.at(s.id);
+    return '<div style="background:#0f172a;border:1px solid #38bdf8;border-radius:9px;padding:8px 10px"><div style="display:flex;justify-content:space-between;font-size:13px"><b>'+s.id+'. '+s.title+'</b><span style="color:#fbbf24">'+(st.dir==='more'?'Ziel: Mehr':'Ziel: Weniger')+' (Start: '+st.pre+'/9)</span></div><div style="display:flex;align-items:center;gap:8px;margin-top:5px"><span style="font-size:11px">1</span><input type="range" class="rcPostRng" data-id="'+s.id+'" min="1" max="9" step="1" value="'+st.post+'" style="flex:1;accent-color:#38bdf8"><span style="font-size:11px">9</span><span id="rcPostVal'+s.id+'" style="min-width:4.4em;text-align:center;font-weight:700;background:#1e293b;border-radius:5px;padding:2px 6px">'+st.post+'/9 (0)</span></div></div>';
+  }).join('')||'<div style="font-size:12.5px;color:#cbd5e1">Alle Bereiche standen auf „Beibehalten“. Unten kannst du dein Situationserleben (Skala 10) abgleichen.</div>';
+  body.innerHTML='<div class="pkCard">'
+    +'<span class="stepBadge">Schritt 4 · Zielerreichung &amp; GAS-Vergleich</span>'
+    +'<h2 style="margin:2px 0;color:#38bdf8">Abschluss &amp; Vorher/Nachher-Abgleich</h2>'
+    +'<div style="font-size:12.5px;background:#0f172a;padding:8px 10px;border-radius:8px;border-left:3px solid #38bdf8"><b>Formuliertes Ziel:</b> '+(ortGoalText||'Situationsklärung')+'</div>'
+    +(ortSavedNotes.length?'<div style="background:#0f172a;border:1px solid #22c55e;border-radius:9px;padding:9px 11px;display:flex;flex-direction:column;gap:6px"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:12.5px;color:#86efac">Dein Aktions-Zettel ('+ortSavedNotes.length+' gemerkte Impulse):</b><button id="ortCopyNotesB" class="tbtn" style="padding:3px 9px;font-size:11.5px">📋 In Zwischenablage kopieren</button></div><ul style="margin:0;padding-left:18px;font-size:12.5px;line-height:1.45">'+ortSavedNotes.map(n=>'<li>'+n+'</li>').join('')+'</ul></div>':'')
+    +'<p style="font-size:12.5px;color:#cbd5e1;margin:0">Bewerte jetzt für dich, wo du nach dem Durchlauf auf deinen gewählten Skalen stehst. Auch unveränderte Werte sind ein gültiges Ergebnis.</p>'
+    +gasRows
+    +'<div style="background:#0f172a;border:1px solid #475569;border-radius:9px;padding:8px 10px"><div style="display:flex;justify-content:space-between;font-size:13px"><b>10. Situations-Einschätzung jetzt</b><span style="color:#94a3b8">Start: '+resSitPre+'/9</span></div><div style="display:flex;align-items:center;gap:8px;margin-top:5px"><span style="font-size:11px;color:#fca5a5">1 belastend</span><input type="range" id="rcSitPostRng" min="1" max="9" step="1" value="'+resSitPost+'" style="flex:1;accent-color:#38bdf8"><span style="font-size:11px;color:#86efac">9 belebend</span><span id="rcSitPostVal" style="min-width:4.4em;text-align:center;font-weight:700;background:#1e293b;border-radius:5px;padding:2px 6px">'+resSitPost+'/9 (0)</span></div></div>'
+    +'<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><span style="font-size:12.5px">Wie hilfreich war die Sitzung?</span><button class="tbtn ortStar" data-r="1">★ 1</button><button class="tbtn ortStar" data-r="2">★ 2</button><button class="tbtn ortStar" data-r="3">★ 3</button><button class="tbtn ortStar" data-r="4">★ 4</button><button class="tbtn ortStar" data-r="5">★ 5</button></div>'
+    +'<textarea id="ortComInp" rows="2" placeholder="Freiwilliger anonymer Kommentar (ohne Namen) …">'+ortComment+'</textarea>'
+    +'<label style="display:flex;align-items:flex-start;gap:7px;font-size:12px;background:#0f172a;padding:8px;border-radius:8px;border:1px solid #475569"><input type="checkbox" id="ortShareChk" checked><span>Anonyme Evaluation (nur Skalen-Differenz, Sterne &amp; Kommentar ohne Gesprächsverlauf) lokal speichern.</span></label>'
+    +'<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between"><button id="ortMoreRoundB" class="tbtn">← Zurück ins Gespräch</button><button id="ortSaveEndB" class="tbtn on">✓ Sitzung abschliessen &amp; Verlauf löschen</button></div>'
+    +'</div>';
+  body.querySelectorAll('.rcPostRng').forEach(r=>{r.oninput=()=>{const id=+r.getAttribute('data-id'),v=+r.value,st=resCubeState.at(id),d=v-st.pre;st.post=v;document.getElementById('rcPostVal'+id).textContent=v+'/9 ('+(d>=0?'+':'')+d+')';};});
+  document.getElementById('rcSitPostRng').oninput=e=>{resSitPost=+e.target.value;const d=resSitPost-resSitPre;document.getElementById('rcSitPostVal').textContent=resSitPost+'/9 ('+(d>=0?'+':'')+d+')';};
+  body.querySelectorAll('.ortStar').forEach(b=>{b.onclick=()=>{ortRating=+b.getAttribute('data-r');body.querySelectorAll('.ortStar').forEach(x=>x.classList.toggle('on',+x.getAttribute('data-r')<=ortRating));};});
+  const cn=document.getElementById('ortCopyNotesB');if(cn)cn.onclick=()=>{navigator.clipboard.writeText('PROTAGONISTAR ORT · Ziel: '+ortGoalText+'\n\n'+ortSavedNotes.map(n=>'• '+n).join('\n'));cn.textContent='✓ Kopiert';};
+  document.getElementById('ortMoreRoundB').onclick=()=>{ortPhase='is_talk';renderApp();};
+  document.getElementById('ortSaveEndB').onclick=()=>{
+    ortComment=(document.getElementById('ortComInp').value||'').trim();
+    if(document.getElementById('ortShareChk').checked&&!containsPiiHint(ortComment)){
+      const logs=JSON.parse(localStorage.getItem('prota_ort_eval')||'[]');
+      logs.push({ts:new Date().toISOString().slice(0,10),rating:ortRating,sitPre:resSitPre,sitPost:resSitPost,deltas:resCubeState.slice(1).filter(x=>x.dir!=='keep').map(x=>({id:x.id,dir:x.dir,pre:x.pre,post:x.post})),comment:ortComment});
+      localStorage.setItem('prota_ort_eval',JSON.stringify(logs));
+    }
+    ortPhase='intro';ortChat=new Array();ortGoalText='';ortGoalReady=false;ortRound=1;ortRtSub=1;ortRating=0;ortComment='';
+    resCubeState=resCubeScales.map(s=>s?{id:s.id,pre:5,dir:'keep',post:5}:null);resSitPre=5;resSitPost=5;
+    alert('Sitzung abgeschlossen. Alle Gesprächsinhalte wurden vollständig gelöscht.');
+    renderApp();
+  };
+}
+
+function renderToolsDrawer(){
+  const dr=document.getElementById('ortToolsDrawer');if(!dr)return;
+  if(!ortShowTools){dr.innerHTML='';return;}
+  const m=ortProMethods[ortSelTool]||ortProMethods[0];
+  const opts=ortProMethods.map((x,i)=>'<option value="'+i+'"'+(i===ortSelTool?' selected':'')+'>'+x.name+' ('+ortColorNames.at(x.pol)+')</option>').join('');
+  dr.innerHTML='<div class="pkCard" style="border:1.5px solid #38bdf8;background:#0f172a">'
+    +'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b style="color:#38bdf8">◈ Methoden-Schleife (Pro-Tools)</b><button id="ortCloseToolsB" class="tbtn" style="padding:3px 9px">✕ Schliessen</button></div>'
+    +'<select id="ortToolSel">'+opts+'</select>'
+    +'<div style="font-size:12px;color:#fbbf24"><b>Wann einsetzen:</b> '+m.when+'</div>'
+    +'<pre style="white-space:pre-wrap;font-family:inherit;font-size:13px;line-height:1.5;background:#1e293b;padding:9px 11px;border-radius:8px;margin:0">'+m.steps+'</pre>'
+    +'<div style="font-size:11.5px;color:#94a3b8">Tipp: Du kannst die Sitzung oben rechts mit „💾 Pausieren/Sichern“ lokal speichern, die Methode in Ruhe durchführen und später über „📂 Laden“ exakt hier weitermachen.</div>'
+    +'</div>';
+  document.getElementById('ortCloseToolsB').onclick=()=>{ortShowTools=false;renderToolsDrawer();};
+  document.getElementById('ortToolSel').onchange=e=>{ortSelTool=+e.target.value;renderToolsDrawer();};
+}
+document.getElementById('ortPresetSel').onchange=e=>{
+  const v=e.target.value;if(!v)return;
+  e.target.value='';
+  clearTimeout(ortRtTimer);ortSafeAck=true;ortRound=1;ortRtSub=1;ortRtLines=new Array();ortRtHistory=new Array();ortSoloPol=0;ortSavedNotes=new Array();
+  resCubeState=resCubeScales.map(s=>s?{id:s.id,pre:5,dir:'keep',post:5}:null);resSitPre=4;resSitPost=4;
+  if(v.startsWith('rentner')){
+    resCubeState[1].dir='more';resCubeState[4].dir='more';resCubeState[6].dir='more';resCubeState[7].pre=7;resCubeState[7].dir='less';
+    ortGoalText='Als Rentner künftige Projektleitungen nur noch mit realistischem Worst-Case-Budget, klaren Grenzen und unbelasteten Netzwerken eingehen, ohne die finanzielle Existenz zu gefährden.';
+    ortChat=[
+      {role:'usr',txt:'Ich bin pensioniert mit weniger finanzieller Sicherheit, übernehme aber gerne Projektleitungen. Beim letzten Abbruch habe ich viel Geld verloren. Künftig will ich vor jedem Projekt ein realistisches Worst-Case-Budget prüfen und meine Netzwerke unbelastet nutzen.'},
+      {role:'mod',txt:'Danke für dieses klare Bild. Dein Massstab – vorab den Worst-Case realistisch durchzurechnen und Netzwerke unbelastet zu nutzen – steht fest. Klicke unten auf «◎ Ziel formulieren & Team starten», damit die 8 Anteile darauf schauen können.'}
+    ];
+  }else if(v==='wechsel_rt'){
+    resCubeState[4].pre=7;resCubeState[7].pre=3;resCubeState[7].dir='more';resCubeState[8].dir='more';
+    ortGoalText='Eine fundierte Entscheidung zwischen sicherer Festanstellung und einem neuen, freieren Arbeitsmodell treffen – inklusive konkreter Bedingungen für den Übergang.';
+    ortChat=[{role:'usr',txt:'Ich schwanke zwischen meiner sicheren Stelle und einem neuen Projekt mit mehr Freiheit, aber geringerem Fixlohn.'}];
+  }else if(v==='burnout_rt'){
+    resCubeState[1].pre=3;resCubeState[1].dir='more';resCubeState[5].pre=3;resCubeState[5].dir='more';resCubeState[8].pre=8;resCubeState[8].dir='less';resSitPre=3;resSitPost=3;
+    ortGoalText='Dauerlast im Arbeitsalltag reduzieren, verlässliche Erholungs- und Rückzugsinseln sichern und klare Stop-Punkte bei Überlastung einhalten.';
+    ortChat=[{role:'usr',txt:'Ich arbeite auf Hochtouren, finde kaum noch Erholung und merke, dass selbst Dinge, die ich eigentlich mag, gerade zu viel sind.'}];
+  }
+  ortGoalReady=true;
+  if(v.endsWith('_rt')){
+    const tr='Formuliertes Ziel: '+ortGoalText+'\n\nStandortbestimmung:\n'+resCubeSummaryText()+'\n\nGespräch:\n'+ortChat.map(m=>(m.role==='mod'?'Interviewer: ':'Gast: ')+m.txt).join('\n');
+    startRtRound(1,tr);
+  }else{
+    ortPhase='is_talk';renderApp();
+  }
+};
+document.getElementById('ortToggleToolsB').onclick=()=>{ortShowTools=!ortShowTools;renderToolsDrawer();};
+document.getElementById('ortExportB').onclick=()=>{
+  const payload={v:2,ortPhase,ortSafeAck,ortChat,ortGoalText,ortGoalReady,ortRound,ortRtSub,ortRtLines,ortRtHistory,ortSoloPol,ortSavedNotes,resCubeState,resSitPre,resSitPost};
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));
+  a.download='protagonistar-ort-pause-'+new Date().toISOString().slice(0,10)+'.json';
+  a.click();
+};
+document.getElementById('ortImportInp').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{
+    try{
+      const d=JSON.parse(rd.result);
+      ortPhase=d.ortPhase||'is_talk';ortSafeAck=true;ortChat=d.ortChat||[];ortGoalText=d.ortGoalText||'';
+      ortGoalReady=!!d.ortGoalReady;ortRound=d.ortRound||1;ortRtSub=d.ortRtSub||1;ortRtLines=d.ortRtLines||[];
+      ortRtHistory=d.ortRtHistory||[];ortSoloPol=d.ortSoloPol||0;ortSavedNotes=d.ortSavedNotes||[];
+      if(d.resCubeState)resCubeState=d.resCubeState;
+      if(typeof d.resSitPre==='number')resSitPre=d.resSitPre;
+      if(typeof d.resSitPost==='number')resSitPost=d.resSitPost;
+      ortRtIdx=ortRtLines.length;renderApp();
+    }catch(err){alert('Die Datei konnte nicht geladen werden.');}
+  };
+  rd.readAsText(f);
+};
+
+function renderApp(){
+  clearTimeout(ortRtTimer);
+  renderToolsDrawer();
+  const body=document.getElementById('mainBody');
+  if(ortPhase==='intro')renderIntro(body);
+  else if(ortPhase==='cube_init')renderResCubeInit(body);
+  else if(ortPhase==='is_talk')renderIsTalk(body);
+  else if(ortPhase==='rt_talk')renderRtTalk(body);
+  else renderGasClose(body);
+}
+renderApp();
+</script></body></html>
+
