@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PROTAGONISTAR · 4 Ohren & Zitate-Filter</title>
+<style>
+  :root {
+    --bg: #0f1117; --card: #181b24; --border: #2a2f3d; --text: #f1f5f9; --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--text); line-height: 1.5; padding: 16px; max-width: 1140px; margin: 0 auto; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 16px; }
+  h1 { font-size: 1.32rem; letter-spacing: 0.03em; }
+  .sub { color: var(--muted); font-size: 0.88rem; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
+  button, select, input[type="text"] { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-size: 0.88rem; }
+  button { cursor: pointer; transition: 0.15s; }
+  button:hover { border-color: #64748b; }
+  button.primary { background: #10b981; border-color: #059669; color: #052e16; font-weight: 700; }
+  button.ai-btn { background: #2563eb; border-color: #3b82f6; color: #fff; font-weight: 600; }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 18px; }
+  .flow-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 16px; margin-bottom: 18px; }
+  textarea { width: 100%; min-height: 90px; background: #11131a; color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-size: 0.92rem; resize: vertical; margin: 8px 0; }
+  .link-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .ext-link { font-size: 0.78rem; color: #93c5fd; text-decoration: none; border: 1px solid #1e3a8a; background: #172554; padding: 4px 9px; border-radius: 99px; }
+  .ext-link:hover { background: #1e40af; color: #fff; }
+  .prism-wrap { background: #cbd5e1; border-radius: 12px; padding: 10px; display: flex; justify-content: center; align-items: center; }
+  .prism-wrap svg { width: 100%; max-width: 360px; height: auto; display: block; }
+  .pole-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+  .pill-btn { border-radius: 99px; padding: 5px 10px; font-size: 0.8rem; font-weight: 700; border: 2px solid transparent; }
+  .pill-btn.active { border-color: #fff; box-shadow: 0 0 0 2px #3b82f6; }
+  .ears-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 12px; }
+  .ear-card { background: #12151e; border-radius: 10px; padding: 12px; border-left: 6px solid #64748b; }
+  .ear-sache { border-left-color: #334155; }
+  .ear-selbst { border-left-color: #E30613; }
+  .ear-bez { border-left-color: #1E1B4B; }
+  .ear-appell { border-left-color: #009FE3; }
+  .ear-title { font-weight: 800; font-size: 0.92rem; margin-bottom: 4px; }
+  .ear-text { font-size: 0.88rem; color: #e2e8f0; white-space: pre-wrap; }
+  .summary-out { background: #11131a; padding: 12px; border-radius: 8px; margin: 10px 0; font-size: 0.88rem; white-space: pre-wrap; border-left: 3px solid #10b981; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>PROTAGONISTAR · 4 Ohren & Zitate-Filter</h1>
+    <div class="sub">P-4-Ebenen-Kommunikation nach Schulz von Thun: Botschaften & Zitate durch die Brille der 8 Protagonistas hören</div>
+  </div>
+  <div class="toolbar">
+    <a href="https://protagonistar.ch" target="_blank" rel="noopener" style="background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:0.88rem;text-decoration:none">ⓘ Grundlagen ↗</a>
+    <button id="btnBack">← Zurück</button>
+    <button id="btnReset">Zurücksetzen</button>
+  </div>
+</header>
+
+<div class="flow-grid">
+  <!-- LINKS: SENDER & ZITATE -->
+  <section class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+      <strong>1. SENDER · Aussage oder Zitat</strong>
+      <button id="btnRandomQuote" class="accent" title="Zufälliges Zitat aus Antike, Sport, Film, Politik oder Protagonistar">🎲 Zufalls-Zitat</button>
+    </div>
+    <div style="margin-top:8px;">
+      <select id="categorySelect" style="width:100%;">
+        <option value="all">Kategorie: Querbeet (Alle Bereiche)</option>
+        <option value="pop">Popkultur, Musik & Zeitgeist</option>
+        <option value="film">Film, Serien & Literatur</option>
+        <option value="sport">Sport & Wettkampf</option>
+        <option value="politik">Politik, Geschichte & Neuzeit</option>
+        <option value="antike">Antike & Philosophie</option>
+      </select>
+    </div>
+    <textarea id="quoteInput" placeholder="Gib hier einen Satz, eine Alltags-Botschaft oder ein Zitat ein..."></textarea>
+    <input type="text" id="authorInput" placeholder="Quelle / Urheber (optional, z. B. Sokrates, Yoda, Sepp Herberger)..." style="width:100%;" />
+    <div class="link-bar">
+      <span class="sub" style="width:100%; font-size:0.76rem;">Zitate-Plattformen zum Stöbern & Kopieren:</span>
+      <a class="ext-link" href="https://wikiquote.org" target="_blank" rel="noopener">Wikiquote ↗</a>
+      <a class="ext-link" href="https://aphorismen.de" target="_blank" rel="noopener">Aphorismen.de ↗</a>
+      <a class="ext-link" href="https://zitate.eu" target="_blank" rel="noopener">Zitate.eu ↗</a>
+    </div>
+  </section>
+
+  <!-- MITTE: FILTER-GRAFIK -->
+  <section class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <strong>2. FILTER · 4-Ebenen-Prisma</strong>
+      <select id="earFocus" title="Welches Ohr ist besonders empfindlich?">
+        <option value="balanced">Ohr-Fokus: Ausgewogen</option>
+        <option value="Sachebene">Dominantes Ohr: Sachebene</option>
+        <option value="Selbstkundgebung">Dominantes Ohr: Selbstkundgebung</option>
+        <option value="Beziehungshinweis">Dominantes Ohr: Beziehungshinweis</option>
+        <option value="Appell">Dominantes Ohr: Appell</option>
+      </select>
+    </div>
+    <div class="prism-wrap">
+      <svg id="prismSvg" viewBox="0 0 380 280" role="img" aria-label="P-4-Ebenen-Kommunikation nach Schulz von Thun"></svg>
+    </div>
+    <p class="sub" style="margin-top:8px; font-size:0.8rem;">Zwischen Sender und Empfänger liegt die <strong>Bewertung</strong>: Tonfall, Mimik, Werte und die eigene Brille färben das Gehörte ein.</p>
+  </section>
+
+  <!-- RECHTS: EMPFÄNGER & KI-AUFSCHLÜSSELUNG -->
+  <section class="card">
+    <strong>3. EMPFÄNGER · Brille wählen</strong>
+    <p class="sub" style="font-size:0.82rem; margin-top:2px;">Durch welches Protagonista-Ohr wird die Botschaft gefiltert?</p>
+    <div id="polePills" class="pole-pills"></div>
+    <div id="polePersonaDesc" class="summary-out" style="border-left-color:#3b82f6; font-size:0.83rem;"></div>
+    <div class="toolbar" style="margin-top:10px;">
+      <button id="btnDecode" class="ai-btn" style="width:100%;">Durch diese Brille anhören (KI-Aufschlüsselung)</button>
+    </div>
+    <div id="aiStatus" class="sub" style="margin-top:6px;"></div>
+  </section>
+</div>
+
+<!-- RESULTAT DER 4 EBENEN -->
+<section class="card">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+    <strong>4. Was beim Empfänger schlussendlich ankommt (4 Ohren)</strong>
+    <span id="saveStatus" class="sub">Lokal gespeichert</span>
+  </div>
+  <div id="earsContainer" class="ears-grid"></div>
+  <div id="conclusionBox" class="summary-out" style="margin-top:12px;"></div>
+  <div class="toolbar">
+    <button id="btnCopy">Ergebnis kopieren</button>
+    <button id="btnToRT" class="primary">Ans Reflecting Team übergeben →</button>
+  </div>
+</section>
+<script>
+const WORKER_URL = (() => {
+  const u = localStorage.getItem('prota_ai_url');
+  return (!u || u.indexOf('workers.dev') < 0) ? ['https:/', 'prota-ai.stephan-mayenknecht.workers.dev'].join('/') : u;
+})();
+const STORAGE_KEY = 'prota_4ohren_v1';
+const EXPORT_KEY = 'prota_4ohren_export';
+
+const POLES = [
+  {
+    id: 1, name: '1 Rot · Geniesser', bg: '#E30613', fg: '#fff',
+    lens: 'Hört auf Stimmung, Lust, Wärme, Bauchgefühl und Genuss. Prüft sofort, ob sich das Gesagte gut anfühlt oder Stress macht.'
+  },
+  {
+    id: 2, name: '2 Blau · Spezialist', bg: '#009FE3', fg: '#fff',
+    lens: 'Nimmt Zahlen, Fakten und Metaphern gerne gnadenlos wörtlich. Seziert Logikfehler und fragt nach Belegen.'
+  },
+  {
+    id: 3, name: '3 Magenta · Inszenierer', bg: '#D946EF', fg: '#fff',
+    lens: 'Hört auf Bühne, Status, Anerkennung und Dramaturgie. Fragt sich: Wie wirke ich dabei und wer steht im Rampenlicht?'
+  },
+  {
+    id: 4, name: '4 Schwarz · Bewahrer', bg: '#334155', fg: '#fff',
+    lens: 'Hört mit dem Sicherheits- und Regel-Ohr. Achtet auf Pflichten, Risiken, Tradition und ob Grenzen verletzt werden.'
+  },
+  {
+    id: 5, name: '5 Weiss · Optimierer', bg: '#E2E8F0', fg: '#0f172a',
+    lens: 'Interpretiert alles tiefgründig, systemisch oder philosophisch. Sucht nach dem höheren Sinn und Optimierungspotenzial.'
+  },
+  {
+    id: 6, name: '6 Grün · Mitstreiter', bg: '#10B981', fg: '#052e16',
+    lens: 'Sehr grosses Beziehungsohr: Hört auf Harmonie, Wir-Gefühl, Fürsorge und ob jemand Unterstützung braucht.'
+  },
+  {
+    id: 7, name: '7 Gelb · Kreativer', bg: '#FACC15', fg: '#111',
+    lens: 'Hört Spielräume, Ideen, Humor und Möglichkeiten heraus – überhört dabei gern lästige Pflichten oder Regeln.'
+  },
+  {
+    id: 8, name: '8 Cyan · Leader', bg: '#06B6D4', fg: '#052e16',
+    lens: 'Hört vor allem auf das Appell-Ohr: Wer übernimmt Verantwortung, was ist die Entscheidung und wohin geht die Reise?'
+  }
+];
+
+const QUOTES = [
+  { cat: 'pop', text: 'Egal was im Leben passiert, sei gut zu den Menschen. Gut zu den Menschen zu sein, ist ein wunderbares Vermächtnis.', author: 'Taylor Swift' },
+  { cat: 'pop', text: 'Ich werde kein Rockstar sein. Ich werde eine Legende sein.', author: 'Freddie Mercury' },
+  { cat: 'pop', text: 'Ich möchte nicht, dass die Leute genau wissen, was ich denke oder fühle. Ich mag es, geheimnisvoll zu sein.', author: 'Billie Eilish' },
+  { cat: 'pop', text: 'Jeder Kampf in deinem Leben hat dich zu der Person geformt, die du heute bist.', author: 'Keanu Reeves' },
+  { cat: 'pop', text: 'Man kann nicht nicht kommunizieren.', author: 'Paul Watzlawick' },
+  { cat: 'pop', text: 'Die Ampel ist übrigens grün.', author: 'Friedemann Schulz von Thun' },
+  { cat: 'antike', text: 'Ich weiss, dass ich nichts weiss.', author: 'Sokrates' },
+  { cat: 'antike', text: 'Der Weg ist das Ziel.', author: 'Konfuzius' },
+  { cat: 'antike', text: 'Man steigt nicht zweimal in denselben Fluss.', author: 'Heraklit' },
+  { cat: 'antike', text: 'Zwischen Reiz und Reaktion liegt ein Raum. In diesem Raum liegt unsere Macht zur Wahl unserer Reaktion.', author: 'Viktor Frankl' },
+  { cat: 'antike', text: 'Wer nach aussen schaut, träumt; wer nach innen schaut, erwacht.', author: 'Carl Gustav Jung' },
+  { cat: 'antike', text: 'Nicht weil es schwer ist, wagen wir es nicht, sondern weil wir es nicht wagen, ist es schwer.', author: 'Seneca' },
+  { cat: 'film', text: 'Tue es oder tue es nicht. Es gibt kein Versuchen.', author: 'Meister Yoda (Star Wars)' },
+  { cat: 'film', text: 'Das Leben ist wie eine Schachtel Pralinen, man weiss nie, was man kriegt.', author: 'Forrest Gump' },
+  { cat: 'film', text: 'Ich mach mir die Welt, widdewidde wie sie mir gefällt.', author: 'Pippi Langstrumpf (Astrid Lindgren)' },
+  { cat: 'film', text: 'Man sieht nur mit dem Herzen gut. Das Wesentliche ist für die Augen unsichtbar.', author: 'Antoine de Saint-Exupéry (Der kleine Prinz)' },
+  { cat: 'film', text: 'Das Problem ist nicht das Problem. Das Problem ist deine Einstellung zu dem Problem.', author: 'Jack Sparrow' },
+  { cat: 'film', text: 'Ich finde Ihren Mangel an Glauben beklagenswert.', author: 'Darth Vader' },
+  { cat: 'sport', text: 'Der Ball ist rund und ein Spiel dauert 90 Minuten.', author: 'Sepp Herberger' },
+  { cat: 'sport', text: 'Mailand oder Madrid – Hauptsache Italien!', author: 'Andreas Möller' },
+  { cat: 'sport', text: 'Ich kam wie ein König, ich ging wie eine Legende.', author: 'Zlatan Ibrahimović' },
+  { cat: 'sport', text: 'Wir müssen vom Zweifler zum Gläubigen werden – jetzt!', author: 'Jürgen Klopp' },
+  { cat: 'sport', text: 'Talent ohne harte Arbeit ist nichts.', author: 'Cristiano Ronaldo' },
+  { cat: 'sport', text: 'Schwebe wie ein Schmetterling, stich wie eine Biene.', author: 'Muhammad Ali' },
+  { cat: 'politik', text: 'Yes, we can!', author: 'Barack Obama' },
+  { cat: 'politik', text: 'Bleibt hungrig, bleibt töricht.', author: 'Steve Jobs' },
+  { cat: 'politik', text: 'Niemand ist zu klein, um etwas zu bewirken.', author: 'Greta Thunberg' },
+  { cat: 'politik', text: 'Ich traue keiner Statistik, die ich nicht selbst gefälscht habe.', author: 'Winston Churchill' },
+  { cat: 'politik', text: 'Sei du selbst die Veränderung, die du dir wünschst für diese Welt.', author: 'Mahatma Gandhi' },
+  { cat: 'politik', text: 'Auch aus Steinen, die einem in den Weg gelegt werden, kann man Schönes bauen.', author: 'Johann Wolfgang von Goethe' }
+];
+
+const WIKI_POOLS_4O = {
+  pop: ['Taylor Swift', 'Freddie Mercury', 'David Bowie', 'Kurt Cobain', 'John Lennon', 'Bob Dylan', 'Paul Watzlawick', 'Friedemann Schulz von Thun', 'Loriot', 'Karl Valentin', 'Heinz Erhardt', 'Eckart von Hirschhausen'],
+  antike: ['Sokrates', 'Platon', 'Aristoteles', 'Seneca', 'Mark Aurel', 'Konfuzius', 'Friedrich Nietzsche', 'Immanuel Kant', 'Arthur Schopenhauer', 'Viktor Frankl', 'Carl Gustav Jung', 'Sigmund Freud', 'Hannah Arendt', 'Albert Camus'],
+  film: ['Alfred Hitchcock', 'Charlie Chaplin', 'Marilyn Monroe', 'Arnold Schwarzenegger', 'Keanu Reeves', 'Quentin Tarantino', 'Astrid Lindgren', 'Erich Kästner', 'Friedrich Dürrenmatt', 'Max Frisch', 'Bertolt Brecht', 'Hermann Hesse', 'Franz Kafka', 'Mark Twain', 'Oscar Wilde'],
+  sport: ['Muhammad Ali', 'Michael Schumacher', 'Niki Lauda', 'Ayrton Senna', 'Sebastian Vettel', 'Roger Federer', 'Boris Becker', 'Steffi Graf', 'Usain Bolt', 'Reinhold Messner', 'Sepp Herberger', 'Franz Beckenbauer', 'Jürgen Klopp', 'Zlatan Ibrahimović', 'Pelé'],
+  politik: ['Winston Churchill', 'Albert Einstein', 'Mahatma Gandhi', 'Nelson Mandela', 'Barack Obama', 'John F. Kennedy', 'Otto von Bismarck', 'Johann Wolfgang von Goethe', 'Marie Curie', 'Abraham Lincoln', 'Steve Jobs', 'Angela Merkel', 'Helmut Schmidt', 'Dalai Lama', 'Stephen Hawking']
+};
+let wikiCache4O = [];
+
+function renderPrismSvg() {
+  const svg = document.getElementById('prismSvg');
+  const activePole = POLES.find(p => p.id === state.poleId) || POLES[1];
+  svg.innerHTML = `
+    <circle cx="190" cy="140" r="134" fill="#94a3b8"/>
+    <text x="58" y="42" fill="#0f172a" font-size="14" font-weight="800">SENDER</text>
+    <text x="58" y="56" fill="#1e293b" font-size="8.5">Fakten · Persönlichkeit · Beziehung · Appell</text>
+
+    <!-- Linker & rechter Trichter -->
+    <polygon points="18,140 82,102 82,178" fill="#f8fafc"/>
+    <polygon points="24,140 36,133 36,147" fill="#64748b"/>
+    <polygon points="362,140 298,102 298,178" fill="#f8fafc"/>
+    <polygon points="354,140 342,133 342,147" fill="${activePole.bg}"/>
+
+    <!-- 4 Ebenen-Balken nach Original-Grafik -->
+    <rect x="82" y="102" width="216" height="19" fill="#0f172a"/>
+    <text x="172" y="115" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="700">Sachebene</text>
+
+    <rect x="82" y="121" width="216" height="19" fill="#E30613"/>
+    <text x="172" y="134" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="700">Selbstkundgebung</text>
+
+    <rect x="82" y="140" width="216" height="19" fill="#1E1B4B"/>
+    <text x="172" y="153" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="700">Beziehungshinweis</text>
+
+    <rect x="82" y="159" width="216" height="19" fill="#009FE3"/>
+    <text x="172" y="172" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="700">Appell</text>
+
+    <!-- Vertikaler Bewertungs-Balken -->
+    <rect x="228" y="102" width="24" height="76" fill="#0284c7" stroke="#fff" stroke-width="1"/>
+    <text x="244" y="140" text-anchor="middle" fill="#fff" font-size="9.5" font-weight="800" transform="rotate(-90 244 140)">Bewertung</text>
+
+    <text x="322" y="204" text-anchor="end" fill="#0f172a" font-size="14" font-weight="800">EMPFÄNGER</text>
+    <text x="322" y="218" text-anchor="end" fill="#1e293b" font-size="8.5">Brille: ${activePole.name}</text>
+    <text x="190" y="266" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="600">P-4-Ebenen-Kommunikation nach Schulz von Thun</text>
+  `;
+}
+const params = new URLSearchParams(window.location.search);
+const backMap = { prota: 'https://protagonistar.ch', prota_prog: 'https://protagonistar.ch', ka2: 'https://ka-2.art', loesung: 'https://lösung.expert', asynd: 'https://a-syndicate.ch' };
+const backParam = params.get('back') || '';
+const backUrl = backMap[backParam] || (/^https?:\/\/|\.html$/.test(backParam) ? backParam : 'index.html');
+
+function cleanCH(str) { return (str || '').replace(/ß/g, 'ss'); }
+
+let state = {
+  quote: 'Die Ampel ist übrigens grün.',
+  author: 'Alltags-Klassiker (Schulz von Thun)',
+  poleId: 2,
+  earFocus: 'balanced',
+  decoded: {
+    sache: 'Die Lichtsignalanlage zeigt aktuell die Farbe Grün.',
+    selbst: 'Der Sender hat gute Augen und offenbar Eile – oder Langeweile auf dem Beifahrersitz.',
+    beziehung: 'Der Sender traut mir offenbar nicht zu, selbst rechtzeitig auf die Ampel zu schauen.',
+    appell: 'Gib endlich Gas und fahr los!',
+    fazit: 'Durch die Spezialisten-Brille (2 Blau) wird sofort geprüft, ob die Ampel wirklich exakt im Moment der Aussage auf Grün sprang.'
+  }
+};
+
+async function callWorker(system, userPrompt) {
+  const payload = JSON.stringify({
+    system: cleanCH(system),
+    messages: [{ role: 'user', content: cleanCH(userPrompt) }]
+  });
+  let lastErr = null;
+  for (let attempt = 1; attempt <= 4; attempt++) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 24000);
+    try {
+      const res = await fetch(WORKER_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+        body: payload,
+        signal: ctrl.signal
+      });
+      clearTimeout(timer);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const raw = await res.text();
+      try {
+        const parsed = JSON.parse(raw);
+        return cleanCH(parsed.reply || parsed.text || parsed.content || raw);
+      } catch (_) {
+        return cleanCH(raw);
+      }
+    } catch (err) {
+      clearTimeout(timer);
+      lastErr = err;
+    }
+  }
+  throw lastErr || new Error('KI-Brücke nicht erreichbar');
+}
+
+document.getElementById('btnDecode').onclick = async () => {
+  const quote = cleanCH(document.getElementById('quoteInput').value).trim();
+  const author = cleanCH(document.getElementById('authorInput').value).trim();
+  if (!quote) return alert('Bitte gib links zuerst ein Zitat oder einen Satz ein.');
+
+  const pole = POLES.find(p => p.id === state.poleId) || POLES[0];
+  const focus = document.getElementById('earFocus').value;
+  const status = document.getElementById('aiStatus');
+  const btn = document.getElementById('btnDecode');
+  btn.disabled = true;
+  status.textContent = `Filtere Botschaft durch die Brille «${pole.name}»...`;
+
+  const sys = `Du bist ein pointierter, humorvoller Kommunikations-Übersetzer für das 4-Ohren-Modell nach Schulz von Thun im PROTAGONISTAR-System.
+Nutze konsequent Schweizer Rechtschreibung (ss statt ß) und die Du-Form.
+Der Empfänger trägt exakt diese Persönlichkeits-Brille: ${pole.name} – ${pole.lens}
+Besonderer Ohr-Fokus: ${focus}.
+Wenn das Zitat eine Metapher enthält, soll die Brille sie typgerecht verarbeiten (z. B. nimmt Blau/Spezialist Metaphern gerne wörtlich, Weiss/Optimierer deutet sie philosophisch, Schwarz/Bewahrer prüft die Sicherheit, Rot/Geniesser das Bauchgefühl).
+Antworte AUSSCHLIESSLICH mit einem validen JSON-Objekt ohne Markdown-Backticks:
+{"sache":"","selbst":"","beziehung":"","appell":"","fazit":""}`;
+
+  const prompt = `Zitat/Botschaft: «${quote}»\nQuelle/Urheber: ${author || 'unbekannt'}`;
+
+  try {
+    const reply = await callWorker(sys, prompt);
+    const match = reply.match(/\{[\s\S]*\}/);
+    if (!match) throw new Error('Antwortformat nicht lesbar');
+    const res = JSON.parse(match[0]);
+    state.decoded = {
+      sache: cleanCH(res.sache || ''),
+      selbst: cleanCH(res.selbst || ''),
+      beziehung: cleanCH(res.beziehung || ''),
+      appell: cleanCH(res.appell || ''),
+      fazit: cleanCH(res.fazit || '')
+    };
+    status.textContent = 'Aufschlüsselung aktualisiert.';
+    render();
+  } catch (e) {
+    status.textContent = 'Fehler bei KI-Abfrage: ' + e.message;
+  } finally {
+    btn.disabled = false;
+  }
+};
+function init() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (saved && saved.decoded) state = { ...state, ...saved };
+  } catch (e) {}
+
+  document.getElementById('quoteInput').value = state.quote;
+  document.getElementById('authorInput').value = state.author;
+  document.getElementById('earFocus').value = state.earFocus;
+  render();
+}
+
+function buildSummary() {
+  const pole = POLES.find(p => p.id === state.poleId) || POLES[0];
+  const src = state.author ? ` (${state.author})` : '';
+  return [
+    `4-Ohren-Filter [${pole.name}]: «${state.quote}»${src}`,
+    `• Sachebene: ${state.decoded.sache}`,
+    `• Selbstkundgebung: ${state.decoded.selbst}`,
+    `• Beziehungshinweis: ${state.decoded.beziehung}`,
+    `• Appell: ${state.decoded.appell}`,
+    `• Fazit: ${state.decoded.fazit}`
+  ].join('\n');
+}
+
+function save() {
+  state.quote = cleanCH(document.getElementById('quoteInput').value);
+  state.author = cleanCH(document.getElementById('authorInput').value);
+  state.earFocus = document.getElementById('earFocus').value;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  localStorage.setItem(EXPORT_KEY, buildSummary());
+  document.getElementById('saveStatus').textContent = 'Gespeichert · ' + new Date().toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' });
+}
+
+function render() {
+  const pills = document.getElementById('polePills');
+  pills.innerHTML = POLES.map(p => `
+    <button class="pill-btn ${p.id === state.poleId ? 'active' : ''}" style="background:${p.bg};color:${p.fg}" data-pid="${p.id}">${p.name}</button>
+  `).join('');
+
+  pills.querySelectorAll('[data-pid]').forEach(btn => {
+    btn.onclick = () => { state.poleId = Number(btn.dataset.pid); render(); };
+  });
+
+  const activePole = POLES.find(p => p.id === state.poleId) || POLES[0];
+  document.getElementById('polePersonaDesc').textContent = `Hör-Brille (${activePole.name}): ${activePole.lens}`;
+
+  const ears = [
+    { cls: 'ear-sache', title: '1. Sachebene (Fakten & Logik)', text: state.decoded.sache },
+    { cls: 'ear-selbst', title: '2. Selbstkundgebung (Ich-Botschaft)', text: state.decoded.selbst },
+    { cls: 'ear-bez', title: '3. Beziehungshinweis (Du & Wir)', text: state.decoded.beziehung },
+    { cls: 'ear-appell', title: '4. Appell (Aufforderung & Wunsch)', text: state.decoded.appell }
+  ];
+
+  document.getElementById('earsContainer').innerHTML = ears.map(e => `
+    <div class="ear-card ${e.cls}">
+      <div class="ear-title">${e.title}</div>
+      <div class="ear-text">${e.text || '–'}</div>
+    </div>
+  `).join('');
+
+  document.getElementById('conclusionBox').textContent = `Was schlussendlich beim Empfänger ankommt:\n${state.decoded.fazit || 'Klicke oben auf «Durch diese Brille anhören», um die Botschaft auszuwerten.'}`;
+
+  renderPrismSvg();
+  save();
+}
+
+document.getElementById('btnRandomQuote').onclick = async () => {
+  const btn = document.getElementById('btnRandomQuote');
+  const cat = document.getElementById('categorySelect').value;
+  const targetCat = cat === 'all' ? Object.keys(WIKI_POOLS_4O)[Math.floor(Math.random() * Object.keys(WIKI_POOLS_4O).length)] : cat;
+  btn.disabled = true;
+  try {
+    let netPool = wikiCache4O.filter(q => q.cat === targetCat && q.text !== state.quote);
+    if (netPool.length < 3) {
+      const names = (WIKI_POOLS_4O[targetCat] || WIKI_POOLS_4O.pop).slice().sort(() => 0.5 - Math.random()).slice(0, 8);
+      const wqHost = ['https:/', 'de.wikiquote.org', 'w', 'api.php'].join('/');
+      const qParams = ['action=query', 'titles=' + encodeURIComponent(names.join('|')), 'redirects=1', 'prop=extracts', 'exlimit=max', 'explaintext=1', 'exsectionformat=plain', 'format=json', 'origin=*'].join('&');
+      const res = await fetch(wqHost + '?' + qParams);
+      const data = await res.json();
+      const pages = (data.query && data.query.pages) || {};
+      Object.values(pages).forEach(page => {
+        if (!page || !page.extract || page.missing !== undefined) return;
+        const author = cleanCH(page.title || '');
+        const lines = page.extract.split('\n')
+          .map(l => l.replace(/^[*•\-–\s]+/, '').trim())
+          .filter(l => /^[„"«»]/.test(l))
+          .map(l => l.replace(/^[„"«»]+\s*/, '').split(/[“"«»]/)[0])
+          .map(l => cleanCH(l.trim()))
+          .filter(l => l.length >= 18 && l.length <= 190 && !l.includes('–') && !/(Verlag|ISBN|S\.\s*\d|\b19\d\d\b|\b20\d\d\b)/i.test(l))
+          .sort(() => 0.5 - Math.random())
+          .slice(0, 3);
+        lines.forEach(txt => {
+          if (!wikiCache4O.some(x => x.text === txt)) wikiCache4O.push({ cat: targetCat, text: txt, author });
+        });
+      });
+      netPool = wikiCache4O.filter(q => q.cat === targetCat && q.text !== state.quote);
+    }
+    const fallbackPool = (cat === 'all' ? QUOTES : QUOTES.filter(q => q.cat === cat)).filter(q => q.text !== state.quote);
+    const pool = netPool.length > 0 ? netPool : fallbackPool;
+    const pick = pool[Math.floor(Math.random() * pool.length)] || QUOTES[0];
+    state.quote = pick.text;
+    state.author = pick.author;
+    document.getElementById('quoteInput').value = state.quote;
+    document.getElementById('authorInput').value = state.author;
+    save();
+  } finally {
+    btn.disabled = false;
+  }
+};
+
+document.getElementById('quoteInput').oninput = save;
+document.getElementById('authorInput').oninput = save;
+document.getElementById('earFocus').onchange = save;
+document.getElementById('btnBack').onclick = () => {
+  if (/^https?:\/\//.test(backUrl) && window.top) window.top.location.href = backUrl;
+  else window.location.href = backUrl;
+};
+
+document.getElementById('btnReset').onclick = () => {
+  if (!confirm('4-Ohren-Analyse wirklich zurücksetzen?')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  localStorage.removeItem(EXPORT_KEY);
+  location.reload();
+};
+
+document.getElementById('btnCopy').onclick = () => {
+  navigator.clipboard.writeText(buildSummary());
+  document.getElementById('saveStatus').textContent = 'Ergebnis kopiert!';
+};
+
+document.getElementById('btnToRT').onclick = () => {
+  save();
+  const rtParams = new URLSearchParams();
+  rtParams.set('back', 'pro-4-ohren.html');
+  if (params.get('profile')) rtParams.set('profile', params.get('profile'));
+  if (params.get('opp')) rtParams.set('opp', params.get('opp'));
+  rtParams.set('goal', buildSummary().slice(0, 1400));
+  window.location.href = 'reflecting-team.html?' + rtParams.toString();
+};
+
+init();
+</script>
+</body>
+</html>
