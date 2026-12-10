@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PROTAGONISTAR · Business Plan & Projekt-Check</title>
+<style>
+  :root {
+    --bg: #0f1117; --card: #181b24; --border: #2a2f3d; --text: #f1f5f9; --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--text); line-height: 1.5; padding: 16px; max-width: 1120px; margin: 0 auto; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 16px; }
+  h1 { font-size: 1.3rem; letter-spacing: 0.03em; }
+  .sub { color: var(--muted); font-size: 0.88rem; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
+  button, select, input[type="text"] { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 13px; font-size: 0.88rem; }
+  button { cursor: pointer; transition: 0.15s; }
+  button:hover { border-color: #64748b; }
+  button.primary { background: #10b981; border-color: #059669; color: #052e16; font-weight: 700; }
+  button.ai-btn { background: #2563eb; border-color: #3b82f6; color: #fff; font-weight: 600; }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 18px; }
+  textarea { width: 100%; min-height: 88px; background: #11131a; color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-size: 0.9rem; resize: vertical; margin-top: 6px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+  .sec-block { background: #12151e; border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+  .sec-block label { font-weight: 700; font-size: 0.9rem; display: block; color: #e2e8f0; }
+  .sec-hint { font-size: 0.78rem; color: var(--muted); }
+  .dialog-box { background: #11131a; border-left: 4px solid #3b82f6; padding: 12px; border-radius: 8px; margin-top: 12px; font-size: 0.9rem; white-space: pre-wrap; }
+  .collision-box { background: #1c1317; border: 1px solid #7f1d1d; border-left: 4px solid #ef4444; padding: 12px; border-radius: 8px; margin-top: 12px; font-size: 0.88rem; white-space: pre-wrap; }
+  .go-badge { display: inline-block; padding: 4px 12px; border-radius: 99px; font-weight: 800; font-size: 0.85rem; }
+  .go-yes { background: #064e3b; color: #6ee7b7; border: 1px solid #10b981; }
+  .go-no { background: #7f1d1d; color: #fca5a5; border: 1px solid #ef4444; }
+  .alt-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+  .alt-item { background: #181b24; border: 1px solid var(--border); border-radius: 8px; padding: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 0.86rem; }
+  .doc-preview { background: #ffffff; color: #0f172a; border-radius: 12px; padding: 28px 34px; margin-top: 14px; box-shadow: 0 10px 30px rgba(0,0,0,0.4); font-family: Georgia, 'Times New Roman', serif; }
+  .doc-head { border-bottom: 3px solid #0f172a; padding-bottom: 14px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
+  .doc-head h2 { font-family: system-ui, sans-serif; font-size: 1.45rem; color: #0f172a; letter-spacing: 0.02em; }
+  .doc-meta { font-family: system-ui, sans-serif; font-size: 0.8rem; color: #475569; text-align: right; }
+  .doc-sec { margin-bottom: 18px; page-break-inside: avoid; }
+  .doc-sec h3 { font-family: system-ui, sans-serif; font-size: 1rem; color: #1e3a8a; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; margin-bottom: 6px; }
+  .doc-sec p { font-size: 0.94rem; line-height: 1.6; white-space: pre-wrap; color: #1e293b; }
+  @media print {
+    body { background: #fff !important; color: #000 !important; padding: 0 !important; max-width: 100% !important; }
+    .no-print, button, select, header { display: none !important; }
+    .doc-preview { display: block !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>PROTAGONISTAR · Business Plan & Projekt-Architekt</h1>
+    <div class="sub">Bankenfähige Struktur (UBS-Standard) inkl. SWOT/CRAM, KI-Rückfragen & Go/Rework-Bewertung</div>
+  </div>
+  <div class="toolbar no-print">
+    <a href="https://protagonistar.ch" target="_blank" rel="noopener" style="background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 13px;font-size:0.88rem;text-decoration:none">ⓘ Grundlagen ↗</a>
+    <button id="btnImportTools" title="Daten aus Rampe, SWOT/CRAM & Step-by-Step einlesen">Vorarbeiten importieren</button>
+    <button id="btnPrint" title="Business Plan drucken oder als PDF sichern">Drucken / PDF</button>
+    <button id="btnBack">← Zurück</button>
+    <button id="btnReset">Zurücksetzen</button>
+  </div>
+</header>
+
+<section class="card no-print">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+    <strong>1. Vorhaben beschreiben & KI-Entwurf / Rückfragen starten</strong>
+    <select id="planType">
+      <option value="Business Plan (Bank / UBS-Standard)">Fokus: Business Plan (Unternehmen / Bank)</option>
+      <option value="Projekt- & Vorhabensplan">Fokus: Grösseres Projekt / Privatvorhaben</option>
+    </select>
+  </div>
+  <textarea id="briefingInput" placeholder="Beschreibe dein Vorhaben kurz (Idee, Zielgruppe, Nutzen, grobe Kosten/Finanzierung, Zeitrahmen)..."></textarea>
+  <div class="toolbar" style="margin-top:10px;">
+    <button id="btnGeneratePlan" class="ai-btn">Plan entwerfen & Lücken prüfen</button>
+    <span id="aiStatus" class="sub" style="align-self:center;"></span>
+  </div>
+  <div id="inquiryPanel" class="dialog-box" style="display:none;"></div>
+</section>
+
+<section class="card">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+    <strong>2. Strukturierter Business- & Projektplan</strong>
+    <span id="saveStatus" class="sub">Lokal gespeichert</span>
+  </div>
+  <div id="sectionsContainer" class="grid-2"></div>
+</section>
+<section class="card no-print">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+    <strong>3. Projekt-Bewertung, Kollisions-Check & Go-Schleife</strong>
+    <span id="goStatusBadge" class="go-badge go-no">Status: Noch nicht geprüft</span>
+  </div>
+  <div class="toolbar">
+    <select id="evalCriterion" aria-label="Bewertungs-Kriterium">
+      <option value="Gesamt-Check (Alle Kriterien)">Gesamt-Check (Alle Kriterien)</option>
+      <option value="Finanzielle Machbarkeit & Liquidität">Finanzielle Machbarkeit & Liquidität</option>
+      <option value="Markt- & Erfolgschancen">Markt- & Erfolgschancen</option>
+      <option value="Sinn, Stimmigkeit & Persönliche Ressourcen">Sinn, Stimmigkeit & Persönliche Ressourcen</option>
+      <option value="Ökologie & Nachhaltigkeit">Ökologie & Nachhaltigkeit</option>
+      <option value="Recht, Risiken & Banken-Tauglichkeit">Recht, Risiken & Banken-Tauglichkeit</option>
+    </select>
+    <button id="btnEvaluate" class="ai-btn">Plan jetzt bewerten & Kollisionen prüfen</button>
+  </div>
+
+  <div id="evalResultBox" class="dialog-box" style="display:none;"></div>
+  <div id="collisionBox" class="collision-box" style="display:none;"></div>
+  <div id="gapClosePanel" class="dialog-box" style="display:none; border-left-color:#f59e0b;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+      <strong style="color:#fbbf24;">Lücken schliessen? · Konformitäts-Werkbank</strong>
+      <button id="btnPrefillTemplates" class="ai-btn">✨ Plan banken- / ressourcen-konform gestalten (Vorlagen füllen)</button>
+    </div>
+    <div id="gapQuestionsText" style="margin:6px 0;"></div>
+    <div id="templatesWorkarea" style="display:none; margin-top:10px;">
+      <p class="sub" style="margin-bottom:6px;">Prüft & korrigiert die vorgeschlagenen Beträge und Annahmen auf Machbarkeit:</p>
+      <div id="tplFieldsGrid" class="grid-2"></div>
+    </div>
+    <textarea id="gapAnswersInput" placeholder="Zusätzliche Antworten oder eigene Anpassungen an den Zahlen..."></textarea>
+    <div class="toolbar" style="margin-top:8px;">
+      <button id="btnApplyGapAnswers" class="primary">Vorlagen & Antworten in Plan übernehmen → Erneut prüfen</button>
+    </div>
+  </div>
+  <div id="alternativesBox" class="alt-list"></div>
+</section>
+
+<section class="card">
+  <div class="no-print">
+    <strong>4. Finales Layout, Druck / PDF & Übergabe</strong>
+    <p class="sub" style="margin:6px 0 12px;">Erzeuge aus deinen Kapiteln ein druckfertiges Dokument im Schweizer Banken-/Projekt-Layout oder übergib den Stand ans Reflecting Team.</p>
+    <div class="toolbar">
+      <button id="btnRenderFinalDoc" class="ai-btn">✨ Finales Layout generieren & Vorschau</button>
+      <button id="btnPrintDoc">Drucken / Als PDF speichern</button>
+      <button id="btnCopy">Kompletten Plan kopieren</button>
+      <button id="btnToMentoring">In Mentoring / Monitoring übernehmen →</button>
+      <button id="btnToRT" class="primary">Ans Reflecting Team übergeben →</button>
+    </div>
+  </div>
+  <div id="finalDocContainer" class="doc-preview" style="display:none;"></div>
+</section>
+<script>
+const WORKER_URL = (() => {
+  const u = localStorage.getItem('prota_ai_url');
+  return (!u || u.indexOf('workers.dev') < 0) ? ['https:/', 'prota-ai.stephan-mayenknecht.workers.dev'].join('/') : u;
+})();
+const STORAGE_KEY = 'prota_businessplan_v1';
+const EXPORT_KEY = 'prota_businessplan_export';
+
+const SECTIONS = [
+  { key: 'summary', title: '1. Zusammenfassung (Executive Summary)', hint: 'Kernaussage, Vorhaben, Kapital-/Ressourcenbedarf & Nutzen auf einen Blick' },
+  { key: 'intro', title: '2. Einleitung & Ausgangslage', hint: 'Warum jetzt? Hintergrund, Motivation und aktueller Stand' },
+  { key: 'goal', title: '3. Zielsetzung & Vision', hint: 'Messbare Haupt- und Teilziele (R-A-M-P-E)' },
+  { key: 'milestones', title: '4. Meilensteine & Fahrplan', hint: 'Etappen, Termine, Stop/Go-Punkte (Step by Step)' },
+  { key: 'market', title: '5. Markt, Zielgruppe & Nische', hint: 'Kundenbedürfnis, Marktgrösse, konkrete Nische' },
+  { key: 'usp', title: '6. Alleinstellungsmerkmal (USP) & Abgrenzung', hint: 'Was unterscheidet dich klar vom Wettbewerb/Bestehenden?' },
+  { key: 'content', title: '7. Inhalt, Angebot & Umsetzung', hint: 'Produkte/Leistungen, Abläufe, Partner, Infrastruktur' },
+  { key: 'swotCram', title: '8. SWOT & CRAM (Chancen, Risiken, Einsatz, Verzicht)', hint: 'Stärken/Schwächen, Chancen/Gefahren sowie Commitment, Adding, Return, Minus' },
+  { key: 'finance', title: '9. Finanzen, Budget & Liquidität', hint: 'Startinvestitionen, laufende Kosten, Umsatz-/Ertragsplan, Reserve' },
+  { key: 'contradictions', title: '10. Dokumentierte Widersprüche & offene Punkte', hint: 'Automatisch erkannte Ungenauigkeiten, Kollisionen & Lücken' }
+];
+
+const params = new URLSearchParams(window.location.search);
+const backMap = { prota: 'https://protagonistar.ch', prota_prog: 'https://protagonistar.ch', ka2: 'https://ka-2.art', loesung: 'https://lösung.expert', asynd: 'https://a-syndicate.ch' };
+const backParam = params.get('back') || '';
+const backUrl = backMap[backParam] || (/^https?:\/\/|\.html$/.test(backParam) ? backParam : 'index.html');
+
+function cleanCH(str) { return (str || '').replace(/ß/g, 'ss'); }
+
+let state = {
+  planType: 'Business Plan (Bank / UBS-Standard)',
+  briefing: '',
+  isGo: false,
+  inquiryText: '',
+  evalText: '',
+  collisionText: '',
+  gapQuestions: '',
+  templates: [],
+  alternatives: [],
+  fields: {
+    summary: '', intro: '', goal: '', milestones: '', market: '',
+    usp: '', content: '', swotCram: '', finance: '', contradictions: ''
+  }
+};
+
+async function callWorker(system, userPrompt) {
+  const payload = JSON.stringify({
+    system: cleanCH(system),
+    messages: [{ role: 'user', content: cleanCH(userPrompt) }]
+  });
+  let lastErr = null;
+  for (let attempt = 1; attempt <= 4; attempt++) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 24000);
+    try {
+      const res = await fetch(WORKER_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+        body: payload,
+        signal: ctrl.signal
+      });
+      clearTimeout(timer);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const raw = await res.text();
+      try {
+        const parsed = JSON.parse(raw);
+        return cleanCH(parsed.reply || parsed.text || parsed.content || raw);
+      } catch (_) {
+        return cleanCH(raw);
+      }
+    } catch (err) {
+      clearTimeout(timer);
+      lastErr = err;
+    }
+  }
+  throw lastErr || new Error('KI-Brücke nicht erreichbar');
+}
+function extractJson(text) {
+  const match = text.match(/\{[\s\S]*\}/);
+  if (!match) throw new Error('Antwortformat nicht lesbar');
+  return JSON.parse(match[0]);
+}
+
+document.getElementById('btnGeneratePlan').onclick = async () => {
+  const brief = cleanCH(document.getElementById('briefingInput').value).trim();
+  if (!brief && !Object.values(state.fields).some(v => v.trim())) {
+    return alert('Bitte beschreibe zuerst kurz dein Vorhaben im Textfeld.');
+  }
+  const status = document.getElementById('aiStatus');
+  const btn = document.getElementById('btnGeneratePlan');
+  btn.disabled = true;
+  status.textContent = 'Entwerfe Plan & prüfe auf Lücken/Widersprüche...';
+
+  const sys = `Du bist ein erfahrener Schweizer Unternehmensberater und Projekt-Architekt (UBS-Businessplan-Standard). Nutze konsequent Schweizer Rechtschreibung (ss statt ß) und die Du-Form.
+Antworte AUSSCHLIESSLICH mit einem validen JSON-Objekt ohne Markdown-Backticks mit exakt diesen Schlüsseln:
+{"fields":{"summary":"","intro":"","goal":"","milestones":"","market":"","usp":"","content":"","swotCram":"","finance":"","contradictions":""},"questions":["Rückfrage 1","Rückfrage 2"]}
+Fülle alle 10 Kapitel professionell aus den vorhandenen Angaben. Dokumentiere fehlende Angaben, Widersprüche oder Ungenauigkeiten explizit in "contradictions" und formuliere 2-4 konkrete Rückfragen in "questions", falls etwas für einen bankenfähigen Plan fehlt.`;
+
+  const prompt = `Typ: ${state.planType}\nBeschreibung/Antworten des Gastes:\n${brief}\n\nBisheriger Stand:\n${JSON.stringify(state.fields)}`;
+
+  try {
+    const reply = await callWorker(sys, prompt);
+    const data = extractJson(reply);
+    if (data.fields) {
+      SECTIONS.forEach(s => {
+        if (data.fields[s.key]) state.fields[s.key] = cleanCH(data.fields[s.key]);
+      });
+    }
+    if (Array.isArray(data.questions) && data.questions.length) {
+      state.inquiryText = 'Offene Rückfragen zur Vervollständigung (beantworte sie direkt oben im Textfeld und klicke erneut auf «Plan entwerfen»):\n• ' + data.questions.map(cleanCH).join('\n• ');
+    } else {
+      state.inquiryText = 'Alle wesentlichen Angaben für den Entwurf sind vorhanden.';
+    }
+    status.textContent = 'Entwurf aktualisiert.';
+    render();
+  } catch (e) {
+    status.textContent = 'Fehler bei KI-Abfrage: ' + e.message;
+  } finally {
+    btn.disabled = false;
+  }
+};
+
+document.getElementById('btnEvaluate').onclick = async () => {
+  const criterion = document.getElementById('evalCriterion').value;
+  const status = document.getElementById('aiStatus');
+  const btn = document.getElementById('btnEvaluate');
+  btn.disabled = true;
+  status.textContent = `Prüfe Plan (${criterion})...`;
+
+  const sys = `Du bist ein strenger, konstruktiver Projekt- und Bankenprüfer in der Schweiz (UBS-Businessplan-Standard). Nutze Schweizer Rechtschreibung (ss statt ß) und die Du-Form.
+Prüfe auf verifizierbare Zahlen (z. B. 24-Monats-Liquiditätsplanung, Break-Even, Sensitivität, Marktbelege, Meilensteine). Antworte AUSSCHLIESSLICH als valides JSON ohne Backticks:
+{"go":false,"score":"65/100","assessment":"Kurze Gesamteinschätzung","collisions":"Konkrete Widersprüche, Risiken oder fehlende Nachweise","gapQuestions":["Gezielte Rückfrage 1, um die Lücke zu schliessen","Gezielte Rückfrage 2","Gezielte Rückfrage 3"],"alternatives":[{"section":"finance","label":"Kurzbeschreibung der Anpassung","newText":"Konkreter überarbeiteter Textvorschlag für dieses Kapitel"}]}
+Setze "go": true nur, wenn keine kritischen Kollisionen mehr bestehen.`;
+
+  const prompt = `Prüf-Kriterium: ${criterion}\nPlan-Typ: ${state.planType}\nKapitel:\n${JSON.stringify(state.fields)}`;
+
+  try {
+    const reply = await callWorker(sys, prompt);
+    const res = extractJson(reply);
+    state.isGo = Boolean(res.go);
+    state.evalText = `Bewertung (${criterion}) · Score: ${res.score || '–'}\n${cleanCH(res.assessment || '')}`;
+    state.collisionText = res.collisions ? `Erkannte Kollisionspunkte & Risiken:\n${cleanCH(res.collisions)}` : '';
+    state.gapQuestions = Array.isArray(res.gapQuestions) && res.gapQuestions.length
+      ? 'Beantworte diese gezielten Fragen, damit die KI die kritischen Lücken schliessen kann:\n• ' + res.gapQuestions.map(cleanCH).join('\n• ')
+      : '';
+    if (state.collisionText) state.fields.contradictions = state.collisionText;
+    state.alternatives = Array.isArray(res.alternatives) ? res.alternatives : [];
+    status.textContent = state.isGo ? 'Prüfung abgeschlossen: GO!' : 'Prüfung abgeschlossen: Lücken unten mit KI schliessen.';
+    render();
+  } catch (e) {
+    status.textContent = 'Fehler bei Bewertung: ' + e.message;
+  } finally {
+    btn.disabled = false;
+  }
+};
+function init() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (saved && saved.fields) state = { ...state, ...saved };
+  } catch (e) {}
+
+  const urlGoal = params.get('goal');
+  if (urlGoal && !state.briefing) state.briefing = cleanCH(urlGoal);
+
+  document.getElementById('planType').value = state.planType;
+  document.getElementById('briefingInput').value = state.briefing;
+  render();
+}
+
+function buildFullText() {
+  const lines = [`${state.planType} (${state.isGo ? 'STATUS: GO' : 'STATUS: ENTWURF'})`];
+  SECTIONS.forEach(s => {
+    const val = cleanCH(state.fields[s.key]).trim();
+    if (val) lines.push(`\n--- ${s.title} ---\n${val}`);
+  });
+  return lines.join('\n');
+}
+
+function save() {
+  state.planType = document.getElementById('planType').value;
+  state.briefing = cleanCH(document.getElementById('briefingInput').value);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  localStorage.setItem(EXPORT_KEY, buildFullText());
+  document.getElementById('saveStatus').textContent = 'Gespeichert · ' + new Date().toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' });
+}
+
+function render() {
+  const container = document.getElementById('sectionsContainer');
+  container.innerHTML = SECTIONS.map(s => `
+    <div class="sec-block">
+      <label for="sec_${s.key}">${s.title}</label>
+      <div class="sec-hint">${s.hint}</div>
+      <textarea id="sec_${s.key}" data-sec="${s.key}">${cleanCH(state.fields[s.key])}</textarea>
+    </div>
+  `).join('');
+
+  container.querySelectorAll('textarea').forEach(ta => {
+    ta.oninput = e => { state.fields[e.target.dataset.sec] = cleanCH(e.target.value); save(); };
+  });
+
+  const inq = document.getElementById('inquiryPanel');
+  inq.style.display = state.inquiryText ? 'block' : 'none';
+  inq.textContent = state.inquiryText;
+
+  const evBox = document.getElementById('evalResultBox');
+  evBox.style.display = state.evalText ? 'block' : 'none';
+  evBox.textContent = state.evalText;
+
+  const colBox = document.getElementById('collisionBox');
+  colBox.style.display = state.collisionText ? 'block' : 'none';
+  colBox.textContent = state.collisionText;
+
+  const gapPanel = document.getElementById('gapClosePanel');
+  const showGap = Boolean(state.gapQuestions || state.collisionText || (state.templates && state.templates.length));
+  gapPanel.style.display = showGap ? 'block' : 'none';
+  document.getElementById('gapQuestionsText').textContent = state.gapQuestions;
+  const tplBtn = document.getElementById('btnPrefillTemplates');
+  if (tplBtn) {
+    const isPrivate = state.planType.indexOf('Projekt') >= 0;
+    tplBtn.textContent = isPrivate
+      ? '✨ Lücken schliessen · Plan ressourcen-konform gestalten'
+      : '✨ Lücken schliessen · Plan banken-konform gestalten';
+  }
+  renderTemplatesWorkarea();
+
+  const badge = document.getElementById('goStatusBadge');
+  badge.className = 'go-badge ' + (state.isGo ? 'go-yes' : 'go-no');
+  badge.textContent = state.isGo ? 'Status: GO (Freigabe erreicht)' : 'Status: Rework / Prüfung offen';
+
+  const altBox = document.getElementById('alternativesBox');
+  altBox.innerHTML = state.alternatives.map((alt, idx) => `
+    <div class="alt-item">
+      <div><strong>Alternative (${alt.section || 'Anpassung'}):</strong> ${cleanCH(alt.label || '')}</div>
+      <button data-apply-alt="${idx}">Vorschlag übernehmen</button>
+    </div>
+  `).join('');
+
+  altBox.querySelectorAll('[data-apply-alt]').forEach(btn => {
+    btn.onclick = e => {
+      const alt = state.alternatives[Number(e.target.dataset.applyAlt)];
+      if (alt && alt.section && state.fields.hasOwnProperty(alt.section)) {
+        state.fields[alt.section] = cleanCH(alt.newText || alt.label);
+        state.alternatives.splice(Number(e.target.dataset.applyAlt), 1);
+        render();
+      }
+    };
+  });
+
+  save();
+}
+
+document.getElementById('btnImportTools').onclick = () => {
+  const rampe = localStorage.getItem('prota_rampe_export') || '';
+  const swot = localStorage.getItem('prota_swot_cram_export') || '';
+  const steps = localStorage.getItem('prota_step_export') || '';
+  if (!rampe && !swot && !steps) return alert('Keine gespeicherten Daten aus Rampe, SWOT/CRAM oder Step by Step gefunden.');
+  if (rampe && !state.fields.goal) state.fields.goal = cleanCH(rampe);
+  if (swot) state.fields.swotCram = cleanCH(swot);
+  if (steps) state.fields.milestones = cleanCH(steps);
+  render();
+};
+
+document.getElementById('planType').onchange = save;
+document.getElementById('briefingInput').oninput = save;
+document.getElementById('btnPrint').onclick = () => window.print();
+document.getElementById('btnBack').onclick = () => {
+  if (/^https?:\/\//.test(backUrl) && window.top) window.top.location.href = backUrl;
+  else window.location.href = backUrl;
+};
+
+document.getElementById('btnReset').onclick = () => {
+  if (!confirm('Kompletten Business Plan wirklich zurücksetzen?')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  localStorage.removeItem(EXPORT_KEY);
+  location.reload();
+};
+
+document.getElementById('btnCopy').onclick = () => {
+  navigator.clipboard.writeText(buildFullText());
+  document.getElementById('saveStatus').textContent = 'Kompletter Plan kopiert!';
+};
+
+function forwardTo(targetHtml) {
+  save();
+  const nextParams = new URLSearchParams();
+  nextParams.set('back', 'pro-business-plan.html');
+  if (params.get('profile')) nextParams.set('profile', params.get('profile'));
+  if (params.get('opp')) nextParams.set('opp', params.get('opp'));
+  const compact = `${state.planType} (${state.isGo ? 'GO' : 'Stand übernommen'}): ${state.fields.summary || state.briefing}`.slice(0, 1400);
+  nextParams.set('goal', compact);
+  window.location.href = targetHtml + '?' + nextParams.toString();
+}
+
+function renderTemplatesWorkarea() {
+  const wrap = document.getElementById('templatesWorkarea');
+  const grid = document.getElementById('tplFieldsGrid');
+  if (!wrap || !grid) return;
+  if (!state.templates || !state.templates.length) {
+    wrap.style.display = 'none';
+    return;
+  }
+  wrap.style.display = 'block';
+  grid.innerHTML = '';
+  state.templates.forEach((tpl, idx) => {
+    const box = document.createElement('div');
+    box.className = 'sec-block';
+    const lbl = document.createElement('label');
+    lbl.textContent = cleanCH(tpl.title || 'Vorlage ' + (idx + 1));
+    const hint = document.createElement('div');
+    hint.className = 'sec-hint';
+    hint.textContent = cleanCH(tpl.hint || 'Beträge & Annahmen prüfen');
+    const ta = document.createElement('textarea');
+    ta.value = cleanCH(tpl.content || '');
+    ta.oninput = e => { state.templates[idx].content = cleanCH(e.target.value); save(); };
+    box.append(lbl, hint, ta);
+    grid.appendChild(box);
+  });
+}
+
+document.getElementById('btnPrefillTemplates').onclick = async () => {
+  const btn = document.getElementById('btnPrefillTemplates');
+  const status = document.getElementById('aiStatus');
+  const isPrivate = state.planType.indexOf('Projekt') >= 0;
+  btn.disabled = true;
+  status.textContent = 'Erstelle & berechne konkrete Vorlagen zum Prüfen...';
+
+  const tplSpec = isPrivate
+    ? '1) Zeit- & Kapazitätsplan (24 Monate), 2) Kosten-, Reserve- & Finanzierungs-Übersicht (CHF), 3) Belastungs- & Plan-B-Check (Was passiert bei 30 % Mehraufwand?)'
+    : '1) 24-Monats-Liquiditätsplanung (Quartale Q1–Q8 mit Einnahmen, Fix-/variablen Kosten, Cash-Saldo in CHF), 2) Break-Even-Analyse (Fixkosten, Deckungsbeitrag, benötigter Mindestumsatz), 3) Sensitivitätsrechnung (Best / Base / Worst Case bei -25 % Umsatz)';
+
+  const sys = `Du bist ein Schweizer Unternehmensberater (UBS-Standard). Schweizer Rechtschreibung (ss statt ß).
+Erstelle aus den bisherigen Plan-Angaben konkrete, realistisch durchgerechnete Vorlagen in CHF, damit das Team die Beträge direkt prüfen und anpassen kann.
+Antworte AUSSCHLIESSLICH als valides JSON ohne Backticks:
+{"templates":[{"title":"Vorlagen-Titel","hint":"Was das Team hier prüfen soll","content":"Konkrete Zahlen-Tabelle / Struktur in CHF"}]}`;
+
+  const prompt = `Typ: ${state.planType}\nBenötigte Vorlagen: ${tplSpec}\nErkannte Kollisionen:\n${state.collisionText}\n\nBisherige Kapitel:\n${JSON.stringify(state.fields)}`;
+
+  try {
+    const reply = await callWorker(sys, prompt);
+    const data = extractJson(reply);
+    if (Array.isArray(data.templates) && data.templates.length) {
+      state.templates = data.templates.map(t => ({
+        title: cleanCH(t.title || ''),
+        hint: cleanCH(t.hint || ''),
+        content: cleanCH(t.content || '')
+      }));
+      status.textContent = 'Vorlagen vorausgefüllt! Prüfe jetzt die Beträge unten und übernimm sie in den Plan.';
+      render();
+    }
+  } catch (e) {
+    status.textContent = 'Fehler beim Erstellen der Vorlagen: ' + e.message;
+  } finally {
+    btn.disabled = false;
+  }
+};
+
+document.getElementById('btnApplyGapAnswers').onclick = async () => {
+  const ans = cleanCH(document.getElementById('gapAnswersInput').value).trim();
+  const tplText = (state.templates || []).map(t => `${t.title}:\n${t.content}`).join('\n\n').trim();
+  if (!ans && !tplText) return alert('Klicke zuerst oben auf «Lücken schliessen» oder gib deine Antworten ein.');
+  const btn = document.getElementById('btnApplyGapAnswers');
+  const status = document.getElementById('aiStatus');
+  btn.disabled = true;
+  status.textContent = 'Arbeite geprüfte Vorlagen & Zahlen ein...';
+
+  const sys = `Du bist ein Schweizer Unternehmensberater (UBS-Standard). Nutze Schweizer Rechtschreibung (ss statt ß).
+Integriere die vom Team geprüften Vorlagen (24-Monats-Liquidität, Break-Even, Sensitivität bzw. Ressourcenplan) und Antworten nahtlos in die Kapitel (besonders Finanzen, Meilensteine, SWOT/CRAM & Zusammenfassung). Falls die Zahlen rechnerisch noch ein Defizit oder eine Unterdeckung zeigen, dokumentiere das ehrlich unter "contradictions".
+Antworte AUSSCHLIESSLICH als valides JSON ohne Backticks:
+{"fields":{"summary":"","intro":"","goal":"","milestones":"","market":"","usp":"","content":"","swotCram":"","finance":"","contradictions":""}}`;
+
+  const prompt = `Geprüfte Vorlagen:\n${tplText}\n\nAntworten des Teams:\n${ans}\n\nBisherige Kapitel:\n${JSON.stringify(state.fields)}`;
+
+  try {
+    const reply = await callWorker(sys, prompt);
+    const data = extractJson(reply);
+    if (data.fields) {
+      SECTIONS.forEach(s => { if (data.fields[s.key]) state.fields[s.key] = cleanCH(data.fields[s.key]); });
+    }
+    document.getElementById('gapAnswersInput').value = '';
+    state.templates = [];
+    state.gapQuestions = '';
+    state.collisionText = '';
+    status.textContent = 'Vorlagen eingearbeitet! Klicke jetzt auf «Plan jetzt bewerten», um auf GO oder verbleibende Kollisionen zu prüfen.';
+    render();
+  } catch (e) {
+    status.textContent = 'Fehler beim Einarbeiten: ' + e.message;
+  } finally {
+    btn.disabled = false;
+  }
+};
+
+document.getElementById('btnRenderFinalDoc').onclick = () => {
+  const doc = document.getElementById('finalDocContainer');
+  const today = new Date().toLocaleDateString('de-CH');
+  const statusTxt = state.isGo ? 'FREIGEGEBEN (GO)' : 'ENTWURF / STAND ' + today;
+  const visibleSecs = SECTIONS.filter(s => s.key !== 'contradictions' && cleanCH(state.fields[s.key]).trim());
+  if (!visibleSecs.length) return alert('Bitte fülle zuerst mindestens ein Kapitel des Plans aus.');
+
+  doc.innerHTML = '';
+  const head = document.createElement('div');
+  head.className = 'doc-head';
+  const titleWrap = document.createElement('div');
+  const h2 = document.createElement('h2');
+  h2.textContent = state.planType;
+  const sub = document.createElement('div');
+  sub.style.cssText = 'font-family:system-ui,sans-serif;font-size:0.88rem;color:#475569;margin-top:2px;';
+  sub.textContent = 'PROTAGONISTAR · Strukturierte Gesamtausarbeitung';
+  titleWrap.append(h2, sub);
+
+  const meta = document.createElement('div');
+  meta.className = 'doc-meta';
+  meta.textContent = `Datum: ${today} | Status: ${statusTxt}`;
+  head.append(titleWrap, meta);
+  doc.appendChild(head);
+
+  visibleSecs.forEach(s => {
+    const secDiv = document.createElement('div');
+    secDiv.className = 'doc-sec';
+    const h3 = document.createElement('h3');
+    h3.textContent = s.title;
+    const p = document.createElement('p');
+    p.textContent = cleanCH(state.fields[s.key]).trim();
+    secDiv.append(h3, p);
+    doc.appendChild(secDiv);
+  });
+
+  doc.style.display = 'block';
+  doc.scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
+
+document.getElementById('btnPrintDoc').onclick = () => {
+  if (document.getElementById('finalDocContainer').style.display === 'none') {
+    document.getElementById('btnRenderFinalDoc').click();
+  }
+  setTimeout(() => window.print(), 150);
+};
+
+document.getElementById('btnToMentoring').onclick = () => {
+  save();
+  alert('Dein Business Plan wurde lokal gespeichert. Das Modul «Mentoring / Monitoring» befindet sich aktuell noch im Aufbau – nutze gerne direkt die Übergabe ans Reflecting Team.');
+};
+document.getElementById('btnToRT').onclick = () => forwardTo('reflecting-team.html');
+
+init();
+</script>
+</body>
+</html>
