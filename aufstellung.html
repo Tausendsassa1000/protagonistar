@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>PROTAGONISTAR · 3D-Aufstellungs-Brett &amp; Sparring</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100dvh;background:#64748b;font-family:system-ui,-apple-system,sans-serif;color:#f8fafc;overflow:hidden}
+#appRoot{height:100dvh;display:flex;flex-direction:column;padding:10px;gap:8px}
+.topBar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:rgba(15,23,42,0.92);border:1px solid rgba(255,255,255,0.2);border-radius:12px;padding:8px 12px}
+.tbtn{background:#334155;color:#f8fafc;border:1px solid #64748b;border-radius:8px;padding:5px 10px;font-size:12px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+.tbtn:hover{border-color:#38bdf8;background:#1e293b}
+.tbtn.on{background:#0284c7;border-color:#38bdf8;font-weight:600}
+.tbtn.warn{background:#b45309;border-color:#f59e0b}
+.bdLayout{flex:1;min-height:0;display:grid;grid-template-columns:1fr 255px;gap:10px}
+@media(max-width:820px){.bdLayout{grid-template-columns:1fr;grid-template-rows:1fr 195px}}
+.bdMain{position:relative;background:#64748b;border:1px solid rgba(255,255,255,0.22);border-radius:12px;overflow:hidden;min-height:260px}
+#bdCv{width:100%;height:100%;display:block;border-radius:12px;touch-action:none}
+.bdHudTop{position:absolute;top:8px;left:8px;right:8px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
+.bdHudTop>*{pointer-events:auto}
+.bdHudBot{position:absolute;bottom:8px;left:8px;right:8px;display:flex;gap:6px;flex-wrap:wrap;justify-content:space-between;pointer-events:none}
+.bdHudBot>*{pointer-events:auto}
+.teamPanel{background:rgba(15,23,42,0.92);border:1px solid rgba(255,255,255,0.22);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px;overflow-y:auto;min-height:0}
+.teamCard{display:flex;align-items:center;gap:8px;background:#1e293b;border:1px solid #475569;border-radius:8px;padding:6px 8px;cursor:grab;font-size:12px}
+.teamCard:hover{border-color:#38bdf8;background:#0f172a}
+select,input[type=text],textarea{width:100%;background:#0f172a;color:#f8fafc;border:1px solid #475569;border-radius:7px;padding:6px 8px;font-size:13px;font-family:inherit}
+#sparModal,#syncModal{position:fixed;inset:0;z-index:50;background:rgba(15,23,42,0.84);display:none;align-items:center;justify-content:center;padding:12px}
+.modalBox{background:#1e293b;border:1.5px solid #38bdf8;border-radius:14px;width:100%;max-width:780px;max-height:90dvh;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.tabRow{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid #334155;padding-bottom:8px}
+</style></head><body>
+<div id="appRoot">
+  <div class="topBar">
+    <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
+      <a id="backMainB" href="index.html" class="tbtn">⌂ Hauptmenü</a>
+      <a id="toKompassB" href="kompass.html" class="tbtn">✦ PRO-Kompass</a>
+      <a id="toRtB" href="reflecting-team.html" class="tbtn">◎ Reflecting Team</a>
+      <a href="https://protagonistar.ch" target="_blank" rel="noopener" class="tbtn" title="Grundlagen auf protagonistar.ch">ⓘ Grundlagen ↗</a>
+      <b style="font-size:14px;color:#38bdf8">△ 3D-Aufstellungs-Brett &amp; Sparring</b>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button id="openSyncB" class="tbtn">⇄ Sitzung teilen / Datei</button>
+      <button id="openSparB" class="tbtn on">⚡ Sparring &amp; Training</button>
+    </div>
+  </div>
+  <div id="mainBoardWrap" class="bdLayout"></div>
+</div>
+<div id="sparModal"></div>
+<div id="syncModal"></div>
+<script>
+const poleCols=Array.of('#94a3b8','#ef4444','#3b82f6','#ec4899','#18181b','#f8fafc','#22c55e','#eab308','#06b6d4');
+const proNames=Array.of('','Geniesser','Spezialist','Inszenierer','Bewahrer','Optimierer','Mitstreiter','Kreativer','Leader');
+const poleAttrs=Array.of('',
+  'vertrauend, befolgend, zurückhaltend, zulassend, genügsam, kompromissbereit, gemütlich, entspannt, sanft, gelassen',
+  'kompetent, treu, diskret, abwartend, konzentriert, genau, kontrolliert, sorgfältig, prüfend, diszipliniert, fachlich',
+  'individuell, selbstbezogen, kompetitiv, mutig, wirkungsvoll, eigenständig, sichtbar, demonstrativ, direkt, inspirierend',
+  'bewahrend, verwurzelt, intuitiv, erfahren, ursprünglich, rituell, realistisch, bodenständig, strukturiert, beständig',
+  'fortschrittlich, aufstrebend, intelligent, denkend, analytisch, vorausschauend, strategisch, ideenreich, modern, visionär',
+  'zugehörig, unterstützend, kooperierend, verbunden, teamfähig, achtsam, sozial, konsensorientiert, verlässlich, loyal',
+  'vielseitig, frei, kommunikativ, kontaktfreudig, offen, flexibel, anregend, diplomatisch, humorvoll, optimistisch, spontan',
+  'anspruchsvoll, führend, kraftvoll, durchsetzend, fordernd, bestimmend, souverän, dynamisch, zielstrebig, konsequent'
+);
+
+let myProfilePct=Array.of(0,55,55,55,55,55,55,55,55);
+let oppProfilePct=Array.of(0,50,50,50,50,50,50,50,50);
+let bdFigs=new Array(),bdSel=-1,bdYaw=0.45,bdPitch=0.68,bdZoom=1.0;
+let bdDragMode='none',bdLx=0,bdLy=0,bdDragOffX=0,bdDragOffZ=0,bdRaf=0;
+let syncSessionCode='',syncRole='host';
+
+(()=>{
+  const qs=new URLSearchParams(window.location.search);
+  const pBack=qs.get('back');
+  const bl=document.getElementById('backMainB');
+  if(bl&&pBack){
+    const mapBack={prota:'https://protagonistar.ch',prota_prog:'https://protagonistar.ch',ka2:'https://ka-2.art',loesung:'https://lösung.expert',asynd:'https://a-syndicate.ch'};
+    const u=mapBack[pBack]||(/^https?:\/\/|\.html$/.test(pBack)?pBack:'index.html');
+    bl.href=u;
+    if(/^https?:\/\//.test(u))bl.target='_top';
+  }
+  const passQ=new URLSearchParams();
+  Array.of('back','profile','opp','goal').forEach(k=>{if(qs.get(k))passQ.set(k,qs.get(k));});
+  const qStr=passQ.toString()?'?'+passQ.toString():'';
+  const kl=document.getElementById('toKompassB');if(kl)kl.href='kompass.html'+qStr;
+  const rtl=document.getElementById('toRtB');if(rtl)rtl.href='reflecting-team.html'+qStr;
+  const prof=qs.get('profile');
+  if(prof){
+    const arr=prof.split(',').map(Number);
+    if(arr.length>=8)for(let p=1;p<=8;p++)if(!isNaN(arr.at(p-1)))myProfilePct[p]=Math.max(5,Math.min(100,arr.at(p-1)));
+  }
+  const opp=qs.get('opp');
+  if(opp){
+    const arr=opp.split(',').map(Number);
+    if(arr.length>=8)for(let p=1;p<=8;p++)if(!isNaN(arr.at(p-1)))oppProfilePct[p]=Math.max(5,Math.min(100,arr.at(p-1)));
+  }
+})();
+
+const getAiUrl=()=>{
+  const u=localStorage.getItem('prota_ai_url');
+  const def=['https:/','prota-ai.stephan-mayenknecht.workers.dev'].join('/');
+  return (!u||u.indexOf('workers.dev')<0)?def:u;
+};
+
+async function callProtaAI(systemPrompt,messages,onRetry){
+  const url=getAiUrl();
+  for(let attempt=1;attempt<=4;attempt++){
+    try{
+      if(attempt>1&&typeof onRetry==='function')onRetry(attempt);
+      const ctrl=new AbortController();
+      const tid=setTimeout(()=>ctrl.abort(),24000);
+      const res=await fetch(url,{
+        method:'POST',
+        headers:{'Content-Type':'text/plain;charset=UTF-8'},
+        body:JSON.stringify({system:systemPrompt,messages}),
+        signal:ctrl.signal
+      });
+      clearTimeout(tid);
+      const d=await res.json().catch(()=>({}));
+      if(res.ok&&d&&d.reply&&!d.reply.startsWith('{"error"')){
+        let s=d.reply.replace(/ß/g,'ss').trim();
+        if(s&&!/[.!?»"…)]$/.test(s))s+=' … [Antwort durch Zeitlimit gekürzt – bitte kurz nachhaken.]';
+        return s;
+      }
+    }catch(e){}
+    await new Promise(r=>setTimeout(r,attempt*1100));
+  }
+  return '';
+}
+function teamSorted(){
+  const list=new Array();
+  for(let p=1;p<=8;p++){
+    const pct=myProfilePct.at(p);
+    const sc=Math.round((0.58+(pct/100)*0.82)*100)/100;
+    list.push({pol:p,name:proNames.at(p),prozent:pct,scale:sc,col:poleCols.at(p)});
+  }
+  list.sort((a,b)=>b.prozent-a.prozent);
+  return list;
+}
+
+function spawnBoardFig(opts){
+  const id=Date.now()+Math.floor(Math.random()*999);
+  bdFigs.push({
+    id,typ:opts.typ||'pro',pol:opts.pol||0,name:opts.name||'Vertreter',col:opts.col||'#38bdf8',
+    scale:opts.scale||1.0,scaleW:opts.scaleW||opts.scale||1.0,rot:opts.rot||0,
+    x:opts.x!==undefined?opts.x:(Math.random()*5-2.5),z:opts.z!==undefined?opts.z:(Math.random()*5-2.5)
+  });
+  bdSel=id;
+}
+
+function bdProj(wx,wy,wz,w,h){
+  const cy0=Math.cos(bdYaw),sy0=Math.sin(bdYaw);
+  const rx=wx*cy0-wz*sy0,rz=wx*sy0+wz*cy0;
+  const cp=Math.cos(bdPitch),sp=Math.sin(bdPitch);
+  const py=wy*cp-rz*sp,pz=wy*sp+rz*cp;
+  const dist=58,persp=dist/(dist-pz);
+  const f=Math.min(w,h)*0.029*bdZoom*persp;
+  return {x:w*0.5+rx*f,y:h*0.5-py*f,z:pz,f};
+}
+
+function bdUnprojFloor(sx,sy,w,h){
+  const sp=Math.max(0.28,Math.sin(bdPitch)),cp=Math.cos(bdPitch),dist=58;
+  const baseF=Math.min(w,h)*0.029*bdZoom;
+  const yn=(sy-h*0.5)/baseF;
+  const rz=yn/(sp+yn*(cp/dist));
+  const f=baseF*(dist/(dist-rz*cp));
+  const rx=(sx-w*0.5)/f;
+  const cy0=Math.cos(bdYaw),sy0=Math.sin(bdYaw);
+  return {x:Math.max(-14.8,Math.min(14.8,rx*cy0+rz*sy0)),z:Math.max(-14.8,Math.min(14.8,-rx*sy0+rz*cy0))};
+}
+
+function bdRoundRectPts(half,rad,y){
+  const pts=new Array(),cOff=half-rad;
+  const corners=Array.of(Array.of(cOff,-cOff,-Math.PI*0.5),Array.of(cOff,cOff,0),Array.of(-cOff,cOff,Math.PI*0.5),Array.of(-cOff,-cOff,Math.PI));
+  corners.forEach(cn=>{
+    for(let i=0;i<=6;i++){
+      const a=cn.at(2)+(i/6)*(Math.PI*0.5);
+      pts.push({x:cn.at(0)+Math.cos(a)*rad,y,z:cn.at(1)+Math.sin(a)*rad});
+    }
+  });
+  return pts;
+}
+
+function bdShade(hexOrRgb,k){
+  let r=120,g=130,b=145;
+  if(hexOrRgb.charAt(0)==='#'){r=parseInt(hexOrRgb.slice(1,3),16);g=parseInt(hexOrRgb.slice(3,5),16);b=parseInt(hexOrRgb.slice(5,7),16);}
+  else{const m=hexOrRgb.match(/\d+/g);if(m){r=+m.at(0);g=+m.at(1);b=+m.at(2);}}
+  return 'rgb('+Math.min(255,Math.round(r*k))+','+Math.min(255,Math.round(g*k))+','+Math.min(255,Math.round(b*k))+')';
+}
+
+function drawBoardPoly(c,pts,fill,stroke,lw){
+  c.beginPath();c.moveTo(pts.at(0).x,pts.at(0).y);
+  for(let i=1;i<pts.length;i++)c.lineTo(pts.at(i).x,pts.at(i).y);
+  c.closePath();c.fillStyle=fill;c.fill();
+  if(stroke){c.strokeStyle=stroke;c.lineWidth=lw||1.1;c.stroke();}
+}
+
+function drawBoardLoop(){
+  const cv2=document.getElementById('bdCv');
+  if(!cv2){bdRaf=0;return;}
+  bdRaf=requestAnimationFrame(drawBoardLoop);
+  const w=cv2.width=cv2.clientWidth||560,h=cv2.height=cv2.clientHeight||420,c=cv2.getContext('2d');
+  c.fillStyle='rgb(128,128,128)';c.fillRect(0,0,w,h);c.lineJoin='round';
+  const R=16,RIN=13.6,TH=-0.75,RAD=1.45;
+  const top3=bdRoundRectPts(R,RAD,0),bot3=bdRoundRectPts(R,RAD,TH),in3=bdRoundRectPts(RIN,RAD*0.82,0.02);
+  const tC=top3.map(p=>bdProj(p.x,p.y,p.z,w,h)),bC=bot3.map(p=>bdProj(p.x,p.y,p.z,w,h));
+  const sides=new Array();
+  for(let s=0;s<tC.length;s++){
+    const sn=(s+1)%tC.length,quad=Array.of(tC.at(s),tC.at(sn),bC.at(sn),bC.at(s));
+    const sh=0.62+0.18*Math.cos((s/tC.length)*6.283-bdYaw),vCol=Math.round(92*sh);
+    sides.push({quad,zAvg:(tC.at(s).z+tC.at(sn).z)*0.5,col:'rgb('+vCol+','+(vCol+7)+','+(vCol+16)+')'});
+  }
+  sides.sort((a,b)=>a.zAvg-b.zAvg);
+  sides.forEach(sd=>drawBoardPoly(c,sd.quad,sd.col,null,0));
+  drawBoardPoly(c,tC,'#526074',null,0);
+  drawBoardPoly(c,in3.map(p=>bdProj(p.x,p.y,p.z,w,h)),'#a4b1c2',null,0);
+  const sorted=bdFigs.slice().sort((a,b)=>bdProj(a.x,0,a.z,w,h).z-bdProj(b.x,0,b.z,w,h).z);
+  sorted.forEach(fg=>{
+    const sc=fg.scale||1,scW=fg.scaleW||sc,p0=bdProj(fg.x,0.04,fg.z,w,h);
+    const isSel=(fg.id===bdSel),strk=isSel?'#fbbf24':'rgba(255,255,255,0.45)',lw=isSel?2.0:0.65;
+    c.save();
+    if(fg.typ==='block'){
+      const hw=0.85*scW,hh=2.5*sc,c0=Math.cos(fg.rot),s0=Math.sin(fg.rot);
+      const rotP=(dx,dy,dz)=>bdProj(fg.x+dx*c0-dz*s0,dy,fg.z+dx*s0+dz*c0,w,h);
+      const b0=rotP(-hw,0.04,-hw),b1=rotP(hw,0.04,-hw),b2=rotP(hw,0.04,hw),b3=rotP(-hw,0.04,hw);
+      const u0=rotP(-hw,hh,-hw),u1=rotP(hw,hh,-hw),u2=rotP(hw,hh,hw),u3=rotP(-hw,hh,hw);
+      Array.of({q:Array.of(b0,b1,u1,u0),c:'#64748b',z:(b0.z+b1.z)*0.5},{q:Array.of(b1,b2,u2,u1),c:'#475569',z:(b1.z+b2.z)*0.5},{q:Array.of(b2,b3,u3,u2),c:'#58677c',z:(b2.z+b3.z)*0.5},{q:Array.of(b3,b0,u0,u3),c:'#3e4c5e',z:(b3.z+b0.z)*0.5}).sort((a,b)=>a.z-b.z).slice(2).forEach(it=>drawBoardPoly(c,it.q,it.c,strk,lw));
+      drawBoardPoly(c,Array.of(u0,u1,u2,u3),'#94a3b8',strk,lw);
+      const lblP=bdProj(fg.x,hh+0.55,fg.z,w,h);c.fillStyle='#f8fafc';c.font='600 10.5px sans-serif';c.textAlign='center';c.fillText(fg.name,lblP.x,lblP.y);
+    }else if(fg.typ==='cyl'){
+      const hh=2.6*sc,rad=Math.max(6,0.88*scW*p0.f),pTop=bdProj(fg.x,hh,fg.z,w,h),ry=rad*Math.max(0.28,Math.sin(bdPitch));
+      const grd=c.createLinearGradient(p0.x-rad,p0.y,p0.x+rad,p0.y);grd.addColorStop(0,'#94a3b8');grd.addColorStop(0.35,'#78879b');grd.addColorStop(1,'#475569');
+      c.fillStyle=grd;c.strokeStyle=strk;c.lineWidth=lw;c.beginPath();c.ellipse(p0.x,p0.y,rad,ry,0,0,Math.PI);c.lineTo(pTop.x-rad,pTop.y);c.ellipse(pTop.x,pTop.y,rad,ry,0,Math.PI,0,true);c.closePath();c.fill();c.stroke();
+      c.fillStyle='#cbd5e1';c.beginPath();c.ellipse(pTop.x,pTop.y,rad,ry,0,0,6.28);c.fill();c.stroke();
+      c.fillStyle='#f8fafc';c.font='600 10.5px sans-serif';c.textAlign='center';c.fillText(fg.name,pTop.x,pTop.y-ry-4);
+    }else{
+      const rB=0.78*sc,rT=0.30*sc,hF=2.55*sc,bPts=new Array(),tPts=new Array();
+      for(let k=0;k<3;k++){const ang=fg.rot+k*2.0944,ca=Math.sin(ang),sa=Math.cos(ang);bPts.push(bdProj(fg.x+ca*rB,0.04,fg.z+sa*rB,w,h));tPts.push(bdProj(fg.x+ca*rT,hF,fg.z+sa*rT,w,h));}
+      const nose=bdProj(fg.x+Math.sin(fg.rot)*(rB+0.44*sc),0.06,fg.z+Math.cos(fg.rot)*(rB+0.44*sc),w,h);
+      c.strokeStyle=isSel?'#fbbf24':'rgba(255,255,255,0.85)';c.lineWidth=2;c.beginPath();c.moveTo(bPts.at(0).x,bPts.at(0).y);c.lineTo(nose.x,nose.y);c.stroke();
+      const sCols=Array.of(bdShade(fg.col,1.06),bdShade(fg.col,0.84),bdShade(fg.col,0.66)),f3=new Array();
+      for(let k=0;k<3;k++){const kn=(k+1)%3,quad=Array.of(bPts.at(k),bPts.at(kn),tPts.at(kn),tPts.at(k));f3.push({q:quad,c:sCols.at(k),z:(bPts.at(k).z+bPts.at(kn).z)*0.5});}
+      f3.sort((a,b)=>a.z-b.z);f3.slice(1).forEach(it=>drawBoardPoly(c,it.q,it.c,strk,lw));
+      drawBoardPoly(c,tPts,bdShade(fg.col,1.16),strk,lw);
+      const headY=hF+0.42*sc,headP=bdProj(fg.x,headY,fg.z,w,h),rH=Math.max(4.5,0.34*sc*p0.f);
+      const hg=c.createRadialGradient(headP.x-rH*0.32,headP.y-rH*0.35,rH*0.1,headP.x,headP.y,rH);
+      hg.addColorStop(0,bdShade(fg.col,1.32));hg.addColorStop(0.55,fg.col);hg.addColorStop(1,bdShade(fg.col,0.58));
+      c.fillStyle=hg;c.strokeStyle=strk;c.lineWidth=lw;c.beginPath();c.arc(headP.x,headP.y,rH,0,6.28);c.fill();c.stroke();
+      c.fillStyle='#f8fafc';c.font='600 10.5px sans-serif';c.textAlign='center';c.fillText(fg.name,headP.x,headP.y-rH-4);
+    }
+    c.restore();
+  });
+}
+let sparTab='work';
+let sparScen='Gehalts- & Entwicklungsgespräch',sparOppPos='Chef / Vorgesetzte/r',sparOppPol=1,sparMyPol=8;
+let relWho='Partner/in',relMood='Angespannt & distanziert',relGoal='Klärung & Verbesserung der Beziehung',relSituation='';
+let jobModel='Big Five (OCEAN)',jobRole='Projektleitung / Teamführung',jobStrict='Realistisch & nachhakend',jobFeedback=true;
+let sparChat=new Array(),sparWait='';
+
+const bdMiniQuiz=Array.of(
+  {q:'1. Wie tritt diese Person im Alltag meistens auf?',opts:Array.of(
+    {p:1,t:'Friedvoll, abwartend, gibt Verantwortung gern ab'},
+    {p:8,t:'Bestimmend, direkt, sucht Einfluss & Entscheidung'},
+    {p:4,t:'Regelbewusst, bodenständig, hält an Bewährtem fest'},
+    {p:5,t:'Analytisch, ideenreich, sucht neue Lösungen'}
+  )},
+  {q:'2. Wie reagiert sie, wenn Druck oder Konflikt entsteht?',opts:Array.of(
+    {p:2,t:'Zieht sich still zurück, vertieft sich in Details'},
+    {p:7,t:'Lenkt ab, sucht lockeren Ausweg oder Kompromiss'},
+    {p:3,t:'Setzt sich in Szene, kontert selbstbewusst'},
+    {p:6,t:'Sucht Rückhalt in der Gruppe & Mehrheitsmeinung'}
+  )},
+  {q:'3. Was scheint dieser Person im Kern am wichtigsten zu sein?',opts:Array.of(
+    {p:1,t:'Harmonie, Ruhe, Versorgung & Sicherheit'},
+    {p:3,t:'Anerkennung, Sichtbarkeit & Besonderheit'},
+    {p:6,t:'Zugehörigkeit, Loyalität & Teamfrieden'},
+    {p:8,t:'Kontrolle, Wirksamkeit & klare Führung'}
+  )}
+);
+
+function describeBoardLayout(){
+  if(!bdFigs.length)return 'Auf dem Brett stehen aktuell noch keine Figuren.';
+  return bdFigs.map(f=>{
+    const zone=(Math.abs(f.x)>12.8||Math.abs(f.z)>12.8)?'Aussenrand (unbeteiligt/distanziert)':'Innenfeld';
+    const deg=Math.round(((f.rot*180/Math.PI)%360+360)%360);
+    return '- '+f.name+' ('+(f.typ==='block'?'Hindernis-Quader':(f.typ==='cyl'?'Ziel-Zylinder':'Person'))+'): Position x='+f.x.toFixed(1)+', z='+f.z.toFixed(1)+' ['+zone+'], Blickwinkel '+deg+'°, Grösse '+f.scale+'×';
+  }).join('\n');
+}
+
+function buildSparSystemPrompt(){
+  const boardCtx='\nAktuelle 3D-Brett-Aufstellung (beziehe Nähe, Distanz, Aussenrand und Hindernisse subtil in deine Haltung mit ein):\n'+describeBoardLayout()+'\n';
+  if(sparTab==='board'){
+    return 'Du bist ein systemischer Aufstellungs-Begleiter im Protagonistar-3D-Brett. Analysiere die räumliche Konstellation auf dem Brett (Nähe, Distanz, Blickrichtungen, Hindernis-Quader, Ziel-Zylinder, Figuren am Aussenrand) ressourcenorientiert und stelle dem Nutzer 1–2 neugierige, klärende Fragen zu seiner Wahrnehmung. Schweizer Rechtschreibung (ss statt ß), Du-Form, max. 4 Sätze.\n'+boardCtx;
+  }
+  if(sparTab==='work'){
+    return 'Du übernimmst im Protagonistar-Alltags-Sparring authentisch und lebendig die Rolle des Gegenübers. Hier gelten NICHT die Regeln des Reflecting Teams: Du darfst direkt, persönlich, emotional, konfrontativ oder ausweichend reagieren – genau so, wie es die Kombination aus Position und Persönlichkeit ergibt.\n'
+      +'Szenario: '+sparScen+'\n'
+      +'Formale Position des Gegenübers: '+sparOppPos+'\n'
+      +'Gelebte innere PRO-Rolle des Gegenübers: Pol '+sparOppPol+' ('+proNames.at(sparOppPol)+' – Merkmale: '+poleAttrs.at(sparOppPol)+').\n'
+      +'WICHTIG – DISKREPANZ ZWISCHEN POSITION UND ROLLE: Berücksichtige gezielt die Spannung zwischen der formalen Aufgabe („'+sparOppPos+'“) und dem inneren PRO-Muster („'+proNames.at(sparOppPol)+'“).\n'
+      +'Der Nutzer agiert aus Pol '+sparMyPol+' ('+proNames.at(sparMyPol)+'). Antworte realistisch als Gesprächspartner in Schweizer Rechtschreibung (ss statt ß, max. 4 Sätze, kein Meta-Kommentar).';
+  }
+  if(sparTab==='rel'){
+    const profDesc=Array.of(1,2,3,4,5,6,7,8).map(p=>p+' '+proNames.at(p)+': '+oppProfilePct.at(p)+'%').join(', ');
+    const sorted=Array.of(1,2,3,4,5,6,7,8).map(p=>({p,v:oppProfilePct.at(p)})).sort((a,b)=>b.v-a.v);
+    const top2=proNames.at(sorted.at(0).p)+' ('+sorted.at(0).v+'%) & '+proNames.at(sorted.at(1).p)+' ('+sorted.at(1).v+'%)';
+    const low1=proNames.at(sorted.at(7).p)+' ('+sorted.at(7).v+'%)';
+    return 'Du simulierst in einem Beziehungs-Sparring realistisch das Gegenüber ('+relWho+'). Hier gelten die offenen Sparring-Regeln: Sprich direkt in der Ich-Form, authentisch, mit echten Gefühlen, Bedürfnissen und typischen Abwehr- oder Annäherungsmustern.\n'
+      +'Fremdeinschätzung des Gegenübers (PRO-Kompass-Profil): '+profDesc+'.\n'
+      +'Dominante Anteile: '+top2+'. Schwächster Anteil: '+low1+'.\n'
+      +'Aktuelle Stimmung: '+relMood+'.\n'
+      +'Gesprächsziel des Nutzers: '+relGoal+'.\n'
+      +'Konkrete Situationsbeschreibung: '+(relSituation||'Persönliches Klärungsgespräch')+'.\n'
+      +'Verhalte dich konsistent zu diesem PRO-Profil, der Stimmung und dem Thema. Schweizer Rechtschreibung (ss statt ß), max. 4 Sätze.'+boardCtx;
+  }
+  return 'Du führst ein professionelles Vorstellungs- und Bewerbungsgespräch-Training für die Position „'+jobRole+'“. Gesprächsstil: '+jobStrict+'.\n'
+    +'Analytischer Hintergrund (intern für deine Fragen): Du prüfst die Passung anhand des Modells „'+jobModel+'“ (Big Five / OCEAN, Riemann-Thomann, DISG, HBDI oder PRO-Modell).\n'
+    +'Ablauf: Stelle gezielte, praxisnahe Interviewfragen und hake bei vagen Antworten nach.'
+    +(jobFeedback?' Gib nach deiner Gesprächs-Reaktion in einer eigenen kurzen Zeile mit „[Trainings-Hinweis]: …“ ein konkretes Feedback zur Wirkung der Antwort.':'')
+    +' Schweizer Rechtschreibung (ss statt ß), max. 4 Sätze.';
+}
+
+function openSparringModal(){
+  const m=document.getElementById('sparModal');m.style.display='flex';
+  const workHtml='<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'
+    +'<div><span style="font-size:11px;color:#94a3b8">Alltags-Szenario:</span><select id="spScenSel">'+Array.of('Gehalts- & Entwicklungsgespräch','Schwieriges Feedback / Grenze setzen','Konflikt & Verantwortung im Team','Verhandlung mit Kunde / Partner','Eigenes Alltags-Szenario').map(s=>'<option value="'+s+'"'+(s===sparScen?' selected':'')+'>'+s+'</option>').join('')+'</select></div>'
+    +'<div><span style="font-size:11px;color:#94a3b8">Formale Position des Gegenübers:</span><input id="spPosInp" type="text" value="'+sparOppPos+'"/></div></div>'
+    +'<div style="background:#0f172a;border-radius:9px;padding:9px;display:flex;flex-direction:column;gap:6px">'
+    +'<b style="font-size:12px;color:#fbbf24">Kurz-Check: Welche innere PRO-Rolle lebt das Gegenüber (Diskrepanz zur Position)?</b>'
+    +bdMiniQuiz.map((mq,qi)=>'<div style="font-size:11.5px"><div>'+mq.q+'</div><select class="spMqSel" data-qi="'+qi+'" style="margin-top:2px;font-size:12px"><option value="0">— Einschätzen —</option>'+mq.opts.map(o=>'<option value="'+o.p+'">'+o.t+' (→ Pol '+o.p+')</option>').join('')+'</select></div>').join('')
+    +'<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:4px"><span id="spRoleRes" style="color:#38bdf8;font-weight:700;font-size:12px">Position „'+sparOppPos+'“ × Rolle Pol '+sparOppPol+' ('+proNames.at(sparOppPol)+')</span>'
+    +'<div style="display:flex;gap:6px"><select id="spMyPolSel" style="width:auto;font-size:12px">'+Array.of(1,2,3,4,5,6,7,8).map(p=>'<option value="'+p+'"'+(p===sparMyPol?' selected':'')+'>Ich als Pol '+p+' · '+proNames.at(p)+'</option>').join('')+'</select><button id="spPlacePairB" class="tbtn">◈ Aufs Brett stellen</button></div></div></div>';
+
+  const relHtml='<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'
+    +'<div><span style="font-size:11px;color:#94a3b8">Beziehung / Gegenüber:</span><input id="relWhoInp" type="text" value="'+relWho+'"/></div>'
+    +'<div><span style="font-size:11px;color:#94a3b8">Aktuelle Stimmung:</span><select id="relMoodSel">'+Array.of('Angespannt & distanziert','Gereizt & vorwurfsvoll','Traurig & verunsichert','Sachlich, aber verschlossen','Offen & gesprächsbereit').map(s=>'<option value="'+s+'"'+(s===relMood?' selected':'')+'>'+s+'</option>').join('')+'</select></div></div>'
+    +'<div style="display:grid;grid-template-columns:1fr 1.4fr;gap:8px">'
+    +'<div><span style="font-size:11px;color:#94a3b8">Gesprächs-Absicht:</span><select id="relGoalSel">'+Array.of('Klärung & Verbesserung der Beziehung','Grenzen & eigene Bedürfnisse ansprechen','Vertrauen nach Verletzung aufbauen','Neuausrichtung oder Trennung besprechen').map(s=>'<option value="'+s+'"'+(s===relGoal?' selected':'')+'>'+s+'</option>').join('')+'</select></div>'
+    +'<div><span style="font-size:11px;color:#94a3b8">Situationsbeschreibung:</span><input id="relSitInp" type="text" value="'+relSituation+'" placeholder="Worum geht es konkret?"/></div></div>'
+    +'<div style="background:#0f172a;border-radius:9px;padding:9px;display:flex;flex-direction:column;gap:6px">'
+    +'<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px"><b style="font-size:12px;color:#fbbf24">Fremdeinschätzung Gegenüber (PRO-Kompass 0–100 %)</b><a href="kompass.html?mode=opp" class="tbtn" style="padding:3px 8px;font-size:11px">✦ Mit 19-Fragen-Kompass einschätzen ↗</a></div>'
+    +'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:6px">'
+    +Array.of(1,2,3,4,5,6,7,8).map(p=>'<div style="font-size:11.5px;background:#1e293b;padding:5px 7px;border-radius:6px"><div style="display:flex;justify-content:space-between"><span>'+p+' '+proNames.at(p)+'</span><b id="oppV'+p+'">'+oppProfilePct.at(p)+'%</b></div><input type="range" class="oppRng" data-p="'+p+'" min="5" max="100" step="5" value="'+oppProfilePct.at(p)+'" style="width:100%;accent-color:'+poleCols.at(p)+'"></div>').join('')+'</div></div>';
+  const jobHtml='<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'
+    +'<div><span style="font-size:11px;color:#94a3b8">Ziel-Position / Rolle:</span><input id="jobRoleInp" type="text" value="'+jobRole+'"/></div>'
+    +'<div><span style="font-size:11px;color:#94a3b8">Persönlichkeitsmodell:</span><select id="jobModSel">'+Array.of('Big Five (OCEAN)','Riemann-Thomann-Modell','DISG-Verhaltensmodell','HBDI-Denkstile','PRO-Modell (8 Pole)').map(s=>'<option value="'+s+'"'+(s===jobModel?' selected':'')+'>'+s+'</option>').join('')+'</select></div></div>'
+    +'<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;background:#0f172a;padding:8px 10px;border-radius:8px">'
+    +'<select id="jobStrictSel" style="width:auto;font-size:12px">'+Array.of('Wohlwollend & aufbauend','Realistisch & nachhakend','Kritisch / Stress-Interview').map(s=>'<option value="'+s+'"'+(s===jobStrict?' selected':'')+'>'+s+'</option>').join('')+'</select>'
+    +'<label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer"><input type="checkbox" id="jobFbChk"'+(jobFeedback?' checked':'')+'><span>Direktes Trainings-Feedback einblenden</span></label></div>';
+
+  const boardHtml='<div style="background:#0f172a;border-radius:9px;padding:9px;font-size:12px;line-height:1.45"><b style="color:#38bdf8">Aktuelle Aufstellung auf dem 3D-Brett ('+bdFigs.length+' Elemente):</b><pre style="white-space:pre-wrap;font-family:inherit;color:#cbd5e1;margin:5px 0 0">'+describeBoardLayout()+'</pre></div>';
+  const logHtml=(sparWait?'<div style="font-size:12px;color:#fbbf24;font-style:italic;padding:4px 6px">'+sparWait+'</div>':'')+sparChat.slice().reverse().map(m=>'<div style="background:'+(m.role==='user'?'#0f172a':'#1e3a5f')+';border-left:3px solid '+(m.role==='user'?'#fbbf24':'#38bdf8')+';padding:7px 9px;border-radius:7px;font-size:13px;line-height:1.45"><b>'+(m.role==='user'?'Du: ':'Gegenüber: ')+'</b>'+m.content+'</div>').join('');
+  m.innerHTML='<div class="modalBox">'
+    +'<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><b style="font-size:15px;color:#38bdf8">⚡ Sparring &amp; Gesprächstraining</b><button id="closeSparB" class="tbtn">✕ Zurück zum Brett</button></div>'
+    +'<div class="tabRow"><button class="tbtn '+(sparTab==='work'?'on':'')+'" data-stab="work">1. Beruf &amp; Alltag</button><button class="tbtn '+(sparTab==='rel'?'on':'')+'" data-stab="rel">2. Enge Beziehung</button><button class="tbtn '+(sparTab==='job'?'on':'')+'" data-stab="job">3. Vorstellungsgespräch</button><button class="tbtn '+(sparTab==='board'?'on':'')+'" data-stab="board">4. Brett-Aufstellung</button><button id="clearSparChatB" class="tbtn warn" style="margin-left:auto">↺ Leeren</button></div>'
+    +(sparTab==='work'?workHtml:(sparTab==='rel'?relHtml:(sparTab==='job'?jobHtml:boardHtml)))
+    +'<div style="display:flex;gap:7px;align-items:stretch"><textarea id="sparMsgInp" rows="3" style="resize:vertical;max-height:140px;overflow-y:auto" placeholder="Deine Aussage / Antwort (Senden mit Button oder Strg/Cmd + Enter) …"></textarea><button id="sparSendB" class="tbtn on">Senden</button></div>'
+    +'<div id="sparLogBox" style="background:#0f172a;border:1px solid #334155;border-radius:9px;padding:9px;min-height:110px;max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:6px">'+(logHtml||'<span style="font-size:12px;color:#94a3b8">Starte das Gespräch mit deiner ersten Aussage oben …</span>')+'</div></div>';
+  bindSparEvents();
+}
+
+function bindSparEvents(){
+  const m=document.getElementById('sparModal');
+  document.getElementById('closeSparB').onclick=()=>{m.style.display='none';};
+  document.getElementById('clearSparChatB').onclick=()=>{sparChat=new Array();openSparringModal();};
+  m.querySelectorAll('[data-stab]').forEach(b=>{b.onclick=()=>{sparTab=b.getAttribute('data-stab');sparChat=new Array();openSparringModal();};});
+  if(sparTab==='work'){
+    document.getElementById('spScenSel').onchange=e=>{sparScen=e.target.value;};
+    document.getElementById('spPosInp').oninput=e=>{sparOppPos=e.target.value||'Gegenüber';};
+    document.getElementById('spMyPolSel').onchange=e=>{sparMyPol=+e.target.value;};
+    m.querySelectorAll('.spMqSel').forEach(sel=>{sel.onchange=()=>{const cnt=Array.of(0,0,0,0,0,0,0,0,0);m.querySelectorAll('.spMqSel').forEach(s=>{const v=+s.value;if(v>=1&&v<=8)cnt[v]++;});let best=sparOppPol,mx=0;for(let p=1;p<=8;p++)if(cnt.at(p)>mx){mx=cnt.at(p);best=p;}sparOppPol=best;document.getElementById('spRoleRes').textContent='Position „'+sparOppPos+'“ × Rolle Pol '+best+' ('+proNames.at(best)+')';};});
+    document.getElementById('spPlacePairB').onclick=()=>{bdFigs=new Array();const mySc=0.58+(myProfilePct.at(sparMyPol)/100)*0.82;spawnBoardFig({typ:'pro',pol:sparMyPol,name:'Ich ('+proNames.at(sparMyPol)+')',col:poleCols.at(sparMyPol),scale:mySc,x:-3.5,z:2.5,rot:Math.PI*0.75});spawnBoardFig({typ:'pro',pol:sparOppPol,name:sparOppPos+' ('+proNames.at(sparOppPol)+')',col:poleCols.at(sparOppPol),scale:1.15,x:3.5,z:-2.5,rot:-Math.PI*0.25});m.style.display='none';};
+  }else if(sparTab==='rel'){
+    document.getElementById('relWhoInp').oninput=e=>{relWho=e.target.value||'Gegenüber';};
+    document.getElementById('relMoodSel').onchange=e=>{relMood=e.target.value;};
+    document.getElementById('relGoalSel').onchange=e=>{relGoal=e.target.value;};
+    document.getElementById('relSitInp').oninput=e=>{relSituation=e.target.value;};
+    m.querySelectorAll('.oppRng').forEach(r=>{r.oninput=()=>{const p=+r.getAttribute('data-p');oppProfilePct[p]=+r.value;document.getElementById('oppV'+p).textContent=r.value+'%';};});
+  }else if(sparTab==='job'){
+    document.getElementById('jobRoleInp').oninput=e=>{jobRole=e.target.value;};
+    document.getElementById('jobModSel').onchange=e=>{jobModel=e.target.value;};
+    document.getElementById('jobStrictSel').onchange=e=>{jobStrict=e.target.value;};
+    document.getElementById('jobFbChk').onchange=e=>{jobFeedback=e.target.checked;};
+  }
+  const sendFn=async()=>{
+    const inp=document.getElementById('sparMsgInp'),t=inp.value.trim();if(!t)return;
+    inp.value='';sparChat.push({role:'user',content:t});sparWait='Gegenüber reagiert …';openSparringModal();
+    const rep=await callProtaAI(buildSparSystemPrompt(),sparChat.slice(-10),att=>{sparWait='Verbindung wird wiederhergestellt (Versuch '+att+'/4) …';openSparringModal();});
+    sparWait='';sparChat.push({role:'assistant',content:rep||'Die Verbindung war kurz unterbrochen. Bitte sende deine Nachricht noch einmal.'});openSparringModal();
+  };
+  document.getElementById('sparSendB').onclick=sendFn;
+  const mi=document.getElementById('sparMsgInp');
+  mi.onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();sendFn();}};
+  if(!sparWait)mi.focus();
+}
+function openSyncModal(){
+  const sm=document.getElementById('syncModal');sm.style.display='flex';
+  if(!syncSessionCode)syncSessionCode='PROTA-'+Math.floor(1000+Math.random()*9000);
+  sm.innerHTML='<div class="modalBox" style="max-width:540px">'
+    +'<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:15px;color:#38bdf8">⇄ Gemeinsame Sitzung &amp; Stand sichern</b><button id="closeSyncB" class="tbtn">✕</button></div>'
+    +'<div style="background:#0f172a;border:1px solid #334155;border-radius:9px;padding:10px;display:flex;flex-direction:column;gap:6px">'
+    +'<b style="font-size:12.5px;color:#38bdf8">1. Stand für nächste Sitzung speichern / laden (100 % lokal)</b>'
+    +'<span style="font-size:12px;color:#cbd5e1">Speichert alle Figuren, Positionen, Blickrichtungen und Profile als Datei auf deinem Gerät.</span>'
+    +'<div style="display:flex;gap:8px;flex-wrap:wrap">'
+    +'<button id="dlStateB" class="tbtn on">⇩ Aufstellung als Datei speichern (.json)</button>'
+    +'<label class="tbtn" style="cursor:pointer">⇧ Datei laden<input id="ulStateInp" type="file" accept=".json" style="display:none"></label></div></div>'
+    +'<div style="background:#0f172a;border:1px solid #38bdf8;border-radius:9px;padding:10px;display:flex;flex-direction:column;gap:6px">'
+    +'<b style="font-size:12.5px;color:#fbbf24">2. Gleichzeitiger Zugriff (Berater &amp; Klient auf 2 Computern)</b>'
+    +'<span style="font-size:12px;color:#cbd5e1">Während ihr per Telefon oder Teams sprecht, teilt ihr diesen Sitzungs-Code für den Live-Abgleich des Bretts:</span>'
+    +'<div style="display:flex;gap:8px;align-items:center"><input id="syncCodeInp" type="text" value="'+syncSessionCode+'" style="font-weight:700;letter-spacing:1px"/><button id="copySyncCodeB" class="tbtn on">Direkt-Link mit aktuellem Brett kopieren</button></div>'
+    +'<div style="font-size:11.5px;color:#94a3b8">Der Link kodiert die aktuelle Aufstellung direkt – das Gegenüber öffnet den Link und sieht exakt dieselben Figuren.</div>'
+    +'</div></div>';
+  document.getElementById('closeSyncB').onclick=()=>{sm.style.display='none';};
+  document.getElementById('copySyncCodeB').onclick=()=>{
+    const packed=btoa(unescape(encodeURIComponent(JSON.stringify({figs:bdFigs,myProfilePct,oppProfilePct,yaw:bdYaw,pitch:bdPitch}))));
+    const shareUrl=window.location.href.split('#')[0]+'#sync='+packed;
+    if(navigator.clipboard)navigator.clipboard.writeText(shareUrl);
+    alert('Direkt-Link mit der aktuellen 3D-Aufstellung wurde in die Zwischenablage kopiert!');
+  };
+  document.getElementById('dlStateB').onclick=()=>{const blob=new Blob([JSON.stringify({figs:bdFigs,myProfilePct,oppProfilePct,yaw:bdYaw,pitch:bdPitch},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='protagonistar_aufstellung.json';a.click();};
+  document.getElementById('ulStateInp').onchange=e=>{const f=e.target.files&&e.target.files.item(0);if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const d=JSON.parse(rd.result);if(Array.isArray(d.figs))bdFigs=d.figs;if(Array.isArray(d.myProfilePct))myProfilePct=d.myProfilePct;if(Array.isArray(d.oppProfilePct))oppProfilePct=d.oppProfilePct;sm.style.display='none';renderBoardUI();}catch(err){alert('Datei konnte nicht gelesen werden.');}};rd.readAsText(f);};
+}
+function renderBoardUI(){
+  const wrap=document.getElementById('mainBoardWrap'),team=teamSorted();
+  let teamHtml='<b style="font-size:12.5px;color:#38bdf8">Persönliches Team (nach Größe)</b><span style="font-size:10.5px;color:#cbd5e1">Klicken oder auf das Brett ziehen:</span>';
+  team.forEach(m=>{const hIcon=Math.round(14+m.scale*12);teamHtml+='<div class="teamCard" draggable="true" data-pol="'+m.pol+'"><span style="width:14px;height:'+hIcon+'px;border-radius:4px;background:'+m.col+';border:1px solid #fff;flex-shrink:0"></span><div style="flex:1"><b>'+m.pol+' · '+m.name+'</b><br><span style="font-size:10.5px;color:#94a3b8">'+m.prozent+'% · Faktor '+m.scale+'×</span></div><span style="color:#38bdf8;font-weight:700">+</span></div>';});
+  wrap.innerHTML='<div class="bdMain"><canvas id="bdCv"></canvas><div class="bdHudTop"><select id="bdScenSel" style="width:auto;max-width:185px;font-size:12px;padding:4px 6px"><option value="">◈ Szenario laden …</option><option value="circle">1. Inneres Team (Kreis)</option><option value="axes">2. Vier Gegenpol-Achsen</option><option value="goal">3. Ziel &amp; Hindernis</option><option value="clear">✕ Brett leeren</option></select><button id="bdAddNeuB" class="tbtn">+ Person</button><button id="bdAddBlkB" class="tbtn">+ Quader</button><button id="bdAddCylB" class="tbtn">+ Zylinder</button><button id="bdPrtB" class="tbtn">⎙ Drucken</button></div><div class="bdHudBot"><span style="background:rgba(15,23,42,0.82);padding:4px 8px;border-radius:6px;font-size:11px">Brett drehen/neigen: ziehen · Außenrand: unbeteiligte Anteile</span><div style="display:flex;gap:5px;flex-wrap:wrap"><button id="bdRotLB" class="tbtn">↺</button><button id="bdRotRB" class="tbtn">↻</button><button id="bdScUpB" class="tbtn">+ Grösse</button><button id="bdScDnB" class="tbtn">− Grösse</button><button id="bdWdUpB" class="tbtn">+ Breite</button><button id="bdWdDnB" class="tbtn">− Breite</button><button id="bdRenB" class="tbtn">✎ Name</button><button id="bdDelB" class="tbtn warn">✕</button></div></div></div><div class="teamPanel">'+teamHtml+'</div>';
+  wrap.querySelectorAll('.teamCard').forEach(card=>{const pol=+card.getAttribute('data-pol'),m=team.find(x=>x.pol===pol);card.onclick=()=>{if(m)spawnBoardFig({typ:'pro',pol:m.pol,name:m.name,col:m.col,scale:m.scale});};card.ondragstart=e=>{if(e.dataTransfer)e.dataTransfer.setData('text/plain',String(pol));};});
+  const cv2=document.getElementById('bdCv');
+  cv2.ondragover=e=>e.preventDefault();
+  cv2.ondrop=e=>{e.preventDefault();const pol=+(e.dataTransfer?e.dataTransfer.getData('text/plain'):0),m=team.find(x=>x.pol===pol);if(!m)return;const r=cv2.getBoundingClientRect(),pt=bdUnprojFloor(e.clientX-r.left,e.clientY-r.top,cv2.width,cv2.height);spawnBoardFig({typ:'pro',pol:m.pol,name:m.name,col:m.col,scale:m.scale,x:pt.x,z:pt.z});};
+  cv2.onwheel=e=>{e.preventDefault();bdZoom=Math.max(0.6,Math.min(2.1,bdZoom-e.deltaY*0.0008));};
+  cv2.onpointerdown=e=>{const r=cv2.getBoundingClientRect(),sx=(e.clientX-r.left)*(cv2.width/r.width),sy=(e.clientY-r.top)*(cv2.height/r.height);let hit=-1,bd=34;bdFigs.forEach(fg=>{const pBase=bdProj(fg.x,0.3,fg.z,cv2.width,cv2.height),pMid=bdProj(fg.x,1.5*(fg.scale||1),fg.z,cv2.width,cv2.height);const d=Math.min(Math.hypot(pBase.x-sx,pBase.y-sy),Math.hypot(pMid.x-sx,pMid.y-sy));if(d<bd){bd=d;hit=fg.id;}});bdLx=sx;bdLy=sy;if(hit>=0){bdSel=hit;bdDragMode='fig';const fg=bdFigs.find(x=>x.id===hit),pt=bdUnprojFloor(sx,sy,cv2.width,cv2.height);bdDragOffX=fg.x-pt.x;bdDragOffZ=fg.z-pt.z;}else bdDragMode='board';cv2.setPointerCapture(e.pointerId);};
+  cv2.onpointermove=e=>{if(bdDragMode==='none')return;const r=cv2.getBoundingClientRect(),sx=(e.clientX-r.left)*(cv2.width/r.width),sy=(e.clientY-r.top)*(cv2.height/r.height);if(bdDragMode==='board'){bdYaw+=(sx-bdLx)*0.008;bdPitch=Math.max(0.32,Math.min(1.48,bdPitch+(sy-bdLy)*0.007));}else{const fg=bdFigs.find(x=>x.id===bdSel);if(fg){const pt=bdUnprojFloor(sx,sy,cv2.width,cv2.height);fg.x=Math.max(-15.5,Math.min(15.5,pt.x+bdDragOffX));fg.z=Math.max(-15.5,Math.min(15.5,pt.z+bdDragOffZ));}}bdLx=sx;bdLy=sy;};
+  cv2.onpointerup=e=>{bdDragMode='none';if(cv2.hasPointerCapture(e.pointerId))cv2.releasePointerCapture(e.pointerId);};
+  document.getElementById('bdScenSel').onchange=e=>{const v=e.target.value;e.target.value='';if(!v)return;bdFigs=new Array();bdSel=-1;if(v==='circle')team.forEach((m,i)=>{const a=(i/8)*6.283;spawnBoardFig({typ:'pro',pol:m.pol,name:m.name,col:m.col,scale:m.scale,x:Math.sin(a)*7.5,z:Math.cos(a)*7.5,rot:a+Math.PI});});else if(v==='axes')Array.of(Array.of(1,8,-6),Array.of(2,7,-2),Array.of(3,6,2),Array.of(4,5,6)).forEach(pr=>{const m1=team.find(x=>x.pol===pr.at(0)),m2=team.find(x=>x.pol===pr.at(1));if(m1)spawnBoardFig({typ:'pro',pol:m1.pol,name:m1.name,col:m1.col,scale:m1.scale,x:-4.5,z:pr.at(2),rot:Math.PI*0.5});if(m2)spawnBoardFig({typ:'pro',pol:m2.pol,name:m2.name,col:m2.col,scale:m2.scale,x:4.5,z:pr.at(2),rot:-Math.PI*0.5});});else if(v==='goal'){const t1=team.at(0),t2=team.at(1);if(t1)spawnBoardFig({typ:'pro',pol:t1.pol,name:t1.name,col:t1.col,scale:t1.scale,x:-5,z:4,rot:Math.PI*0.75});if(t2)spawnBoardFig({typ:'pro',pol:t2.pol,name:t2.name,col:t2.col,scale:t2.scale,x:-2,z:5,rot:Math.PI*0.85});spawnBoardFig({typ:'block',name:'Hindernis',col:'#64748b',scale:1.1,scaleW:1.6,x:0,z:0,rot:0.4});spawnBoardFig({typ:'cyl',name:'Ziel',col:'#94a3b8',scale:1.2,x:5,z:-5});}};
+  document.getElementById('bdAddNeuB').onclick=()=>{const n=prompt('Name der Person (Grauton):','Person');if(n)spawnBoardFig({typ:'pro',name:n,col:'#cbd5e1',scale:1});};
+  document.getElementById('bdAddBlkB').onclick=()=>{const n=prompt('Name des Hindernisses (Quader):','Hindernis');if(n)spawnBoardFig({typ:'block',name:n,col:'#64748b',scale:1});};
+  document.getElementById('bdAddCylB').onclick=()=>{const n=prompt('Name des Ziels (Zylinder):','Ziel');if(n)spawnBoardFig({typ:'cyl',name:n,col:'#94a3b8',scale:1});};
+  document.getElementById('bdRotLB').onclick=()=>{const f=bdFigs.find(x=>x.id===bdSel);if(f)f.rot-=0.35;};
+  document.getElementById('bdRotRB').onclick=()=>{const f=bdFigs.find(x=>x.id===bdSel);if(f)f.rot+=0.35;};
+  document.getElementById('bdScUpB').onclick=()=>{const f=bdFigs.find(x=>x.id===bdSel);if(f){f.scale=Math.min(2.4,Math.round(f.scale*112)/100);if(f.typ==='pro')f.scaleW=f.scale;}};
+  document.getElementById('bdScDnB').onclick=()=>{const f=bdFigs.find(x=>x.id===bdSel);if(f){f.scale=Math.max(0.45,Math.round(f.scale*88)/100);if(f.typ==='pro')f.scaleW=f.scale;}};
+  document.getElementById('bdWdUpB').onclick=()=>{const f=bdFigs.find(x=>x.id===bdSel);if(f&&f.typ!=='pro')f.scaleW=Math.min(3.2,Math.round((f.scaleW||f.scale)*115)/100);};
+  document.getElementById('bdWdDnB').onclick=()=>{const f=bdFigs.find(x=>x.id===bdSel);if(f&&f.typ!=='pro')f.scaleW=Math.max(0.45,Math.round((f.scaleW||f.scale)*86)/100);};
+  document.getElementById('bdRenB').onclick=()=>{const f=bdFigs.find(x=>x.id===bdSel);if(f){const n=prompt('Neuer Name:',f.name);if(n)f.name=n;}};
+  document.getElementById('bdDelB').onclick=()=>{bdFigs=bdFigs.filter(x=>x.id!==bdSel);bdSel=-1;};
+  document.getElementById('bdPrtB').onclick=()=>window.print();
+  if(!bdRaf)drawBoardLoop();
+}
+
+(()=>{
+  const h=window.location.hash||'';
+  if(h.startsWith('#sync=')){
+    try{
+      const d=JSON.parse(decodeURIComponent(escape(atob(h.slice(6)))));
+      if(Array.isArray(d.figs))bdFigs=d.figs;
+      if(Array.isArray(d.myProfilePct))myProfilePct=d.myProfilePct;
+      if(Array.isArray(d.oppProfilePct))oppProfilePct=d.oppProfilePct;
+      if(typeof d.yaw==='number')bdYaw=d.yaw;
+      if(typeof d.pitch==='number')bdPitch=d.pitch;
+    }catch(e){}
+  }
+})();
+document.getElementById('openSparB').onclick=openSparringModal;
+document.getElementById('openSyncB').onclick=openSyncModal;
+renderBoardUI();
+</script></body></html>
