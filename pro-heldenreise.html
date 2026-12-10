@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PROTAGONISTAR · Kleine Heldenreise</title>
+<style>
+  :root {
+    --bg: #0f1117; --card: #181b24; --border: #2a2f3d; --text: #f1f5f9; --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--text); line-height: 1.5; padding: 16px; max-width: 1120px; margin: 0 auto; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 16px; }
+  h1 { font-size: 1.32rem; letter-spacing: 0.03em; }
+  .sub { color: var(--muted); font-size: 0.88rem; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
+  button, select, input[type="text"] { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-size: 0.88rem; }
+  button { cursor: pointer; transition: 0.15s; }
+  button:hover { border-color: #64748b; }
+  button.primary { background: #10b981; border-color: #059669; color: #052e16; font-weight: 700; }
+  button.accent { background: #2563eb; border-color: #3b82f6; color: #fff; font-weight: 600; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 18px; }
+  .grid-main { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; margin-bottom: 18px; }
+  .svg-wrap { background: #f8fafc; border-radius: 12px; padding: 8px; display: flex; justify-content: center; align-items: center; }
+  .svg-wrap svg { width: 100%; max-width: 390px; height: auto; display: block; }
+  .pole-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+  .pill-btn { border-radius: 99px; padding: 5px 11px; font-size: 0.82rem; font-weight: 700; border: 2px solid transparent; }
+  .pill-btn.active { border-color: #fff; box-shadow: 0 0 0 2px #3b82f6; }
+  .challenge-box { background: #11131a; border-left: 5px solid #facc15; border-radius: 10px; padding: 14px; margin: 12px 0; }
+  .challenge-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 4px; }
+  .station-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 10px; }
+  .st-mini { background: #12151e; border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-size: 0.84rem; }
+  textarea { width: 100%; min-height: 75px; background: #11131a; color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 9px; font-size: 0.9rem; resize: vertical; margin-top: 6px; }
+  .diary-item { background: #12151e; border: 1px solid var(--border); border-left: 5px solid #64748b; border-radius: 9px; padding: 12px; margin-bottom: 10px; }
+  .summary-out { background: #11131a; padding: 12px; border-radius: 8px; margin: 10px 0; font-size: 0.88rem; white-space: pre-wrap; border-left: 3px solid #10b981; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>PROTAGONISTAR · Kleine Heldenreise</h1>
+    <div class="sub">Spielerisches Alltags-Rollen-Training nach Rebillot: Gewohnheiten variieren, Resonanz spüren & im Tagebuch sichern</div>
+  </div>
+  <div class="toolbar">
+    <a href="https://protagonistar.ch" target="_blank" rel="noopener" style="background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:0.88rem;text-decoration:none">ⓘ Grundlagen ↗</a>
+    <button id="btnBack">← Zurück</button>
+    <button id="btnReset">Zurücksetzen</button>
+  </div>
+</header>
+
+<section class="card" style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between;">
+  <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+    <label class="sub">Dein Reisename / Heldenname:</label>
+    <input type="text" id="nicknameInput" placeholder="z. B. Wanderer, Entdeckerin..." style="width:205px;" />
+  </div>
+  <div class="toolbar">
+    <button id="btnWeakest" class="accent" title="Wählt automatisch deinen schwächsten Pol aus dem Kompass">Schwächster Kompass-Pol</button>
+    <button id="btnRandom" class="primary">🎲 Zufalls-Reise ziehen</button>
+  </div>
+</section>
+
+<div class="grid-main">
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <strong>Heldenreise-Kreis (Bekannte ↔ Unbekannte Welt)</strong>
+      <span class="sub" id="weakHint"></span>
+    </div>
+    <div class="svg-wrap">
+      <svg id="heroSvg" viewBox="0 0 420 420" role="img" aria-label="Heldenreise nach Protagonistar"></svg>
+    </div>
+    <p class="sub" style="margin-top:8px; font-size:0.82rem;">Jede kleine Alltags-Übung durchläuft den Kreis: vom Ruf (oben rechts) über die Schwelle in die unbekannte Welt bis zum Transfer in deinen Alltag.</p>
+  </div>
+
+  <div class="card">
+    <strong>1. Wähle deine heutige Protagonista-Kraft</strong>
+    <div id="polePills" class="pole-pills"></div>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px;">
+      <div>
+        <label class="sub" style="font-size:0.78rem;">Handlungs-Fokus (Mut-Feld):</label>
+        <select id="actionFocusSel" style="width:100%; margin-top:3px;"></select>
+      </div>
+      <div>
+        <label class="sub" style="font-size:0.78rem;">Mut-Level (1 = sanft, 5 = kühn):</label>
+        <select id="courageLevelSel" style="width:100%; margin-top:3px;">
+          <option value="1">Level 1 · Sanft (z. B. Vortritt gewähren)</option>
+          <option value="2">Level 2 · Spürbar (z. B. Blickkontakt & Gruss)</option>
+          <option value="3" selected>Level 3 · Aktiv (z. B. Gespräch beginnen)</option>
+          <option value="4">Level 4 · Mutig (z. B. Führung übernehmen)</option>
+          <option value="5">Level 5 · Kühn (z. B. Ansprache im Bus/Raum)</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="challengeCard" class="challenge-box">
+      <div class="sub" id="challengeMeta"></div>
+      <div class="challenge-title" id="challengeTitle"></div>
+      <p id="challengeDesc" style="font-size:0.92rem; margin-top:4px;"></p>
+      <div class="toolbar" style="margin-top:10px;">
+        <button id="btnNextChallenge">Andere Basis-Idee ↻</button>
+        <button id="btnAiChallenge" class="accent">✨ KI-Aufgabe nach Mut-Level</button>
+      </div>
+      <div id="aiChallengeStatus" class="sub" style="font-size:0.78rem; margin-top:5px;"></div>
+    </div>
+
+    <strong style="font-size:0.9rem;">2. Innere & äussere Begleitung auf dem Kreis</strong>
+    <div id="stationPrompts" class="station-grid"></div>
+  </div>
+</div>
+
+<section class="card">
+  <strong>3. Dein Helden-Tagebuch (Transfer & Resonanz festhalten)</strong>
+  <p class="sub" style="margin-top:4px;">Halte nach deinem Experiment fest: Wie hat sich dein eigenes Empfinden verändert – und wie hat das Aussen reagiert?</p>
+  <div class="grid-main" style="margin-top:10px; margin-bottom:10px;">
+    <div>
+      <label class="sub">Innen-Wahrnehmung (Gefühl, Körper, Haltung)</label>
+      <textarea id="innerFeelInput" placeholder="Wie fühlte sich diese ungewohnte Rolle für dich an?"></textarea>
+    </div>
+    <div>
+      <label class="sub">Aussen-Reaktion & Erkenntnis (Transfer)</label>
+      <textarea id="outerReactInput" placeholder="Wie haben andere reagiert? Was nimmst du für deinen Alltag mit?"></textarea>
+    </div>
+  </div>
+  <div class="toolbar">
+    <button id="btnSaveEntry" class="primary">Erlebnis ins Tagebuch eintragen</button>
+    <span id="saveStatus" class="sub" style="align-self:center;">Lokal gespeichert</span>
+  </div>
+
+  <div id="diaryList" style="margin-top:16px;"></div>
+
+  <div id="summaryPreview" class="summary-out"></div>
+  <div class="toolbar">
+    <button id="btnCopy">Tagebuch kopieren</button>
+    <button id="btnToRT" class="accent">Ans Reflecting Team übergeben →</button>
+  </div>
+</section>
+<script>
+const STORAGE_KEY = 'prota_heldenreise_v1';
+const EXPORT_KEY = 'prota_heldenreise_export';
+
+const POLES = [
+  {
+    id: 4, name: 'Schwarz · Bewahrer', stage: 'Bekenntnis / Integration', pair: 'bewahrt ↔ begrenzt',
+    q: 'Was fördert & schützt mich?', bg: '#334155', fg: '#fff', angle: -90,
+    challenges: [
+      { t: 'Die bewusste Verlangsamung', d: 'Gehe heute deinen Arbeitsweg oder Einkauf im halben Tempo. Nimm drei Dinge wahr, die dir sonst entgehen.' },
+      { t: 'Das klare Nein ohne Rechtfertigung', d: 'Lehne heute eine kleine Bitte oder Ablenkung freundlich, ruhig und ohne lange Erklärung ab.' },
+      { t: 'Der Anker-Moment', d: 'Setze dich im Zug oder Büro bewusst aufrecht hin, spüre beide Füsse fest am Boden und atme vor jedem Gespräch einmal tief aus.' },
+      { t: 'Ordnungs-Ritual', d: 'Schliesse eine offene Kleinigkeit heute komplett ab, bevor du etwas Neues beginnst, und geniesse das Gefühl von Sicherheit.' }
+    ]
+  },
+  {
+    id: 8, name: 'Dunkelblau · Leader', stage: 'Ruf / Aufnahme', pair: 'besorgt ↔ bewegt',
+    q: 'Was spricht dafür?', bg: '#1E1B4B', fg: '#fff', angle: -45,
+    challenges: [
+      { t: 'Haltung des Kapitäns im Zug/Bus', d: 'Steige heute mit der inneren Haltung in den ÖV, als wärst du der ruhige Gastgeber dieses Wagens – klar, präsent, gelassen.' },
+      { t: 'Den ersten Vorschlag machen', d: 'Wenn heute eine Gruppe unentschlossen ist (z. B. Mittagessen oder Thema), mach du als Erste/r einen klaren, freundlichen Vorschlag.' },
+      { t: 'Entscheidung in 10 Sekunden', d: 'Triff heute drei kleine Alltagsentscheidungen (Speisekarte, Wegwahl, Aufgabe) bewusst innerhalb von 10 Sekunden ohne Zweifeln.' },
+      { t: 'Raum einnehmen', d: 'Sprich heute in einem Gespräch etwas langsamer und mit ruhiger, tiefer Stimme, als würdest du eine wichtige Rede einleiten.' }
+    ]
+  },
+  {
+    id: 3, name: 'Magenta · Inszenierer', stage: 'Reflexion / Aufbruch', pair: 'kritisch ↔ mutig',
+    q: 'Was spricht dagegen?', bg: '#D946EF', fg: '#fff', angle: 0,
+    challenges: [
+      { t: 'Ein kleiner Stil-Akzent', d: 'Trage heute bewusst ein Kleidungsstück, Accessoire oder eine Farbe, die ein kleines Statement setzt, und stehe freudig dazu.' },
+      { t: 'Kompliment auf offener Bühne', d: 'Mache heute einer Person ein ehrliches, konkretes Kompliment zu etwas, das sie gut gemacht hat – klar und ohne es abzuschwächen.' },
+      { t: 'Die Hauptrolle im Alltag', d: 'Stell dir auf dem Weg zur Arbeit vor, eine Kamera begleitet einen Film über deinen Tag – wie gehst du durch die Tür?' },
+      { t: 'Eigene Leistung sichtbar machen', d: 'Erzähle heute jemandem kurz und stolz von etwas, das dir diese Woche richtig gut gelungen ist.' }
+    ]
+  },
+  {
+    id: 2, name: 'Blau · Spezialist', stage: 'Herausforderung / Überwindung', pair: 'gefordert ↔ gestärkt',
+    q: 'Was stärkt?', bg: '#009FE3', fg: '#fff', angle: 45,
+    challenges: [
+      { t: 'Der Forscher-Blick im Alltag', d: 'Beobachte heute eine alltägliche Situation (z. B. im Café oder Bahnhof) wie ein neutraler Wissenschaftler, ohne zu werten.' },
+      { t: 'Eine präzise Rückfrage', d: 'Stelle heute in einem Gespräch eine ruhige, gezielte Verständnisfrage («Wie genau meinst du das?»), statt sofort zu reagieren.' },
+      { t: 'Fokus-Insel ohne Handy', d: 'Widme dich heute 25 Minuten einer einzigen Sache mit voller Konzentration und lege das Smartphone ausser Reichweite.' },
+      { t: 'Muster erkennen', d: 'Achte heute darauf, welche drei Sätze du selbst am häufigsten sagst, und notiere sie neutral.' }
+    ]
+  },
+  {
+    id: 5, name: 'Weiss · Optimierer', stage: 'Erkenntnis / Bewältigung', pair: 'erweitert ↔ erneuert',
+    q: 'Was fordert?', bg: '#E2E8F0', fg: '#0f172a', angle: 90,
+    challenges: [
+      { t: 'Der Vogelperspektiven-Check', d: 'Tritt in einem hektischen Moment innerlich zwei Schritte zurück und frag dich: «Ist das in zwei Wochen noch wichtig?»' },
+      { t: 'Ballast-Abwurf', d: 'Lösche heute 10 unnötige Mails/Notizen oder räume eine kleine Schublade frei – spüre die Leichtigkeit danach.' },
+      { t: 'Den einfachsten Weg wählen', d: 'Suche heute bei einer Routine-Aufgabe bewusst nach einer Abkürzung, die 20 % Aufwand spart.' },
+      { t: 'Stille-Minute vor dem Start', d: 'Nimm dir vor dem nächsten Termin oder Telefonat 60 Sekunden absolute Stille zur inneren Sortierung.' }
+    ]
+  },
+  {
+    id: 1, name: 'Rot · Geniesser', stage: 'Belohnung / Verarbeitung', pair: 'belebt ↔ bereichert',
+    q: 'Was nehme ich mit?', bg: '#E30613', fg: '#fff', angle: 135,
+    challenges: [
+      { t: 'Genuss in Zeitlupe', d: 'Iss oder trinke heute eine Kleinigkeit (Kaffee, Apfel, Schokolade) ohne Bildschirm oder Lesen – mit 100 % Aufmerksamkeit für Geschmack und Duft.' },
+      { t: 'Körper-Fokus beim Gehen', d: 'Spüre heute beim Laufen bewusst den Wind, die Temperatur auf der Haut und den Rhythmus deiner Schritte.' },
+      { t: 'Kleine Belohnung vorab', d: 'Gönne dir heute bewusst etwas Schönes (Lieblingsmusik, warmes Getränk) noch bevor die Pflicht erledigt ist.' },
+      { t: 'Herzhaftes Ausatmen', d: 'Seufze heute zweimal bewusst und hörbar beim Ausatmen, um körperliche Anspannung sofort loszulassen.' }
+    ]
+  },
+  {
+    id: 6, name: 'Grün · Mitstreiter', stage: 'Absorption / Abschied', pair: 'demütig ↔ dankbar',
+    q: 'Was bleibt zurück?', bg: '#10B981', fg: '#052e16', angle: 180,
+    challenges: [
+      { t: 'Aktiv nach dem Befinden fragen', d: 'Frage heute eine Person «Wie geht es dir wirklich gerade?» und höre 2 Minuten zu, ohne eigene Geschichten zu erzählen.' },
+      { t: 'Dankbarkeit aussprechen', d: 'Bedanke dich heute bei einer Serviceperson (Busfahrer, Kassiererin, Kollege) mit Blickkontakt und einem ehrlichen Satz.' },
+      { t: 'Kleine Unterstützung anbieten', d: 'Halte jemandem die Tür auf, lass jemanden vor oder frage im Team: «Kann ich dir heute eine Kleinigkeit abnehmen?»' },
+      { t: 'Verbindendes Nicken', d: 'Schenke Menschen, denen du heute im Treppenhaus oder auf der Strasse begegnest, ein ruhiges, wohlwollendes Nicken.' }
+    ]
+  },
+  {
+    id: 7, name: 'Gelb · Kreativer', stage: 'Transfer / Rückkehr', pair: 'beflügelt ↔ beseelt',
+    q: 'Was bewegt?', bg: '#FACC15', fg: '#111', angle: -135,
+    challenges: [
+      { t: 'Freundliches Lächeln & Augenkontakt', d: 'Lächle heute Mitreisenden im ÖV oder Entgegenkommenden freundlich zu, blicke ihnen kurz in die Augen und grüsse leicht.' },
+      { t: 'Zwischendurch herzhaft lachen', d: 'Wenn dir heute ein kleiner Missgeschick-Moment begegnet oder du dich traust: schmunzle oder lache kurz befreit auf.' },
+      { t: 'Neuer Weg nach Hause', d: 'Nimm heute eine andere Strasse, eine andere Tür oder ein anderes Zugabteil als gewohnt und entdecke Neues.' },
+      { t: 'Spielerischer Perspektivwechsel', d: 'Stell dir auf der Fahrt vor, du wärst zum ersten Mal als neugieriger Besucher in dieser Stadt – was fällt dir auf?' }
+    ]
+  }
+];
+const WORKER_URL = (() => {
+  const u = localStorage.getItem('prota_ai_url');
+  return (!u || u.indexOf('workers.dev') < 0) ? ['https:/', 'prota-ai.stephan-mayenknecht.workers.dev'].join('/') : u;
+})();
+const POLE_ACTIONS = {
+  4: ['Grenzen setzen & Nein sagen', 'Tempo rausnehmen & Ruhe halten', 'Ordnung & Struktur schaffen', 'Für eigene Sicherheit einstehen'],
+  8: ['Führung & Initiative übernehmen', 'Ansprache vor Gruppe halten', 'Klare Entscheidung treffen', 'Raum & Präsenz einnehmen'],
+  3: ['Sich sichtbar zeigen & auftreten', 'Ehrliches Kompliment aussprechen', 'Eigene Leistung stolz teilen', 'Farbe & Stil-Akzent setzen'],
+  2: ['Präzise Rückfrage stellen', 'Sachlich beobachten ohne Werten', 'Fokus-Insel verteidigen', 'Fakten & Muster prüfen'],
+  5: ['Vogelperspektive einnehmen', 'Ballast & Gewohnheit loslassen', 'Radikal vereinfachen', 'Stille vor dem Start halten'],
+  1: ['Langsam & sinnlich geniessen', 'Körper & Atmung spüren', 'Belohnung bewusst vorziehen', 'Anspannung hörbar loslassen'],
+  6: ['Kontakt zu Fremden aufnehmen', 'Aktiv nach Befinden fragen', 'Dankbarkeit offen zeigen', 'Unterstützung anbieten'],
+  7: ['Lächeln & Blickkontakt schenken', 'Humor & Leichtigkeit einbringen', 'Neuen Weg ausprobieren', 'Spielerisch Perspektive wechseln']
+};
+
+const params = new URLSearchParams(window.location.search);
+const backMap = { prota: 'https://protagonistar.ch', prota_prog: 'https://protagonistar.ch', ka2: 'https://ka-2.art', loesung: 'https://lösung.expert', asynd: 'https://a-syndicate.ch' };
+const backParam = params.get('back') || '';
+const backUrl = backMap[backParam] || (/^https?:\/\/|\.html$/.test(backParam) ? backParam : 'index.html');
+
+function cleanCH(str) { return (str || '').replace(/ß/g, 'ss'); }
+
+let state = {
+  nickname: '',
+  selectedPoleId: 7,
+  challengeIdx: 0,
+  actionFocus: 'Lächeln & Blickkontakt schenken',
+  courageLevel: 3,
+  aiChallenge: null,
+  entries: [],
+  usedByHero: {}
+};
+
+function getWeakestPoleId() {
+  const profStr = params.get('profile') || localStorage.getItem('prota_profile') || '';
+  const nums = profStr.split(',').map(Number);
+  if (nums.length === 8 && nums.some(n => n > 0)) {
+    let minVal = 999, minId = 7;
+    nums.forEach((v, idx) => { if (v < minVal) { minVal = v; minId = idx + 1; } });
+    return minId;
+  }
+  return null;
+}
+
+function getHeroKey() { return (state.nickname || '_gast').trim().toLowerCase(); }
+
+function getDoneTitlesForHero() {
+  const hk = getHeroKey();
+  return (state.usedByHero && state.usedByHero[hk]) || [];
+}
+
+function renderHeroSvg() {
+  const svg = document.getElementById('heroSvg');
+  svg.setAttribute('viewBox', '0 0 500 500');
+  const cx = 250, cy = 250;
+  const outerLabels = [
+    { a: -90, t: 'Bekenntnis' }, { a: -45, t: 'Ruf' }, { a: 0, t: 'Reflexion' },
+    { a: 45, t: 'Herausforderung' }, { a: 90, t: 'Erkenntnis' }, { a: 135, t: 'Belohnung' },
+    { a: 180, t: 'Absorption' }, { a: -135, t: 'Transfer' }
+  ];
+  let html = '<defs>';
+  outerLabels.forEach((o, i) => {
+    const r = 224, rad1 = ((o.a - 22) * Math.PI) / 180, rad2 = ((o.a + 22) * Math.PI) / 180;
+    const rev = o.a > 10 && o.a < 170;
+    const x1 = cx + Math.cos(rev ? rad2 : rad1) * r, y1 = cy + Math.sin(rev ? rad2 : rad1) * r;
+    const x2 = cx + Math.cos(rev ? rad1 : rad2) * r, y2 = cy + Math.sin(rev ? rad1 : rad2) * r;
+    html += `<path id="op_${i}" d="M ${x1} ${y1} A ${r} ${r} 0 0 ${rev ? 0 : 1} ${x2} ${y2}" fill="none"/>`;
+  });
+  html += `<path id="subArc" d="M 165 322 A 114 114 0 0 0 335 322" fill="none"/></defs>`;
+  html += `<circle cx="${cx}" cy="${cy}" r="242" fill="#888c92"/><circle cx="${cx}" cy="${cy}" r="208" fill="#a0a4aa" stroke="#fff" stroke-width="2"/>`;
+  html += `<circle cx="${cx}" cy="${cy}" r="144" fill="#e5e7eb"/><circle cx="${cx}" cy="${cy}" r="102" fill="#fff"/>`;
+  html += `<path d="M 162 250 A 88 88 0 0 1 338 250 Z" fill="#e2e4e8"/><path d="M 162 250 A 88 88 0 0 0 338 250 Z" fill="#9da1a7"/>`;
+
+  const secs = [
+    { a: -67.5, t1: 'Aufnahme', t2: 'was spricht dafür?' }, { a: -22.5, t1: 'Aufbruch', t2: 'was spricht dagegen?' },
+    { a: 22.5, t1: 'Überwindung', t2: 'was stärkt?' }, { a: 67.5, t1: 'Bewältigung', t2: 'was fordert?' },
+    { a: 112.5, t1: 'Verarbeitung', t2: 'was nehme ich mit?' }, { a: 157.5, t1: 'Abschied', t2: 'was bleibt zurück?' },
+    { a: -157.5, t1: 'Rückkehr', t2: 'was bewegt?' }, { a: -112.5, t1: 'Integration', t2: 'was fördert?' }
+  ];
+  const pairs = [
+    { a: -90, w1: 'bewahrt', w2: 'begrenzt' }, { a: -45, w1: 'besorgt', w2: 'bewegt' },
+    { a: 0, w1: 'kritisch', w2: 'mutig' }, { a: 45, w1: 'gefordert', w2: 'gestärkt' },
+    { a: 90, w1: 'erweitert', w2: 'erneuert' }, { a: 135, w1: 'belebt', w2: 'bereichert' },
+    { a: 180, w1: 'demütig', w2: 'dankbar' }, { a: -135, w1: 'beflügelt', w2: 'beseelt' }
+  ];
+  const origColors = { 4: '#1e1b18', 8: '#23287a', 3: '#e6007e', 2: '#009fe3', 5: '#ffffff', 1: '#e30613', 6: '#009640', 7: '#ffed00' };
+  outerLabels.forEach((o, i) => { html += `<text fill="#fff" font-size="14" font-weight="600"><textPath href="#op_${i}" startOffset="50%" text-anchor="middle">${o.t}</textPath></text>`; });
+  secs.forEach(s => {
+    const rad = (s.a * Math.PI) / 180, sx = cx + Math.cos(rad) * 176, sy = cy + Math.sin(rad) * 176;
+    let rot = s.a + 90; if (rot > 95 && rot < 265) rot -= 180;
+    html += `<g transform="translate(${sx},${sy}) rotate(${rot})"><text y="-3" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">${s.t1}</text><text y="11" text-anchor="middle" fill="#fff" font-size="9.5">${s.t2}</text></g>`;
+  });
+  pairs.forEach(sp => {
+    const rad = (sp.a * Math.PI) / 180;
+    html += `<line x1="${cx + Math.cos(rad) * 102}" y1="${cy + Math.sin(rad) * 102}" x2="${cx + Math.cos(rad) * 206}" y2="${cy + Math.sin(rad) * 206}" stroke="#1e293b" stroke-width="1.5"/>`;
+    const mx = cx + Math.cos(rad) * 124, my = cy + Math.sin(rad) * 124;
+    let rot = sp.a + 90; if (rot > 90 && rot <= 270) rot -= 180;
+    html += `<g transform="translate(${mx},${my}) rotate(${rot})"><text y="-4" text-anchor="middle" fill="#111827" font-size="10.5" font-weight="600">${sp.w1}</text><text y="11" text-anchor="middle" fill="#111827" font-size="10.5" font-weight="600">${sp.w2}</text></g>`;
+  });
+  POLES.forEach(p => {
+    const rad = (p.angle * Math.PI) / 180, px = cx + Math.cos(rad) * 206, py = cy + Math.sin(rad) * 206;
+    if (p.id === 8 && state.selectedPoleId) html += `<circle cx="${px}" cy="${py}" r="18" fill="none" stroke="#38bdf8" stroke-width="3.5"/>`;
+    html += `<g style="cursor:pointer" onclick="selectPole(${p.id})"><circle cx="${px}" cy="${py}" r="13" fill="${origColors[p.id]}" stroke="${p.id === 5 ? '#94a3b8' : 'none'}" stroke-width="1"/></g>`;
+  });
+  html += `<line x1="150" y1="250" x2="350" y2="250" stroke="#fff" stroke-width="2.5"/><text x="${cx}" y="232" text-anchor="middle" fill="#111827" font-size="13.5" font-weight="700">bekannte Welt</text><text x="${cx}" y="274" text-anchor="middle" fill="#111827" font-size="13.5" font-weight="700">unbekannte Welt</text>`;
+  html += `<text x="155" y="246" text-anchor="end" fill="#111827" font-size="10" font-weight="700">Schwelle</text><text x="345" y="261" text-anchor="start" fill="#111827" font-size="10" font-weight="700">Schwelle</text>`;
+  html += `<text fill="#111827" font-size="9.5" font-weight="700"><textPath href="#subArc" startOffset="50%" text-anchor="middle">Heldenreise nach Protagonistar</textPath></text>`;
+  svg.innerHTML = html;
+}
+
+window.selectPole = (id) => {
+  state.selectedPoleId = id;
+  state.challengeIdx = 0;
+  state.aiChallenge = null;
+  const acts = POLE_ACTIONS[id] || [];
+  if (acts.length) state.actionFocus = acts[0];
+  render();
+};
+function init() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (saved) state = { ...state, ...saved };
+  } catch (e) {}
+
+  const weakId = getWeakestPoleId();
+  if (weakId) {
+    const wp = POLES.find(p => p.id === weakId);
+    if (wp) document.getElementById('weakHint').textContent = `Kompass-Fokus: ${wp.name}`;
+  }
+
+  document.getElementById('nicknameInput').value = state.nickname || '';
+  render();
+}
+
+function buildSummary() {
+  const who = state.nickname ? ` (${state.nickname})` : '';
+  const lines = [`Kleine Heldenreise${who}:`];
+  if (!state.entries.length) {
+    const activePole = POLES.find(p => p.id === state.selectedPoleId) || POLES[0];
+    const ch = activePole.challenges[state.challengeIdx % activePole.challenges.length];
+    lines.push(`• Aktuelle Übung [${activePole.name}]: ${ch.t} – ${ch.d}`);
+  } else {
+    state.entries.slice(0, 6).forEach(e => {
+      lines.push(`• [${e.date} · ${e.poleName}] ${e.challengeTitle}: Innen «${e.inner}» | Aussen «${e.outer}»`);
+    });
+  }
+  return lines.join('\n');
+}
+
+function save() {
+  state.nickname = cleanCH(document.getElementById('nicknameInput').value).trim();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  const summary = buildSummary();
+  localStorage.setItem(EXPORT_KEY, summary);
+  document.getElementById('summaryPreview').textContent = summary;
+  document.getElementById('saveStatus').textContent = 'Gespeichert · ' + new Date().toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' });
+}
+
+function render() {
+  const pills = document.getElementById('polePills');
+  pills.innerHTML = POLES.map(p => `
+    <button class="pill-btn ${p.id === state.selectedPoleId ? 'active' : ''}" style="background:${p.bg};color:${p.fg}" onclick="selectPole(${p.id})">${p.name}</button>
+  `).join('');
+
+  const activePole = POLES.find(p => p.id === state.selectedPoleId) || POLES[0];
+  const acts = POLE_ACTIONS[activePole.id] || ['Alltags-Experiment'];
+  if (!acts.includes(state.actionFocus)) state.actionFocus = acts[0];
+  const actSel = document.getElementById('actionFocusSel');
+  if (actSel) {
+    actSel.innerHTML = acts.map(a => `<option value="${a}" ${a === state.actionFocus ? 'selected' : ''}>${a}</option>`).join('');
+  }
+  const lvlSel = document.getElementById('courageLevelSel');
+  if (lvlSel) lvlSel.value = String(state.courageLevel || 3);
+
+  const ch = state.aiChallenge || activePole.challenges[state.challengeIdx % activePole.challenges.length];
+  const card = document.getElementById('challengeCard');
+  card.style.borderLeftColor = activePole.bg === '#E2E8F0' ? '#94a3b8' : activePole.bg;
+  document.getElementById('challengeMeta').textContent = `${activePole.name} · Mut-Level ${state.courageLevel}/5 · Fokus: ${state.actionFocus}`;
+  document.getElementById('challengeTitle').textContent = ch.t;
+  document.getElementById('challengeDesc').textContent = ch.d;
+
+  document.getElementById('stationPrompts').innerHTML = `
+    <div class="st-mini"><strong>Spannungsfeld:</strong><br/>${activePole.pair}</div>
+    <div class="st-mini"><strong>Leitfrage im Kreis:</strong><br/>${activePole.q}</div>
+  `;
+
+  const diaryEl = document.getElementById('diaryList');
+  if (!state.entries.length) {
+    diaryEl.innerHTML = '<p class="sub">Noch keine Tagebuch-Einträge vorhanden. Probiere eine Übung aus und halte deine Beobachtung hier fest.</p>';
+  } else {
+    diaryEl.innerHTML = state.entries.map((e, idx) => `
+      <div class="diary-item" style="border-left-color:${e.color}">
+        <div style="display:flex; justify-content:space-between; gap:8px; font-size:0.84rem; color:var(--muted);">
+          <strong>${e.date} · ${e.poleName} – ${e.challengeTitle}</strong>
+          <button onclick="deleteEntry(${idx})" style="padding:2px 8px;">✕</button>
+        </div>
+        <div style="margin-top:6px; font-size:0.9rem;">
+          <div><strong>Innen:</strong> ${e.inner || '–'}</div>
+          <div><strong>Aussen & Transfer:</strong> ${e.outer || '–'}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  renderHeroSvg();
+  save();
+}
+
+window.deleteEntry = (idx) => {
+  state.entries.splice(idx, 1);
+  render();
+};
+
+document.getElementById('actionFocusSel').onchange = e => { state.actionFocus = e.target.value; state.aiChallenge = null; render(); };
+document.getElementById('courageLevelSel').onchange = e => { state.courageLevel = Number(e.target.value); state.aiChallenge = null; render(); };
+
+document.getElementById('btnNextChallenge').onclick = () => {
+  state.aiChallenge = null;
+  state.challengeIdx++;
+  render();
+};
+
+document.getElementById('btnAiChallenge').onclick = async () => {
+  const activePole = POLES.find(p => p.id === state.selectedPoleId) || POLES[0];
+  const stEl = document.getElementById('aiChallengeStatus');
+  const btn = document.getElementById('btnAiChallenge');
+  btn.disabled = true;
+  stEl.textContent = 'Erfinde neue Mut-Aufgabe...';
+  const done = getDoneTitlesForHero().slice(-15).join(', ');
+  const sys = 'Du erfindest kleine, spielerische Alltags-Mutproben (Kleine Heldenreise). Schweizer Hochdeutsch (ss statt ß), Du-Form. Level 1 = sehr sanft/unauffällig (z. B. Vortritt gewähren), Level 3 = spürbares Gespräch/Initiative, Level 5 = sehr kühn (z. B. freundliche Ansprache im Bus/Raum). Antworte NUR als JSON ohne Backticks: {"t":"Kurzer Titel","d":"Konkrete 2-Satz-Anleitung für heute."}';
+  const prompt = `Pol: ${activePole.name} (${activePole.pair}) | Handlungs-Fokus: ${state.actionFocus} | Mut-Level: ${state.courageLevel} von 5 | Bereits erledigt (nicht wiederholen): ${done || 'keine'}`;
+  for (let a = 1; a <= 4; a++) {
+    const ctrl = new AbortController();
+    const tid = setTimeout(() => ctrl.abort(), 24000);
+    try {
+      const res = await fetch(WORKER_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify({ system: sys, messages: [{ role: 'user', content: prompt }] }), signal: ctrl.signal });
+      clearTimeout(tid);
+      const d = await res.json().catch(() => ({}));
+      const raw = cleanCH(d.reply || '');
+      const m = raw.match(/\{[\s\S]*\}/);
+      if (m) {
+        const obj = JSON.parse(m[0]);
+        state.aiChallenge = { t: cleanCH(obj.t || 'Mut-Schritt'), d: cleanCH(obj.d || '') };
+        stEl.textContent = 'Neue Aufgabe bereit!';
+        btn.disabled = false;
+        render();
+        return;
+      }
+    } catch (e) { clearTimeout(tid); }
+  }
+  btn.disabled = false;
+  stEl.textContent = 'KI gerade nicht erreichbar – Basis-Idee aktiv.';
+};
+
+document.getElementById('btnRandom').onclick = () => {
+  const randPole = POLES[Math.floor(Math.random() * POLES.length)];
+  state.selectedPoleId = randPole.id;
+  state.aiChallenge = null;
+  state.challengeIdx = Math.floor(Math.random() * randPole.challenges.length);
+  render();
+};
+
+document.getElementById('btnWeakest').onclick = () => {
+  const weakId = getWeakestPoleId();
+  if (!weakId) return alert('Kein Kompass-Profil in der URL gefunden. Wähle unten direkt einen gewünschten Pol aus.');
+  selectPole(weakId);
+};
+
+document.getElementById('btnSaveEntry').onclick = () => {
+  const inner = cleanCH(document.getElementById('innerFeelInput').value).trim();
+  const outer = cleanCH(document.getElementById('outerReactInput').value).trim();
+  if (!inner && !outer) return alert('Bitte trage zuerst deine Innen-Wahrnehmung oder Aussen-Reaktion ein.');
+
+  const activePole = POLES.find(p => p.id === state.selectedPoleId) || POLES[0];
+  const ch = state.aiChallenge || activePole.challenges[state.challengeIdx % activePole.challenges.length];
+  const hk = getHeroKey();
+  if (!state.usedByHero) state.usedByHero = {};
+  if (!state.usedByHero[hk]) state.usedByHero[hk] = [];
+  if (!state.usedByHero[hk].includes(ch.t)) state.usedByHero[hk].push(ch.t);
+
+  state.entries.unshift({
+    date: new Date().toLocaleDateString('de-CH'),
+    hero: state.nickname || 'Gast',
+    poleName: activePole.name,
+    color: activePole.bg,
+    challengeTitle: `${ch.t} (Level ${state.courageLevel})`,
+    inner,
+    outer
+  });
+
+  state.aiChallenge = null;
+  state.challengeIdx++;
+  document.getElementById('innerFeelInput').value = '';
+  document.getElementById('outerReactInput').value = '';
+  render();
+};
+
+document.getElementById('nicknameInput').oninput = save;
+document.getElementById('btnBack').onclick = () => {
+  if (/^https?:\/\//.test(backUrl) && window.top) window.top.location.href = backUrl;
+  else window.location.href = backUrl;
+};
+
+document.getElementById('btnReset').onclick = () => {
+  if (!confirm('Spitznamen und alle Tagebuch-Einträge wirklich löschen?')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  localStorage.removeItem(EXPORT_KEY);
+  location.reload();
+};
+
+document.getElementById('btnCopy').onclick = () => {
+  navigator.clipboard.writeText(buildSummary());
+  document.getElementById('saveStatus').textContent = 'Tagebuch kopiert!';
+};
+
+document.getElementById('btnToRT').onclick = () => {
+  save();
+  const rtParams = new URLSearchParams();
+  rtParams.set('back', 'pro-heldenreise.html');
+  if (params.get('profile')) rtParams.set('profile', params.get('profile'));
+  if (params.get('opp')) rtParams.set('opp', params.get('opp'));
+  rtParams.set('goal', buildSummary().slice(0, 1400));
+  window.location.href = 'reflecting-team.html?' + rtParams.toString();
+};
+
+init();
+</script>
+</body>
+</html>
