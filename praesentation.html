@@ -73,7 +73,7 @@ const rsz=()=>{
   dpr=Math.min(2.5,window.devicePixelRatio||1);
   W=cv.clientWidth||600;H=cv.clientHeight||460;
   cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
-  zoom=isPhoneLand()?0.38:(H<440?0.48:(W<640?0.52:0.64));
+  zoom=isPhoneLand()?0.56:(H<440?0.56:(W<640?0.52:0.64));
 };
 onresize=rsz;rsz();
 const scF=()=>Math.min(W,H)*0.31*zoom;
@@ -378,9 +378,9 @@ function loop(){
             const yM=(pos==='OBEN'||pos==='LINKS')?26:(H-48);
             drawMax2(raw,W*0.5,yM,W*0.92,'center',14);
           }else{
-            const fTxt=isLand?12:16,starR=scF()*1.72,sideX=Math.max(16,W*0.5-starR-(isLand?18:36)),sideW=Math.max(115,Math.min(245,sideX-12));
-            if(pos==='OBEN')drawMax2(raw,W*0.5,Math.max(18,H*0.5-starR-(isLand?24:44)),Math.min(540,W*0.86),'center',fTxt);
-            else if(pos==='UNTEN')drawMax2(raw,W*0.5,Math.min(H-(isLand?34:68),H*0.5+starR+(isLand?14:28)),Math.min(540,W*0.86),'center',fTxt);
+            const fTxt=isLand?13:16,starR=scF()*1.72,sideX=Math.max(16,W*0.5-starR-(isLand?16:36)),sideW=Math.max(120,Math.min(245,sideX-12));
+            if(pos==='OBEN')drawMax2(raw,W*0.5,isLand?24:Math.max(24,H*0.5-starR-44),Math.min(560,W*0.92),'center',fTxt);
+            else if(pos==='UNTEN')drawMax2(raw,W*0.5,isLand?(H-30):Math.min(H-68,H*0.5+starR+28),Math.min(560,W*0.92),'center',fTxt);
             else if(pos==='LINKS')drawMax2(raw,sideX,H*0.47,sideW,'right',fTxt);
             else if(pos==='RECHTS')drawMax2(raw,W-sideX,H*0.47,sideW,'left',fTxt);
           }
