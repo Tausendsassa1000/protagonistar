@@ -30,13 +30,19 @@
   .pill-btn { border-radius: 99px; padding: 5px 10px; font-size: 0.8rem; font-weight: 700; border: 2px solid transparent; }
   .pill-btn.active { border-color: #fff; box-shadow: 0 0 0 2px #3b82f6; }
   .ears-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 12px; }
-  .ear-card { background: #12151e; border-radius: 10px; padding: 12px; border-left: 6px solid #64748b; }
-  .ear-sache { border-left-color: #334155; }
-  .ear-selbst { border-left-color: #E30613; }
-  .ear-bez { border-left-color: #1E1B4B; }
-  .ear-appell { border-left-color: #009FE3; }
-  .ear-title { font-weight: 800; font-size: 0.92rem; margin-bottom: 4px; }
+  .ear-card { background: #12151e; border-radius: 10px; padding: 12px; border-left: 6px solid #64748b; display: flex; flex-direction: column; gap: 6px; }
+  .ear-sache { border-left-color: #64748b; }
+  .ear-selbst { border-left-color: #D946EF; }
+  .ear-bez { border-left-color: #1d4ed8; }
+  .ear-appell { border-left-color: #06B6D4; }
+  .ear-title { font-weight: 800; font-size: 0.92rem; }
+  .ear-axis-badge { font-size: 0.75rem; font-weight: 700; color: #cbd5e1; background: #1e293b; padding: 3px 8px; border-radius: 6px; display: inline-block; }
   .ear-text { font-size: 0.88rem; color: #e2e8f0; white-space: pre-wrap; }
+  .axis-box { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+  .axis-row { background: #12151e; border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; }
+  .axis-hdr { display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 700; margin-bottom: 3px; }
+  .axis-labels { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--muted); }
+  .axis-row input[type="range"] { width: 100%; accent-color: #38bdf8; cursor: pointer; margin: 2px 0; }
   .summary-out { background: #11131a; padding: 12px; border-radius: 8px; margin: 10px 0; font-size: 0.88rem; white-space: pre-wrap; border-left: 3px solid #10b981; }
 </style>
 </head>
@@ -95,7 +101,8 @@
     <div class="prism-wrap">
       <svg id="prismSvg" viewBox="0 0 380 280" role="img" aria-label="P-4-Ebenen-Kommunikation nach Schulz von Thun"></svg>
     </div>
-    <p class="sub" style="margin-top:8px; font-size:0.8rem;">Zwischen Sender und Empfänger liegt die <strong>Bewertung</strong>: Tonfall, Mimik, Werte und die eigene Brille färben das Gehörte ein.</p>
+    <div class="axis-box" id="axisControls"></div>
+    <p class="sub" style="margin-top:8px; font-size:0.78rem;">Die <strong>4 Achsen-Skalen</strong> zeigen, wie stark eine Botschaft zu einem Pol ausschlägt (wird bei der KI-Analyse automatisch geschätzt oder kann von Hand verschoben werden).</p>
   </section>
 
   <!-- RECHTS: EMPFÄNGER & KI-AUFSCHLÜSSELUNG -->
@@ -120,8 +127,7 @@
   <div id="earsContainer" class="ears-grid"></div>
   <div id="conclusionBox" class="summary-out" style="margin-top:12px;"></div>
   <div class="toolbar">
-    <button id="btnCopy">Ergebnis kopieren</button>
-    <button id="btnToRT" class="primary">Ans Reflecting Team übergeben →</button>
+    <button id="btnCopy" class="primary">Ergebnis kopieren</button>
   </div>
 </section>
 <script>
@@ -138,7 +144,7 @@ const POLES = [
     lens: 'Hört auf Stimmung, Lust, Wärme, Bauchgefühl und Genuss. Prüft sofort, ob sich das Gesagte gut anfühlt oder Stress macht.'
   },
   {
-    id: 2, name: '2 Blau · Spezialist', bg: '#009FE3', fg: '#fff',
+    id: 2, name: '2 Blau · Spezialist', bg: '#1d4ed8', fg: '#fff',
     lens: 'Nimmt Zahlen, Fakten und Metaphern gerne gnadenlos wörtlich. Seziert Logikfehler und fragt nach Belegen.'
   },
   {
@@ -209,40 +215,53 @@ const WIKI_POOLS_4O = {
 };
 let wikiCache4O = [];
 
+const EAR_AXES = [
+  { key: 'sache', label: '1. Sachebene (4 ↔ 5)', leftPole: '4 Schwarz: realistisch', leftExtreme: 'veraltet', rightPole: '5 Weiss: visionär', rightExtreme: 'utopisch', color: '#64748b' },
+  { key: 'selbst', label: '2. Selbstkundgebung (3 ↔ 6)', leftPole: '3 Magenta: egozentrisch', leftExtreme: 'egoistisch', rightPole: '6 Grün: gemeinschaftlich', rightExtreme: 'opportunistisch', color: '#D946EF' },
+  { key: 'bez', label: '3. Beziehungshinweis (2 ↔ 7)', leftPole: '2 Blau: symbiotisch', leftExtreme: 'klammernd', rightPole: '7 Gelb: freiheitlich', rightExtreme: 'unverbindlich', color: '#1d4ed8' },
+  { key: 'appell', label: '4. Appell (1 ↔ 8)', leftPole: '1 Rot: bittend', leftExtreme: 'flehend', rightPole: '8 Cyan: fordernd', rightExtreme: 'herrisch', color: '#06B6D4' }
+];
+
+function describeScale(axis, val) {
+  const v = Number(val);
+  if (v <= 15) return `Extrem ${axis.leftExtreme} (${axis.leftPole})`;
+  if (v <= 38) return `Tendenz ${axis.leftPole}`;
+  if (v >= 85) return `Extrem ${axis.rightExtreme} (${axis.rightPole})`;
+  if (v >= 62) return `Tendenz ${axis.rightPole}`;
+  return 'Ausgewogene Mitte (9)';
+}
+
 function renderPrismSvg() {
   const svg = document.getElementById('prismSvg');
   const activePole = POLES.find(p => p.id === state.poleId) || POLES[1];
   svg.innerHTML = `
     <circle cx="190" cy="140" r="134" fill="#94a3b8"/>
     <text x="58" y="42" fill="#0f172a" font-size="14" font-weight="800">SENDER</text>
-    <text x="58" y="56" fill="#1e293b" font-size="8.5">Fakten · Persönlichkeit · Beziehung · Appell</text>
+    <text x="58" y="56" fill="#1e293b" font-size="8.5">4 Ebenen · 8 Pol-Skalen</text>
 
-    <!-- Linker & rechter Trichter -->
     <polygon points="18,140 82,102 82,178" fill="#f8fafc"/>
     <polygon points="24,140 36,133 36,147" fill="#64748b"/>
     <polygon points="362,140 298,102 298,178" fill="#f8fafc"/>
     <polygon points="354,140 342,133 342,147" fill="${activePole.bg}"/>
 
-    <!-- 4 Ebenen-Balken nach Original-Grafik -->
-    <rect x="82" y="102" width="216" height="19" fill="#0f172a"/>
-    <text x="172" y="115" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="700">Sachebene</text>
+    <rect x="82" y="102" width="216" height="19" fill="#1e293b"/>
+    <text x="172" y="115" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">Sachebene (4 ↔ 5)</text>
 
-    <rect x="82" y="121" width="216" height="19" fill="#E30613"/>
-    <text x="172" y="134" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="700">Selbstkundgebung</text>
+    <rect x="82" y="121" width="216" height="19" fill="#D946EF"/>
+    <text x="172" y="134" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">Selbstkundgebung (3 ↔ 6)</text>
 
-    <rect x="82" y="140" width="216" height="19" fill="#1E1B4B"/>
-    <text x="172" y="153" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="700">Beziehungshinweis</text>
+    <rect x="82" y="140" width="216" height="19" fill="#1d4ed8"/>
+    <text x="172" y="153" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">Beziehungshinweis (2 ↔ 7)</text>
 
-    <rect x="82" y="159" width="216" height="19" fill="#009FE3"/>
-    <text x="172" y="172" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="700">Appell</text>
+    <rect x="82" y="159" width="216" height="19" fill="#06B6D4"/>
+    <text x="172" y="172" text-anchor="middle" fill="#052e16" font-size="10" font-weight="700">Appell (1 ↔ 8)</text>
 
-    <!-- Vertikaler Bewertungs-Balken -->
-    <rect x="228" y="102" width="24" height="76" fill="#0284c7" stroke="#fff" stroke-width="1"/>
-    <text x="244" y="140" text-anchor="middle" fill="#fff" font-size="9.5" font-weight="800" transform="rotate(-90 244 140)">Bewertung</text>
+    <rect x="232" y="102" width="22" height="76" fill="#0284c7" stroke="#fff" stroke-width="1"/>
+    <text x="246" y="140" text-anchor="middle" fill="#fff" font-size="9" font-weight="800" transform="rotate(-90 246 140)">Bewertung</text>
 
     <text x="322" y="204" text-anchor="end" fill="#0f172a" font-size="14" font-weight="800">EMPFÄNGER</text>
     <text x="322" y="218" text-anchor="end" fill="#1e293b" font-size="8.5">Brille: ${activePole.name}</text>
-    <text x="190" y="266" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="600">P-4-Ebenen-Kommunikation nach Schulz von Thun</text>
+    <text x="190" y="266" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="600">P-4-Ebenen-Prisma · Skaliert auf allen 8 Polen</text>
   `;
 }
 const params = new URLSearchParams(window.location.search);
@@ -255,14 +274,15 @@ function cleanCH(str) { return (str || '').replace(/ß/g, 'ss'); }
 let state = {
   quote: 'Die Ampel ist übrigens grün.',
   author: 'Alltags-Klassiker (Schulz von Thun)',
-  poleId: 2,
+  poleId: 8,
   earFocus: 'balanced',
+  scales: { sache: 30, selbst: 42, bez: 35, appell: 78 },
   decoded: {
-    sache: 'Die Lichtsignalanlage zeigt aktuell die Farbe Grün.',
-    selbst: 'Der Sender hat gute Augen und offenbar Eile – oder Langeweile auf dem Beifahrersitz.',
-    beziehung: 'Der Sender traut mir offenbar nicht zu, selbst rechtzeitig auf die Ampel zu schauen.',
-    appell: 'Gib endlich Gas und fahr los!',
-    fazit: 'Durch die Spezialisten-Brille (2 Blau) wird sofort geprüft, ob die Ampel wirklich exakt im Moment der Aussage auf Grün sprang.'
+    sache: 'Die Lichtsignalanlage steht faktisch auf Grün (4 Schwarz: realistische Beobachtung).',
+    selbst: 'Ich bin der aufmerksame Co-Pilot und habe hier alles im Blick (Tendenz 3 Magenta).',
+    beziehung: 'Du brauchst offenbar meine enge Begleitung im Strassenverkehr (Tendenz 2 Blau).',
+    appell: 'Fahr jetzt sofort los – ich gebe hier das Tempo vor! (Tendenz 8 Cyan: fordernd).',
+    fazit: 'Durch die 8er-Leader-Brille wirkt dieser fordernde Appell sofort wie ein Angriff auf die eigene Autorität: «Du sagst mir nicht, was ich zu tun habe – ich bin hier am Steuer!» Was als harmloser Hinweis gemeint war, landet als Machtkampf.'
   }
 };
 
@@ -287,13 +307,20 @@ async function callWorker(system, userPrompt) {
       const raw = await res.text();
       try {
         const parsed = JSON.parse(raw);
-        return cleanCH(parsed.reply || parsed.text || parsed.content || raw);
-      } catch (_) {
+        if (parsed && parsed.error) {
+          throw new Error(parsed.error.message || 'KI-Server kurz überlastet (503)');
+        }
+        const out = parsed.reply || parsed.text || parsed.content;
+        if (!out) throw new Error('Leere KI-Antwort');
+        return cleanCH(out);
+      } catch (e) {
+        if (raw.includes('"error"')) throw e;
         return cleanCH(raw);
       }
     } catch (err) {
       clearTimeout(timer);
       lastErr = err;
+      await new Promise(r => setTimeout(r, 450 * attempt));
     }
   }
   throw lastErr || new Error('KI-Brücke nicht erreichbar');
@@ -308,43 +335,81 @@ document.getElementById('btnDecode').onclick = async () => {
   const focus = document.getElementById('earFocus').value;
   const status = document.getElementById('aiStatus');
   const btn = document.getElementById('btnDecode');
+  const origLabel = btn.textContent;
   btn.disabled = true;
+  btn.textContent = '⏳ Analysiere...';
   status.textContent = `Filtere Botschaft durch die Brille «${pole.name}»...`;
 
   const sys = `Du bist ein pointierter, humorvoller Kommunikations-Übersetzer für das 4-Ohren-Modell nach Schulz von Thun im PROTAGONISTAR-System.
-Nutze konsequent Schweizer Rechtschreibung (ss statt ß) und die Du-Form.
-Der Empfänger trägt exakt diese Persönlichkeits-Brille: ${pole.name} – ${pole.lens}
-Besonderer Ohr-Fokus: ${focus}.
-Wenn das Zitat eine Metapher enthält, soll die Brille sie typgerecht verarbeiten (z. B. nimmt Blau/Spezialist Metaphern gerne wörtlich, Weiss/Optimierer deutet sie philosophisch, Schwarz/Bewahrer prüft die Sicherheit, Rot/Geniesser das Bauchgefühl).
-Antworte AUSSCHLIESSLICH mit einem validen JSON-Objekt ohne Markdown-Backticks:
-{"sache":"","selbst":"","beziehung":"","appell":"","fazit":""}`;
+Nutze Schweizer Rechtschreibung (ss statt ß) und die Du-Form.
+Empfänger-Brille: ${pole.name} – ${pole.lens} | Ohr-Fokus: ${focus}.
+Skaliere die 4 Ebenen des Zitats (0–100, 50 = Mitte):
+- scale_sache (4 ↔ 5): 0 = realistisch/veraltet (4 Schwarz), 100 = visionär/utopisch (5 Weiss)
+- scale_selbst (3 ↔ 6): 0 = egozentrisch/egoistisch (3 Magenta), 100 = gemeinschaftlich/opportunistisch (6 Grün)
+- scale_bez (2 ↔ 7): 0 = symbiotisch/klammernd (2 Blau), 100 = freiheitlich/unverbindlich (7 Gelb)
+- scale_appell (1 ↔ 8): 0 = bittend/flehend (1 Rot), 100 = fordernd/herrisch (8 Cyan)
+WICHTIGE REGELN:
+1. Schreibe pro Feld MAXIMAL 1 kurzen, pointierten Satz (höchstens 15–18 Wörter!), damit nichts abgeschnitten wird.
+2. Zeige augenzwinkernd, wie die Empfänger-Brille reagiert (z. B. wertet eine 8 fordernde Appelle als Angriff: «Du sagst mir nicht, was ich zu tun habe!»; Blau nimmt Metaphern wörtlich).
+3. Verwende innerhalb der Texte NIEMALS doppelte Anführungszeichen ("), sondern nur « und ».
+4. Antworte AUSSCHLIESSLICH mit diesem validen JSON-Objekt:
+{"scale_sache":50,"scale_selbst":50,"scale_bez":50,"scale_appell":50,"sache":"...","selbst":"...","beziehung":"...","appell":"...","fazit":"..."}`;
 
   const prompt = `Zitat/Botschaft: «${quote}»\nQuelle/Urheber: ${author || 'unbekannt'}`;
 
   try {
     const reply = await callWorker(sys, prompt);
-    const match = reply.match(/\{[\s\S]*\}/);
-    if (!match) throw new Error('Antwortformat nicht lesbar');
-    const res = JSON.parse(match[0]);
+    const cleaned = reply.replace(/```json|```/gi, '').trim();
+    let res = null;
+    try {
+      const match = cleaned.match(/\{[\s\S]*\}/);
+      if (match) res = JSON.parse(match[0]);
+    } catch (_) {}
+    if (!res) {
+      const grab = (k) => {
+        const m = cleaned.match(new RegExp('"' + k + '"\\s*:\\s*"([^"]*)'));
+        return m ? m[1].trim() : '';
+      };
+      const grabNum = (k) => {
+        const m = cleaned.match(new RegExp('"' + k + '"\\s*:\\s*(\\d+)'));
+        return m ? Number(m[1]) : 50;
+      };
+      res = {
+        scale_sache: grabNum('scale_sache'), scale_selbst: grabNum('scale_selbst'),
+        scale_bez: grabNum('scale_bez'), scale_appell: grabNum('scale_appell'),
+        sache: grab('sache'), selbst: grab('selbst'), beziehung: grab('beziehung'),
+        appell: grab('appell'), fazit: grab('fazit')
+      };
+    }
+    const clamp = v => Math.max(0, Math.min(100, Number.isFinite(Number(v)) ? Math.round(Number(v)) : 50));
+    state.scales = {
+      sache: clamp(res.scale_sache),
+      selbst: clamp(res.scale_selbst),
+      bez: clamp(res.scale_bez),
+      appell: clamp(res.scale_appell)
+    };
     state.decoded = {
-      sache: cleanCH(res.sache || ''),
-      selbst: cleanCH(res.selbst || ''),
-      beziehung: cleanCH(res.beziehung || ''),
-      appell: cleanCH(res.appell || ''),
+      sache: cleanCH(res.sache || 'Keine Angabe'),
+      selbst: cleanCH(res.selbst || 'Keine Angabe'),
+      beziehung: cleanCH(res.beziehung || 'Keine Angabe'),
+      appell: cleanCH(res.appell || 'Keine Angabe'),
       fazit: cleanCH(res.fazit || '')
     };
-    status.textContent = 'Aufschlüsselung aktualisiert.';
+    status.textContent = '✓ Aufschlüsselung & 8-Pol-Skalierung aktualisiert.';
     render();
   } catch (e) {
-    status.textContent = 'Fehler bei KI-Abfrage: ' + e.message;
+    status.textContent = 'Bitte nochmals klicken (' + e.message + ')';
   } finally {
     btn.disabled = false;
+    btn.textContent = origLabel;
   }
 };
 function init() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (saved && saved.decoded) state = { ...state, ...saved };
+    if (saved && saved.decoded) {
+      state = { ...state, ...saved, scales: { ...state.scales, ...(saved.scales || {}) } };
+    }
   } catch (e) {}
 
   document.getElementById('quoteInput').value = state.quote;
@@ -358,10 +423,10 @@ function buildSummary() {
   const src = state.author ? ` (${state.author})` : '';
   return [
     `4-Ohren-Filter [${pole.name}]: «${state.quote}»${src}`,
-    `• Sachebene: ${state.decoded.sache}`,
-    `• Selbstkundgebung: ${state.decoded.selbst}`,
-    `• Beziehungshinweis: ${state.decoded.beziehung}`,
-    `• Appell: ${state.decoded.appell}`,
+    `• Sachebene [${describeScale(EAR_AXES[0], state.scales.sache)}]: ${state.decoded.sache}`,
+    `• Selbstkundgebung [${describeScale(EAR_AXES[1], state.scales.selbst)}]: ${state.decoded.selbst}`,
+    `• Beziehungshinweis [${describeScale(EAR_AXES[2], state.scales.bez)}]: ${state.decoded.beziehung}`,
+    `• Appell [${describeScale(EAR_AXES[3], state.scales.appell)}]: ${state.decoded.appell}`,
     `• Fazit: ${state.decoded.fazit}`
   ].join('\n');
 }
@@ -388,16 +453,27 @@ function render() {
   const activePole = POLES.find(p => p.id === state.poleId) || POLES[0];
   document.getElementById('polePersonaDesc').textContent = `Hör-Brille (${activePole.name}): ${activePole.lens}`;
 
+  const axisBox = document.getElementById('axisControls');
+  axisBox.innerHTML = EAR_AXES.map(ax => {
+    const val = state.scales[ax.key] ?? 50;
+    return `<div class="axis-row"><div class="axis-hdr"><span>${ax.label}</span><span style="color:#38bdf8">${describeScale(ax, val)}</span></div><input type="range" min="0" max="100" value="${val}" data-ax="${ax.key}"><div class="axis-labels"><span>← ${ax.leftPole} (${ax.leftExtreme})</span><span>(${ax.rightExtreme}) ${ax.rightPole} →</span></div></div>`;
+  }).join('');
+
+  axisBox.querySelectorAll('input[data-ax]').forEach(inp => {
+    inp.oninput = (e) => { state.scales[e.target.dataset.ax] = Number(e.target.value); render(); };
+  });
+
   const ears = [
-    { cls: 'ear-sache', title: '1. Sachebene (Fakten & Logik)', text: state.decoded.sache },
-    { cls: 'ear-selbst', title: '2. Selbstkundgebung (Ich-Botschaft)', text: state.decoded.selbst },
-    { cls: 'ear-bez', title: '3. Beziehungshinweis (Du & Wir)', text: state.decoded.beziehung },
-    { cls: 'ear-appell', title: '4. Appell (Aufforderung & Wunsch)', text: state.decoded.appell }
+    { cls: 'ear-sache', title: '1. Sachebene (4 ↔ 5)', badge: describeScale(EAR_AXES[0], state.scales.sache), text: state.decoded.sache },
+    { cls: 'ear-selbst', title: '2. Selbstkundgebung (3 ↔ 6)', badge: describeScale(EAR_AXES[1], state.scales.selbst), text: state.decoded.selbst },
+    { cls: 'ear-bez', title: '3. Beziehungshinweis (2 ↔ 7)', badge: describeScale(EAR_AXES[2], state.scales.bez), text: state.decoded.beziehung },
+    { cls: 'ear-appell', title: '4. Appell (1 ↔ 8)', badge: describeScale(EAR_AXES[3], state.scales.appell), text: state.decoded.appell }
   ];
 
   document.getElementById('earsContainer').innerHTML = ears.map(e => `
     <div class="ear-card ${e.cls}">
       <div class="ear-title">${e.title}</div>
+      <div><span class="ear-axis-badge">${e.badge}</span></div>
       <div class="ear-text">${e.text || '–'}</div>
     </div>
   `).join('');
@@ -472,15 +548,7 @@ document.getElementById('btnCopy').onclick = () => {
   document.getElementById('saveStatus').textContent = 'Ergebnis kopiert!';
 };
 
-document.getElementById('btnToRT').onclick = () => {
-  save();
-  const rtParams = new URLSearchParams();
-  rtParams.set('back', 'pro-4-ohren.html');
-  if (params.get('profile')) rtParams.set('profile', params.get('profile'));
-  if (params.get('opp')) rtParams.set('opp', params.get('opp'));
-  rtParams.set('goal', buildSummary().slice(0, 1400));
-  window.location.href = 'reflecting-team.html?' + rtParams.toString();
-};
+
 
 init();
 </script>
