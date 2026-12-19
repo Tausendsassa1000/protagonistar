@@ -175,6 +175,18 @@ lvlSel.value=curLvl;
       document.getElementById('profileClrB').style.display='inline-flex';
     }
   }
+  const pSp=+qs.get('sp'),pFl=+qs.get('fl');
+  if(pSp>=1&&pSp<=8){
+    curSec=pSp;secSel.value=curSec;setPoleView(pSp);
+    if(pFl>=0&&pFl<=19){curLvl=pFl;lvlSel.value=curLvl;}
+    if(qs.get('focus')==='1'){sliceOnly=true;document.getElementById('sliceB').classList.add('on');}
+    if(qs.has('c')&&qs.has('m')&&qs.has('y')){
+      const tc=+qs.get('c'),tm=+qs.get('m'),ty=+qs.get('y');
+      let bestP=null,bd=1e9;
+      parts.forEach(p=>{if(p.sp===pSp&&p.fl===curLvl&&p.topCard){const d=Math.abs(p.cmy.c-tc)+Math.abs(p.cmy.m-tm)+Math.abs(p.cmy.y-ty);if(d<bd){bd=d;bestP=p;}}});
+      if(bestP)selId=bestP.id;
+    }
+  }
 })();
 
 function syncExternalLinks(){
@@ -238,11 +250,13 @@ function showDetail(p){
   const cCss='rgb('+Math.round((100-cc)*2.55)+','+Math.round((100-cm)*2.55)+','+Math.round((100-cy)*2.55)+')';
   const mainTxt=rgbMode?('RGB '+d.r+', '+d.g+', '+d.b+' ('+hexStr(d.r,d.g,d.b)+')'):('C '+d.c+'% · M '+d.m+'% · Y '+d.y+'% · K 0%');
   const compTxt=rgbMode?('Kompl. RGB '+Math.round((100-cc)*2.55)+','+Math.round((100-cm)*2.55)+','+Math.round((100-cy)*2.55)):('Kompl. C'+cc+' M'+cm+' Y'+cy+'%');
-  box.innerHTML='<div style="display:flex;gap:8px;align-items:center"><div style="width:38px;height:38px;border-radius:7px;background:'+d.css+';border:1.5px solid #fff;flex-shrink:0"></div>'
-    +'<div style="flex:1;line-height:1.35"><b>B'+p.sp+' · LEVEL '+p.fl+'</b> <button id="jmpLvl" class="tbtn" style="padding:1px 6px;font-size:10px">↔ L'+(19-p.fl)+' (∑19)</button><br><span style="color:#38bdf8;font-weight:700">'+mainTxt+'</span></div>'
-    +'<div title="'+compTxt+'" style="width:24px;height:38px;border-radius:6px;background:'+cCss+';border:1px solid #94a3b8"></div></div>'
+  box.innerHTML='<div style="display:flex;gap:10px;align-items:center"><div style="width:64px;height:54px;border-radius:8px;background:'+d.css+';border:2px solid #fff;box-shadow:0 0 12px '+d.css+';flex-shrink:0"></div>'
+    +'<div style="flex:1;line-height:1.35"><b style="font-size:13px">Pol '+p.sp+' · LEVEL '+p.fl+'</b> <button id="jmpLvl" class="tbtn" style="padding:2px 7px;font-size:10.5px">↔ L'+(19-p.fl)+' (∑19)</button><br><span style="color:#38bdf8;font-weight:700">'+mainTxt+'</span><br>'
+    +'<button id="showPosB" class="tbtn on" style="margin-top:4px;padding:3px 8px;font-size:11px">◎ Ebene & Position im Stern</button></div>'
+    +'<div title="'+compTxt+'" style="width:24px;height:54px;border-radius:6px;background:'+cCss+';border:1px solid #94a3b8"></div></div>'
     +'<div style="font-size:10.5px;color:#cbd5e1;border-top:1px solid #334155;padding-top:3px">'+compTxt+' · '+hexStr(d.r,d.g,d.b)+'</div>';
   const jb=document.getElementById('jmpLvl');if(jb)jb.onclick=()=>{curLvl=19-p.fl;lvlSel.value=curLvl;applyMode();renderCat();};
+  const spB=document.getElementById('showPosB');if(spB)spB.onclick=()=>{curSec=p.sp;secSel.value=curSec;curLvl=p.fl;lvlSel.value=curLvl;sliceOnly=true;pairMode=false;document.getElementById('sliceB').classList.add('on');document.getElementById('pairB').classList.remove('on');setPoleView(p.sp);applyMode();renderCat();};
   syncExternalLinks();
 }
 function mkCard(item,isTri){
@@ -281,7 +295,7 @@ function renderCat(){
   addL(curLvl);if(pairMode&&pLvl!==curLvl)addL(pLvl);
   list.sort((a,b)=>colKey(a)-colKey(b));
   document.getElementById('tCnt').textContent=list.length;document.getElementById('prog').textContent=built.size+' Körper';
-  if(list.length>0&&!list.some(p=>p.id===selId))selId=list.at(0).id;
+  if(list.length>0&&!list.some(p=>p.id===selId))selId=list.at(Math.floor(list.length/2)).id;
   showDetail(selId>=0?parts.at(selId):null);
   for(let s=1;s<=8;s++){
     const sub=list.filter(it=>it.sp===s);if(!sub.length)continue;
