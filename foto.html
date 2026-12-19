@@ -27,15 +27,12 @@ video,canvas{width:100%;max-height:52dvh;object-fit:contain;border-radius:10px;b
   </div>
   <div class="pkCard">
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-      <button id="camLiveB" class="tbtn on">◉ Kamera öffnen</button>
-      <button id="camSnapB" class="tbtn warn" style="display:none">● Auslösen</button>
-      <label class="tbtn" style="cursor:pointer">📁 Foto wählen<input id="camInp" type="file" accept="image/*" capture="environment" style="display:none"></label>
+      <label class="tbtn on" style="cursor:pointer">📁 Foto wählen / aufnehmen<input id="camInp" type="file" accept="image/*" style="display:none"></label>
       <button id="wbResetB" class="tbtn">↺ Weissabgleich zurücksetzen</button>
     </div>
     <div id="camStep" style="font-size:12.5px;color:#fbbf24;background:#0f172a;padding:8px 10px;border-radius:8px">
-      1. Gegenstand zusammen mit weissem Druckerpapier fotografieren → 2. Weisses Papier antippen (Weissabgleich) → 3. Zielfarbe antippen.
+      1. Foto mit Gegenstand und weissem Druckerpapier wählen → 2. Weisses Papier antippen (Weissabgleich) → 3. Zielfarbe antippen.
     </div>
-    <video id="camVid" autoplay playsinline style="display:none"></video>
     <canvas id="camCv" style="cursor:crosshair"></canvas>
     <div id="camRes"></div>
   </div>
@@ -64,22 +61,32 @@ let backParam='';
   document.getElementById('toRaumB').href='raum.html'+qTail;
 })();
 
-const palette=new Array();
+const poleSign=Array.of(null,{x:-1,y:-1,z:1},{x:1,y:-1,z:-1},{x:1,y:-1,z:1},{x:-1,y:-1,z:-1},{x:1,y:1,z:1},{x:-1,y:1,z:-1},{x:-1,y:1,z:1},{x:1,y:1,z:-1});
+const cmyData=p=>{
+  const sx=p.x>=0?1:-1,sy=p.y>=0?1:-1,sz=p.z>=0?1:-1,d=(p.x*sx+p.y*sy+p.z*sz)/3;
+  let qx=p.x,qy=p.y,qz=p.z;
+  if(d>1e-6){const t=d<=1/3?(1.5*d):(0.5+0.75*(d-1/3)),sc=t/d;qx=p.x*sc;qy=p.y*sc;qz=p.z*sc;}
+  const cRaw=Math.min(100,Math.max(0,(1-qz)*50)),mRaw=Math.min(100,Math.max(0,(1-qy)*50)),yRaw=Math.min(100,Math.max(0,(1-qx)*50));
+  const c=Math.round(cRaw*10)/10,m=Math.round(mRaw*10)/10,y=Math.round(yRaw*10)/10;
+  const r=Math.round((100-cRaw)*2.55),g=Math.round((100-mRaw)*2.55),b=Math.round((100-yRaw)*2.55);
+  return{c,m,y,r,g,b,css:'rgb('+r+','+g+','+b+')'};
+};
+const palette=new Array(),N=9,S=1/N;
 for(let sp=1;sp<=8;sp++){
-  const tip=tipCmy.at(sp);
-  for(let fl=1;fl<=18;fl++){
-    const t=fl/18;
-    const c=Math.round((50+(tip.c-50)*t)*10)/10,m=Math.round((50+(tip.m-50)*t)*10)/10,y=Math.round((50+(tip.y-50)*t)*10)/10;
-    const r=Math.round((100-c)*2.55),g=Math.round((100-m)*2.55),b=Math.round((100-y)*2.55);
-    palette.push({sp,fl,c,m,y,r,g,b,css:'rgb('+r+','+g+','+b+')'});
+  const s=poleSign.at(sp);
+  for(let f=N;f>=1;f--)for(let i=0;i<f;i++)for(let j=0;j<f-i;j++){
+    const k=f-1-i-j,raw=N+1-f;
+    const pts=Array.of({fl:N+1-raw,m:{x:s.x*(i+.25)*S,y:s.y*(j+.25)*S,z:s.z*(k+.25)*S}},{fl:N+raw,m:{x:s.x*(N-j-k-.25)*S,y:s.y*(N-i-k-.25)*S,z:s.z*(N-i-j-.25)*S}});
+    pts.forEach(pt=>{const cd=cmyData(pt.m);palette.push({sp,fl:pt.fl,...cd});});
   }
 }
 
-let wbGain={r:1,g:1,b:1},wbReady=false,camStream=null,camSnapData=null,camWbPt=null,camColPt=null;
-function stopCamStream(){
-  if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null;}
-  document.getElementById('camVid').style.display='none';
-  document.getElementById('camSnapB').style.display='none';
+let wbGain={r:1,g:1,b:1},wbReady=false,camSnapData=null,camWbPt=null,camColPt=null;
+function getCanvasCoords(c,e){
+  const r=c.getBoundingClientRect();
+  const s=Math.min(r.width/c.width,r.height/c.height);
+  const ox=(r.width-c.width*s)/2,oy=(r.height-c.height*s)/2;
+  return{x:Math.max(0,Math.min(c.width-1,Math.floor((e.clientX-r.left-ox)/s))),y:Math.max(0,Math.min(c.height-1,Math.floor((e.clientY-r.top-oy)/s)))};
 }
 function redrawCamMarkers(){
   const c=document.getElementById('camCv');if(!c||!camSnapData)return;
@@ -97,33 +104,12 @@ function redrawCamMarkers(){
   drawPin(camColPt,'#fbbf24','ZIEL');
 }
 
-document.getElementById('camLiveB').onclick=async()=>{
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){alert('Kamera-Direktzugriff nicht verfügbar – bitte Foto wählen.');return;}
-  try{
-    stopCamStream();
-    camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
-    const v=document.getElementById('camVid'),c=document.getElementById('camCv');
-    v.srcObject=camStream;v.style.display='block';c.style.display='none';
-    document.getElementById('camSnapB').style.display='inline-flex';
-    document.getElementById('camStep').textContent='Gegenstand zusammen mit weissem Druckerpapier ins Bild halten und „Auslösen“ drücken.';
-  }catch(err){alert('Kamera konnte nicht geöffnet werden: '+err.message);}
-};
-document.getElementById('camSnapB').onclick=()=>{
-  const v=document.getElementById('camVid'),c=document.getElementById('camCv');if(!v.videoWidth)return;
-  c.width=v.videoWidth;c.height=v.videoHeight;
-  const cx2=c.getContext('2d');cx2.drawImage(v,0,0);
-  camSnapData=cx2.getImageData(0,0,c.width,c.height);
-  stopCamStream();c.style.display='block';
-  wbReady=false;wbGain={r:1,g:1,b:1};camWbPt=null;camColPt=null;
-  document.getElementById('camStep').textContent='Schritt 1: Tippe jetzt auf das weisse Druckerpapier im Foto (Weissabgleich).';
-};
 document.getElementById('wbResetB').onclick=()=>{
   wbGain={r:1,g:1,b:1};wbReady=false;camWbPt=null;camColPt=null;redrawCamMarkers();
   document.getElementById('camStep').textContent='Schritt 1: Tippe auf das weisse Druckerpapier im Foto (Weissabgleich).';
 };
 document.getElementById('camInp').onchange=e=>{
   const f=e.target.files&&e.target.files.item(0);if(!f)return;
-  stopCamStream();
   const img=new Image();
   img.onload=()=>{
     const c=document.getElementById('camCv'),cx2=c.getContext('2d');
@@ -137,10 +123,11 @@ document.getElementById('camInp').onchange=e=>{
 };
 
 document.getElementById('camCv').onclick=e=>{
-  const c=document.getElementById('camCv'),r=c.getBoundingClientRect();if(!c.width||!camSnapData)return;
-  const x=Math.floor((e.clientX-r.left)*(c.width/r.width)),y=Math.floor((e.clientY-r.top)*(c.height/r.height));
+  const c=document.getElementById('camCv');if(!c.width||!camSnapData)return;
+  const {x,y}=getCanvasCoords(c,e);
   const cx2=c.getContext('2d');cx2.putImageData(camSnapData,0,0);
-  const px=cx2.getImageData(Math.max(0,x-3),Math.max(0,y-3),7,7).data;
+  const rad=10,x0=Math.max(0,x-rad),y0=Math.max(0,y-rad),w0=Math.min(c.width-x0,rad*2+1),h0=Math.min(c.height-y0,rad*2+1);
+  const px=cx2.getImageData(x0,y0,w0,h0).data;
   let sr=0,sg=0,sb=0,cnt=px.length/4;
   for(let i=0;i<px.length;i+=4){sr+=px.at(i);sg+=px.at(i+1);sb+=px.at(i+2);}
   sr/=cnt;sg/=cnt;sb/=cnt;
@@ -156,13 +143,14 @@ document.getElementById('camCv').onclick=e=>{
   palette.forEach(p=>{const dr=p.r-cr,dg=p.g-cg,db=p.b-cb,ds=dr*dr*0.30+dg*dg*0.59+db*db*0.11;if(ds<bd){bd=ds;best=p;}});
   const compR=Math.round(best.c*2.55),compG=Math.round(best.m*2.55),compB=Math.round(best.y*2.55);
   const bq=backParam?('&back='+encodeURIComponent(backParam)):'';
-  document.getElementById('camRes').innerHTML='<div style="display:flex;align-items:center;gap:10px;background:#0f172a;padding:9px 11px;border-radius:9px;border:1px solid #38bdf8;flex-wrap:wrap">'
-    +'<div style="display:flex;gap:4px"><span title="Gemessen" style="width:28px;height:28px;border-radius:6px;background:rgb('+cr+','+cg+','+cb+');border:1px solid #fff"></span>'
-    +'<span title="Protagonistar" style="width:28px;height:28px;border-radius:6px;background:'+best.css+';border:1px solid #fff"></span>'
-    +'<span title="Komplementär" style="width:18px;height:28px;border-radius:6px;background:rgb('+compR+','+compG+','+compB+');border:1px solid #94a3b8"></span></div>'
-    +'<div style="flex:1"><b>Treffer: Bereich '+secNames.at(best.sp)+' · LEVEL '+best.fl+'</b><br>'
-    +'<span style="color:#94a3b8">C'+best.c+' M'+best.m+' Y'+best.y+'% · RGB('+best.r+','+best.g+','+best.b+')</span></div>'
-    +'<a href="farbwelt.html?sp='+best.sp+'&fl='+best.fl+bq+'" class="tbtn on">❖ Im 3D-Stern</a>'
+  const fUrl='farbwelt.html?sp='+best.sp+'&fl='+best.fl+'&c='+best.c+'&m='+best.m+'&y='+best.y+'&focus=1'+bq;
+  document.getElementById('camRes').innerHTML='<div style="display:flex;align-items:center;gap:12px;background:#0f172a;padding:12px;border-radius:10px;border:2px solid '+best.css+';flex-wrap:wrap">'
+    +'<div style="display:flex;gap:6px;align-items:center"><span title="Gemessen" style="width:36px;height:48px;border-radius:7px;background:rgb('+cr+','+cg+','+cb+');border:1px solid #fff"></span>'
+    +'<span title="Protagonistar" style="width:68px;height:48px;border-radius:8px;background:'+best.css+';border:2px solid #fff;box-shadow:0 0 12px '+best.css+'"></span>'
+    +'<span title="Komplementär" style="width:24px;height:48px;border-radius:7px;background:rgb('+compR+','+compG+','+compB+');border:1px solid #94a3b8"></span></div>'
+    +'<div style="flex:1;min-width:190px"><b style="font-size:15px;color:#f8fafc">Pol '+secNames.at(best.sp)+' · Ebene / Level '+best.fl+'</b><br>'
+    +'<span style="color:#cbd5e1;font-size:12.5px">C'+best.c+' M'+best.m+' Y'+best.y+'% · RGB('+best.r+','+best.g+','+best.b+')</span></div>'
+    +'<a href="'+fUrl+'" class="tbtn on">❖ Ebene & Position im 3D-Stern</a>'
     +'<a href="raum.html?sp='+best.sp+'&fl='+best.fl+bq+'" class="tbtn">⌂ Im Raum testen</a></div>';
 };
 </script></body></html>
