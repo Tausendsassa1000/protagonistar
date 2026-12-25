@@ -1,31 +1,33 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>3D-Aufstellungs-Brett & Gesprächs-Sparring · PROTAGONISTAR</title>
+<script src="prota-core.js"></script>
 <meta name="description" content="Stelle innere Anteile oder Personen auf dem 3D-Systembrett auf und trainiere schwierige Berufs-, Beziehungs- oder Bewerbungsgespräche live.">
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;padding:0;height:100dvh;background:#64748b;font-family:system-ui,-apple-system,sans-serif;color:#f8fafc;overflow:hidden}
+html,body{margin:0;padding:0;height:100dvh;background:#bfbfbf;font-family:system-ui,-apple-system,sans-serif;color:#1c1917;overflow:hidden}
 #appRoot{height:100dvh;display:flex;flex-direction:column;padding:10px;gap:8px}
-.topBar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:rgba(15,23,42,0.92);border:1px solid rgba(255,255,255,0.2);border-radius:12px;padding:8px 12px}
-.tbtn{background:#334155;color:#f8fafc;border:1px solid #64748b;border-radius:8px;padding:5px 10px;font-size:12px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
-.tbtn:hover{border-color:#38bdf8;background:#1e293b}
-.tbtn.on{background:#0284c7;border-color:#38bdf8;font-weight:600}
-.tbtn.warn{background:#b45309;border-color:#f59e0b}
-.bdLayout{flex:1;min-height:0;display:grid;grid-template-columns:1fr 255px;gap:10px}
-@media(max-width:820px){.bdLayout{grid-template-columns:1fr;grid-template-rows:1fr 195px}}
-.bdMain{position:relative;background:#64748b;border:1px solid rgba(255,255,255,0.22);border-radius:12px;overflow:hidden;min-height:260px}
+.topBar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#d4d4d4;border:1px solid #8c8c8c;border-radius:12px;padding:8px 12px}
+.tbtn{background:#e4e4e4;color:#1c1917;border:1px solid #8c8c8c;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+.tbtn:hover{background:#efefef;border-color:#525252}
+.tbtn.on{background:#525252;color:#fafafa;border-color:#404040}
+.tbtn.warn{background:#dcdcdc;color:#991b1b;border-color:#dc2626}
+.bdLayout{flex:1;min-height:0;display:grid;grid-template-columns:1fr 330px;gap:10px}
+@media(max-width:820px){.bdLayout{grid-template-columns:1fr;grid-template-rows:1fr 260px}}
+.bdMain{position:relative;background:#808080;border:1px solid #8c8c8c;border-radius:12px;overflow:hidden;min-height:260px}
 #bdCv{width:100%;height:100%;display:block;border-radius:12px;touch-action:none}
+#bdTxtCv{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:12px;pointer-events:none}
 .bdHudTop{position:absolute;top:8px;left:8px;right:8px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
 .bdHudTop>*{pointer-events:auto}
 .bdHudBot{position:absolute;bottom:8px;left:8px;right:8px;display:flex;gap:6px;flex-wrap:wrap;justify-content:space-between;pointer-events:none}
 .bdHudBot>*{pointer-events:auto}
-.teamPanel{background:rgba(15,23,42,0.92);border:1px solid rgba(255,255,255,0.22);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px;overflow-y:auto;min-height:0}
-.teamCard{display:flex;align-items:center;gap:8px;background:#1e293b;border:1px solid #475569;border-radius:8px;padding:6px 8px;cursor:grab;font-size:12px}
-.teamCard:hover{border-color:#38bdf8;background:#0f172a}
-select,input[type=text],textarea{width:100%;background:#0f172a;color:#f8fafc;border:1px solid #475569;border-radius:7px;padding:6px 8px;font-size:13px;font-family:inherit}
-#sparModal,#syncModal{position:fixed;inset:0;z-index:50;background:rgba(15,23,42,0.84);display:none;align-items:center;justify-content:center;padding:12px}
-.modalBox{background:#1e293b;border:1.5px solid #38bdf8;border-radius:14px;width:100%;max-width:780px;max-height:90dvh;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
-.tabRow{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid #334155;padding-bottom:8px}
+.teamPanel{background:#d4d4d4;border:1px solid #8c8c8c;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px;overflow-y:auto;min-height:0}
+.teamCard{display:flex;align-items:center;gap:8px;background:#e4e4e4;color:#1c1917;border:1px solid #8c8c8c;border-radius:8px;padding:6px 8px;cursor:grab;font-size:12px}
+.teamCard:hover{border-color:#404040;background:#efefef}
+select,input[type=text],textarea{width:100%;background:#ebebeb;color:#1c1917;border:1px solid #8c8c8c;border-radius:7px;padding:6px 8px;font-size:13px;font-family:inherit}
+#sparModal,#syncModal{position:fixed;inset:0;z-index:50;background:rgba(28,25,23,0.68);display:none;align-items:center;justify-content:center;padding:12px}
+.modalBox{background:#dcdcdc;color:#1c1917;border:1px solid #737373;border-radius:14px;width:100%;max-width:780px;max-height:90dvh;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.tabRow{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid #8c8c8c;padding-bottom:8px}
 </style></head><body>
 <div id="appRoot">
   <div class="topBar">
@@ -33,12 +35,14 @@ select,input[type=text],textarea{width:100%;background:#0f172a;color:#f8fafc;bor
       <a id="backMainB" href="index.html" class="tbtn">⌂ Hauptmenü</a>
       <a id="toKompassB" href="kompass.html" class="tbtn">✦ PRO-Kompass</a>
       <a id="toRtB" href="reflecting-team.html" class="tbtn">◎ Reflecting Team</a>
-      <a href="https://protagonistar.ch" target="_blank" rel="noopener" class="tbtn" title="Grundlagen auf protagonistar.ch">ⓘ Grundlagen ↗</a>
-      <b style="font-size:14px;color:#38bdf8">△ 3D-Aufstellungs-Brett &amp; Sparring</b>
+      <button id="openGuideB" class="tbtn on">🧭 Geführte Aufstellung</button>
+      <b style="font-size:14px;color:#1c1917">△ 3D-Aufstellungs-Brett</b>
     </div>
     <div style="display:flex;gap:6px;flex-wrap:wrap">
-      <button id="openSyncB" class="tbtn">⇄ Sitzung teilen / Datei</button>
-      <button id="openSparB" class="tbtn on">⚡ Sparring &amp; Training</button>
+      <button id="openSyncB" class="tbtn">⇄ Teilen / Datei</button>
+      <button class="tbtn" onclick="saveBoardToCore();if(window.ProtaCore)ProtaCore.exportJSON()">↓ Stand sichern</button>
+      <a class="tbtn on" href="reflecting-team.html" onclick="saveBoardToCore()">◎ Ins Reflecting Team →</a>
+      <button id="openSparB" class="tbtn">⚡ Dialog &amp; Sparring</button>
     </div>
   </div>
   <div id="mainBoardWrap" class="bdLayout"></div>
@@ -46,6 +50,9 @@ select,input[type=text],textarea{width:100%;background:#0f172a;color:#f8fafc;bor
 <div id="sparModal"></div>
 <div id="syncModal"></div>
 <script>
+if(window.ProtaCore){
+  ProtaCore.logVisit('aufstellung','3D-Aufstellungs-Brett & Sparring');
+}
 const poleCols=Array.of('#94a3b8','#ef4444','#3b82f6','#ec4899','#18181b','#f8fafc','#22c55e','#eab308','#06b6d4');
 const proNames=Array.of('','Geniesser','Spezialist','Inszenierer','Bewahrer','Optimierer','Mitstreiter','Kreativer','Leader');
 const poleAttrs=Array.of('',
@@ -62,7 +69,8 @@ const poleAttrs=Array.of('',
 let myProfilePct=Array.of(0,55,55,55,55,55,55,55,55);
 let oppProfilePct=Array.of(0,50,50,50,50,50,50,50,50);
 let bdFigs=new Array(),bdSel=-1,bdYaw=0.45,bdPitch=0.68,bdZoom=1.0;
-let bdDragMode='none',bdLx=0,bdLy=0,bdDragOffX=0,bdDragOffZ=0,bdRaf=0;
+let bdDragMode='none',bdLx=0,bdLy=0,bdDragOffX=0,bdDragOffZ=0,bdDragY=0,bdRaf=0;
+function bdMoveFigByPx(fg,dx,dy,w,h){const p0=bdProj(0,0,0,w,h),px=bdProj(1,0,0,w,h),pz=bdProj(0,0,1,w,h),ax=px.x-p0.x,ay=px.y-p0.y,bx=pz.x-p0.x,by=pz.y-p0.y,det=ax*by-ay*bx||1,lim=15.8-0.78*(fg.scale||1);fg.x=Math.max(-lim,Math.min(lim,fg.x+(dx*by-dy*bx)/det));fg.z=Math.max(-lim,Math.min(lim,fg.z+(ax*dy-ay*dx)/det));}
 let syncSessionCode='',syncRole='host';
 
 (()=>{
@@ -80,6 +88,15 @@ let syncSessionCode='',syncRole='host';
   const qStr=passQ.toString()?'?'+passQ.toString():'';
   const kl=document.getElementById('toKompassB');if(kl)kl.href='kompass.html'+qStr;
   const rtl=document.getElementById('toRtB');if(rtl)rtl.href='reflecting-team.html'+qStr;
+  if(window.ProtaCore){
+    const st=ProtaCore.getState();
+    const src=(st.poles&&st.poles.values)?st.poles.values:(st.poles||{});
+    for(let p=1;p<=8;p++){
+      const v=Number(src[p]);
+      if(v>=1&&v<=9)myProfilePct[p]=Math.round((v/9)*100);
+      else if(v>9&&v<=100)myProfilePct[p]=Math.round(v);
+    }
+  }
   const prof=qs.get('profile');
   if(prof){
     const arr=prof.split(',').map(Number);
@@ -134,14 +151,58 @@ function teamSorted(){
   return list;
 }
 
+let bdNote='',bdSceneName='',bdGuideQs='',bdGuideAns='',bdActiveEbene=0,bdEbenenFigs={};
+const EBENEN_META=[
+  {nr:0,name:'0 Umwelt',col:'#94a3b8'},{nr:1,name:'1 Ressourcen',col:'#ef4444'},{nr:2,name:'2 Fähigkeiten',col:'#3b82f6'},
+  {nr:3,name:'3 Identität',col:'#ec4899'},{nr:4,name:'4 Werte',col:'#18181b'},{nr:5,name:'5 Ziel/Sinn',col:'#f8fafc'},
+  {nr:6,name:'6 Orientierung',col:'#22c55e'},{nr:7,name:'7 Motivation',col:'#eab308'},{nr:8,name:'8 Anspruch',col:'#06b6d4'}
+];
+const GUIDE_TEXTS={
+  rt_goal:'1. Hier wartet dein Ziel und ein mögliches Hindernis im Feld. Ziehe jene Anteile aus deinem Team am linken Rand ins Spiel, die dieses Vorhaben anpacken sollen.\n2. Welche Rolle übernimmt wer – und wer hält euch den Rücken frei?',
+  ebenen:'1. Wechsle oben zwischen Ebene 0 (Umwelt) und den 8 inneren Ebenen. Auf welcher Ebene zeigt sich das Problem am deutlichsten?\n2. Von welcher Ebene aus wird das Problem genährt – und auf welche weiteren Ebenen strahlt es aus?',
+  steps:'1. Deine Etappen warten im Feld. Ziehe aus deinem Team am linken Rand zu jeder Etappe jene Figur dazu, die diesen Abschnitt tragen soll.\n2. Wo braucht es Unterstützung durch einen zweiten Pol?',
+  partner:'1. Zwei Sichtweisen stehen sich neutral beim Thema gegenüber. Ziehe eigene Anteile vom linken Rand hinzu.\n2. Tipp: Nutze danach «⚡ Dialog & Sparring» oben, um dein Gesprächsverhalten aus verschiedenen Polen live zu erproben!',
+  parteien:'1. Drei neutrale Parteien warten im Feld. Gib ihnen über «🎨 Farbe» ihre Energie-Farbe und ziehe eigene Anteile hinzu.\n2. Tipp: Über «⚡ Dialog & Sparring» kannst du das Gespräch zwischen den Parteien direkt testen.',
+  circle:'1. Hier steht dein inneres Team im Kreis um die neutrale Mitte 9 (umgeben vom dunkelgrauen Rand der Umwelt).\n2. Welches gemeinsame Projekt möchtet ihr als Nächstes angehen – und wer tritt dafür einen Schritt vor?'
+};
+function saveBoardToCore(){
+  if(bdSceneName==='Wirkungsebenen')bdEbenenFigs[bdActiveEbene]=JSON.parse(JSON.stringify(bdFigs));
+  if(!window.ProtaCore)return;
+  ProtaCore.update(st=>{
+    st.apps.aufstellung={figs:bdFigs,scene:bdSceneName,ebene:bdActiveEbene,ebenenFigs:bdEbenenFigs,note:bdNote,guideQs:bdGuideQs,guideAns:bdGuideAns,layoutText:describeBoardLayout(),updatedAt:new Date().toISOString()};
+    if(bdNote&&!st.session.gasStart.anliegen)st.session.gasStart.anliegen=bdNote;
+  });
+}
+function loadBoardFromCore(){
+  if(!window.ProtaCore)return;
+  const a=ProtaCore.getState().apps&&ProtaCore.getState().apps.aufstellung;
+  if(a&&Array.isArray(a.figs)&&a.figs.length&&!bdFigs.length){bdFigs=a.figs;bdSceneName=a.scene||'';bdActiveEbene=a.ebene||0;bdEbenenFigs=a.ebenenFigs||{};bdNote=a.note||'';bdGuideQs=a.guideQs||GUIDE_TEXTS.circle;bdGuideAns=a.guideAns||'';}
+}
+function placeTeamLeftEdge(team){
+  team.forEach((m,i)=>{
+    const z=-10.5+(i*3.0);
+    spawnBoardFig({typ:'pro',pol:m.pol,name:m.name,col:m.col,scale:m.scale,x:-14.4,z:z,rot:Math.PI*0.5});
+  });
+}
+function switchEbene(nr){
+  if(bdSceneName==='Wirkungsebenen')bdEbenenFigs[bdActiveEbene]=JSON.parse(JSON.stringify(bdFigs));
+  bdActiveEbene=nr;bdSel=-1;
+  if(bdEbenenFigs[nr]&&bdEbenenFigs[nr].length){bdFigs=JSON.parse(JSON.stringify(bdEbenenFigs[nr]));}
+  else{
+    bdFigs=[];const team=teamSorted();
+    if(nr===0){team.forEach((m,i)=>{const a=(i/8)*6.283;spawnBoardFig({typ:'pro',pol:m.pol,name:m.name,col:m.col,scale:m.scale,x:Math.sin(a)*7.5,z:Math.cos(a)*7.5,rot:a+Math.PI});});}
+    else{spawnBoardFig({typ:'block',name:'Situation ('+EBENEN_META[nr].name+')',col:'#737373',scale:1.1,scaleW:1.5,x:0,z:0});placeTeamLeftEdge(team);}
+  }
+  saveBoardToCore();renderBoardUI();
+}
 function spawnBoardFig(opts){
   const id=Date.now()+Math.floor(Math.random()*999);
   bdFigs.push({
-    id,typ:opts.typ||'pro',pol:opts.pol||0,name:opts.name||'Vertreter',col:opts.col||'#38bdf8',
+    id,typ:opts.typ||'pro',pol:opts.pol||0,name:opts.name||'Vertreter',col:opts.col||'#737373',
     scale:opts.scale||1.0,scaleW:opts.scaleW||opts.scale||1.0,rot:opts.rot||0,
     x:opts.x!==undefined?opts.x:(Math.random()*5-2.5),z:opts.z!==undefined?opts.z:(Math.random()*5-2.5)
   });
-  bdSel=id;
+  bdSel=id;saveBoardToCore();
 }
 
 function bdProj(wx,wy,wz,w,h){
@@ -154,99 +215,119 @@ function bdProj(wx,wy,wz,w,h){
   return {x:w*0.5+rx*f,y:h*0.5-py*f,z:pz,f};
 }
 
-function bdUnprojFloor(sx,sy,w,h){
-  const sp=Math.max(0.28,Math.sin(bdPitch)),cp=Math.cos(bdPitch),dist=58;
+let bdShowLabels=true;
+function bdShade(hex,k){const c=hexToRgb01(hex);return 'rgb('+Math.min(255,Math.round(c.at(0)*255*k))+','+Math.min(255,Math.round(c.at(1)*255*k))+','+Math.min(255,Math.round(c.at(2)*255*k))+')';}
+function bdPoly(c,pts,fill,strk,lw){c.beginPath();c.moveTo(pts.at(0).x,pts.at(0).y);for(let i=1;i<pts.length;i++)c.lineTo(pts.at(i).x,pts.at(i).y);c.closePath();c.fillStyle=fill;c.fill();if(strk){c.strokeStyle=strk;c.lineWidth=lw||1;c.stroke();}}
+function bdFrust2D(c,x,y0,y1,z,rB,rT,w,h,col,strk,lw){const bP=new Array(),tP=new Array();for(let i=0;i<28;i++){const a=(i/28)*6.2832,ca=Math.cos(a),sa=Math.sin(a);bP.push(bdProj(x+ca*rB,y0,z+sa*rB,w,h));tP.push(bdProj(x+ca*rT,y1,z+sa*rT,w,h));}const pB=bdProj(x,y0,z,w,h),rxB=rB*pB.f,g=c.createLinearGradient(pB.x-rxB,pB.y,pB.x+rxB,pB.y);g.addColorStop(0,bdShade(col,1.18));g.addColorStop(0.42,col);g.addColorStop(1,bdShade(col,0.58));bdPoly(c,bP,g,strk,lw);for(let i=0;i<28;i++){const j=(i+1)%28,q=Array.of(bP.at(i),bP.at(j),tP.at(j),tP.at(i));if(((q.at(1).x-q.at(0).x)*(q.at(2).y-q.at(0).y)-(q.at(1).y-q.at(0).y)*(q.at(2).x-q.at(0).x))>0)bdPoly(c,q,g,g,0.75);}bdPoly(c,tP,bdShade(col,1.22),strk,lw);}
+
+function bdUnprojFloor(sx,sy,w,h,wy){
+  const sp=Math.max(0.28,Math.sin(bdPitch)),cp=Math.cos(bdPitch),dist=58,hY=wy||0;
   const baseF=Math.min(w,h)*0.029*bdZoom;
   const yn=(sy-h*0.5)/baseF;
-  const rz=yn/(sp+yn*(cp/dist));
-  const f=baseF*(dist/(dist-rz*cp));
+  const rz=(yn+hY*(cp-yn*(sp/dist)))/Math.max(0.04,sp+(yn*cp)/dist);
+  const pz=hY*sp+rz*cp;
+  const f=baseF*(dist/(dist-pz));
   const rx=(sx-w*0.5)/f;
   const cy0=Math.cos(bdYaw),sy0=Math.sin(bdYaw);
-  return {x:Math.max(-14.8,Math.min(14.8,rx*cy0+rz*sy0)),z:Math.max(-14.8,Math.min(14.8,-rx*sy0+rz*cy0))};
+  return {x:Math.max(-15.1,Math.min(15.1,rx*cy0+rz*sy0)),z:Math.max(-15.1,Math.min(15.1,-rx*sy0+rz*cy0))};
 }
 
-function bdRoundRectPts(half,rad,y){
-  const pts=new Array(),cOff=half-rad;
-  const corners=Array.of(Array.of(cOff,-cOff,-Math.PI*0.5),Array.of(cOff,cOff,0),Array.of(-cOff,cOff,Math.PI*0.5),Array.of(-cOff,-cOff,Math.PI));
-  corners.forEach(cn=>{
-    for(let i=0;i<=6;i++){
-      const a=cn.at(2)+(i/6)*(Math.PI*0.5);
-      pts.push({x:cn.at(0)+Math.cos(a)*rad,y,z:cn.at(1)+Math.sin(a)*rad});
+function hexToRgb01(hex){
+  let h=String(hex||'#94a3b8').trim().replace('#','');
+  if(h.length===3)h=h.charAt(0)+h.charAt(0)+h.charAt(1)+h.charAt(1)+h.charAt(2)+h.charAt(2);
+  const n=parseInt(h,16);
+  return isNaN(n)?Array.of(0.58,0.64,0.72):Array.of(((n>>16)&255)/255,((n>>8)&255)/255,(n&255)/255);
+}
+
+function bdPushTri(p,n,a,b,c){
+  const ux=b.at(0)-a.at(0),uy=b.at(1)-a.at(1),uz=b.at(2)-a.at(2);
+  const vx=c.at(0)-a.at(0),vy=c.at(1)-a.at(1),vz=c.at(2)-a.at(2);
+  let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;
+  const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;
+  p.push(a.at(0),a.at(1),a.at(2),b.at(0),b.at(1),b.at(2),c.at(0),c.at(1),c.at(2));
+  n.push(nx,ny,nz,nx,ny,nz,nx,ny,nz);
+}
+
+function bdBuildMeshes(gl){
+  const mkBuf=(pos,nrm)=>{
+    const pb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,pb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(pos),gl.STATIC_DRAW);
+    const nb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,nb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(nrm),gl.STATIC_DRAW);
+    return {pb,nb,cnt:pos.length/3};
+  };
+  const pushQ=(p,n,a,b,c,d)=>{bdPushTri(p,n,a,b,c);bdPushTri(p,n,a,c,d);};
+  const mkPlate=(half,rad,y0,y1)=>{
+    const ring=new Array(),cOff=half-rad;
+    Array.of(Array.of(cOff,-cOff,-1.5708),Array.of(cOff,cOff,0),Array.of(-cOff,cOff,1.5708),Array.of(-cOff,-cOff,3.1416)).forEach(cn=>{
+      for(let i=0;i<=8;i++){const a=cn.at(2)+(i/8)*1.5708;ring.push(Array.of(cn.at(0)+Math.cos(a)*rad,cn.at(1)+Math.sin(a)*rad));}
+    });
+    const p=new Array(),n=new Array();
+    for(let i=1;i<ring.length-1;i++){
+      bdPushTri(p,n,Array.of(ring.at(0).at(0),y1,ring.at(0).at(1)),Array.of(ring.at(i+1).at(0),y1,ring.at(i+1).at(1)),Array.of(ring.at(i).at(0),y1,ring.at(i).at(1)));
+      bdPushTri(p,n,Array.of(ring.at(0).at(0),y0,ring.at(0).at(1)),Array.of(ring.at(i).at(0),y0,ring.at(i).at(1)),Array.of(ring.at(i+1).at(0),y0,ring.at(i+1).at(1)));
     }
-  });
-  return pts;
+    for(let i=0;i<ring.length;i++){const a=ring.at(i),b=ring.at((i+1)%ring.length);pushQ(p,n,Array.of(a.at(0),y0,a.at(1)),Array.of(b.at(0),y0,b.at(1)),Array.of(b.at(0),y1,b.at(1)),Array.of(a.at(0),y1,a.at(1)));}
+    return mkBuf(p,n);
+  };
+  const mkFrust=(rB,rT)=>{
+    const p=new Array(),n=new Array(),sl=rB-rT,ln=Math.hypot(1,sl)||1,ny=sl/ln,nr=1/ln;
+    for(let i=0;i<48;i++){
+      const a0=(i/48)*6.28318,a1=((i+1)/48)*6.28318,s0=Math.sin(a0),c0=Math.cos(a0),s1=Math.sin(a1),c1=Math.cos(a1);
+      const b0=Array.of(s0*rB,0,c0*rB),b1=Array.of(s1*rB,0,c1*rB),t0=Array.of(s0*rT,1,c0*rT),t1=Array.of(s1*rT,1,c1*rT);
+      p.push(...b0,...b1,...t1,...b0,...t1,...t0);
+      n.push(s0*nr,ny,c0*nr,s1*nr,ny,c1*nr,s1*nr,ny,c1*nr,s0*nr,ny,c0*nr,s1*nr,ny,c1*nr,s0*nr,ny,c0*nr);
+      bdPushTri(p,n,Array.of(0,1,0),t0,t1);bdPushTri(p,n,Array.of(0,0,0),b1,b0);
+    }
+    return mkBuf(p,n);
+  };
+  const mkSph=()=>{
+    const p=new Array(),n=new Array();
+    for(let i=0;i<20;i++){const v0=(i/20)*3.14159,v1=((i+1)/20)*3.14159,y0=Math.cos(v0),r0=Math.sin(v0),y1=Math.cos(v1),r1=Math.sin(v1);
+      for(let j=0;j<28;j++){const u0=(j/28)*6.28318,u1=((j+1)/28)*6.28318,p00=Array.of(Math.sin(u0)*r0,y0,Math.cos(u0)*r0),p10=Array.of(Math.sin(u1)*r0,y0,Math.cos(u1)*r0),p01=Array.of(Math.sin(u0)*r1,y1,Math.cos(u0)*r1),p11=Array.of(Math.sin(u1)*r1,y1,Math.cos(u1)*r1);p.push(...p00,...p01,...p11,...p00,...p11,...p10);n.push(...p00,...p01,...p11,...p00,...p11,...p10);}}
+    return mkBuf(p,n);
+  };
+  const mkBox=()=>{const p=new Array(),n=new Array(),v=Array.of(Array.of(-0.5,0,-0.5),Array.of(0.5,0,-0.5),Array.of(0.5,0,0.5),Array.of(-0.5,0,0.5),Array.of(-0.5,1,-0.5),Array.of(0.5,1,-0.5),Array.of(0.5,1,0.5),Array.of(-0.5,1,0.5));pushQ(p,n,v.at(4),v.at(7),v.at(6),v.at(5));pushQ(p,n,v.at(0),v.at(1),v.at(2),v.at(3));pushQ(p,n,v.at(3),v.at(2),v.at(6),v.at(7));pushQ(p,n,v.at(1),v.at(0),v.at(4),v.at(5));pushQ(p,n,v.at(2),v.at(1),v.at(5),v.at(6));pushQ(p,n,v.at(0),v.at(3),v.at(7),v.at(4));return mkBuf(p,n);};
+  const mkDisc=()=>{const p=new Array(),n=new Array();for(let i=0;i<32;i++){const a0=(i/32)*6.28318,a1=((i+1)/32)*6.28318;bdPushTri(p,n,Array.of(0,0,0),Array.of(Math.sin(a0),0,Math.cos(a0)),Array.of(Math.sin(a1),0,Math.cos(a1)));}return mkBuf(p,n);};
+  return {boardOuter:mkPlate(16.0,1.45,-0.78,0),boardInner:mkPlate(13.6,1.18,0,0.03),frustum:mkFrustum(0.76,0.30),cyl:mkFrustum(0.88,0.88),sphere:mkSph(),box:mkBox(),disc:mkDisc()};
+}
+function initBoardGL(cv){
+  const gl=cv.getContext('webgl',{antialias:true,alpha:false})||cv.getContext('experimental-webgl');if(!gl)return null;
+  const vs='precision highp float;attribute vec3 aPos;attribute vec3 aNrm;uniform vec3 uP;uniform vec3 uS;uniform float uR;uniform float uY;uniform float uPi;uniform float uZ;uniform vec2 uRes;varying vec3 vN;void main(){float cr=cos(uR),sr=sin(uR);vec3 lp=aPos*uS;vec3 wp=vec3(lp.x*cr+lp.z*sr,lp.y,-lp.x*sr+lp.z*cr)+uP;vec3 ln=vec3(aNrm.x/max(0.01,uS.x),aNrm.y/max(0.01,uS.y),aNrm.z/max(0.01,uS.z));vN=normalize(vec3(ln.x*cr+ln.z*sr,ln.y,-ln.x*sr+ln.z*cr));float cy=cos(uY),sy=sin(uY),rx=wp.x*cy-wp.z*sy,rz=wp.x*sy+wp.z*cy;float cp=cos(uPi),sp=sin(uPi),py=wp.y*cp-rz*sp,pz=wp.y*sp+rz*cp;float f=min(uRes.x,uRes.y)*0.029*uZ*(58.0/(58.0-pz));gl_Position=vec4((rx*f)/(uRes.x*0.5),(py*f)/(uRes.y*0.5),clamp(pz/45.0,-0.98,0.98),1.0);}';
+  const fs='precision mediump float;varying vec3 vN;uniform vec3 uC;uniform float uU;uniform float uSel;void main(){vec3 n=normalize(vN);float d=max(dot(n,normalize(vec3(0.45,0.82,0.35))),0.0)*0.68+max(dot(n,normalize(vec3(-0.55,0.40,-0.65))),0.0)*0.22;float rim=pow(1.0-max(dot(n,vec3(0.0,0.6,0.8)),0.0),2.5)*0.12;vec3 col=mix(uC*(0.38+d)+vec3(rim),uC,uU);if(uSel>0.5)col=mix(col,vec3(0.98,0.75,0.14),0.26);gl_FragColor=vec4(col,1.0);}';
+  const mk=(t,s)=>{const sh=gl.createShader(t);gl.shaderSource(sh,s);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(sh));return sh;};
+  const pr=gl.createProgram();gl.attachShader(pr,mk(gl.VERTEX_SHADER,vs));gl.attachShader(pr,mk(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);
+  gl.disable(gl.CULL_FACE);gl.depthFunc(gl.LEQUAL);
+  bdGlProg={pr,aPos:gl.getAttribLocation(pr,'aPos'),aNrm:gl.getAttribLocation(pr,'aNrm'),uP:gl.getUniformLocation(pr,'uP'),uS:gl.getUniformLocation(pr,'uS'),uR:gl.getUniformLocation(pr,'uR'),uY:gl.getUniformLocation(pr,'uY'),uPi:gl.getUniformLocation(pr,'uPi'),uZ:gl.getUniformLocation(pr,'uZ'),uRes:gl.getUniformLocation(pr,'uRes'),uC:gl.getUniformLocation(pr,'uC'),uU:gl.getUniformLocation(pr,'uU'),uSel:gl.getUniformLocation(pr,'uSel')};
+  bdGlGeo=bdBuildMeshes(gl);bdGlCtx=gl;return gl;
 }
 
-function bdShade(hexOrRgb,k){
-  let r=120,g=130,b=145;
-  if(hexOrRgb.charAt(0)==='#'){r=parseInt(hexOrRgb.slice(1,3),16);g=parseInt(hexOrRgb.slice(3,5),16);b=parseInt(hexOrRgb.slice(5,7),16);}
-  else{const m=hexOrRgb.match(/\d+/g);if(m){r=+m.at(0);g=+m.at(1);b=+m.at(2);}}
-  return 'rgb('+Math.min(255,Math.round(r*k))+','+Math.min(255,Math.round(g*k))+','+Math.min(255,Math.round(b*k))+')';
+function bdDrawMesh(gl,m,pos,sc,rot,col,unlit,sel){
+  const p=bdGlProg;gl.bindBuffer(gl.ARRAY_BUFFER,m.pb);gl.enableVertexAttribArray(p.aPos);gl.vertexAttribPointer(p.aPos,3,gl.FLOAT,false,0,0);
+  gl.bindBuffer(gl.ARRAY_BUFFER,m.nb);gl.enableVertexAttribArray(p.aNrm);gl.vertexAttribPointer(p.aNrm,3,gl.FLOAT,false,0,0);
+  gl.uniform3f(p.uP,pos.at(0),pos.at(1),pos.at(2));gl.uniform3f(p.uS,sc.at(0),sc.at(1),sc.at(2));gl.uniform1f(p.uR,rot);
+  gl.uniform3f(p.uC,col.at(0),col.at(1),col.at(2));gl.uniform1f(p.uU,unlit?1:0);gl.uniform1f(p.uSel,sel?1:0);
+  gl.drawArrays(gl.TRIANGLES,0,m.cnt);
 }
-
-function drawBoardPoly(c,pts,fill,stroke,lw){
-  c.beginPath();c.moveTo(pts.at(0).x,pts.at(0).y);
-  for(let i=1;i<pts.length;i++)c.lineTo(pts.at(i).x,pts.at(i).y);
-  c.closePath();c.fillStyle=fill;c.fill();
-  if(stroke){c.strokeStyle=stroke;c.lineWidth=lw||1.1;c.stroke();}
-}
-
 function drawBoardLoop(){
-  const cv2=document.getElementById('bdCv');
-  if(!cv2){bdRaf=0;return;}
-  bdRaf=requestAnimationFrame(drawBoardLoop);
-  const w=cv2.width=cv2.clientWidth||560,h=cv2.height=cv2.clientHeight||420,c=cv2.getContext('2d');
-  c.fillStyle='rgb(128,128,128)';c.fillRect(0,0,w,h);c.lineJoin='round';
-  const R=16,RIN=13.6,TH=-0.75,RAD=1.45;
-  const top3=bdRoundRectPts(R,RAD,0),bot3=bdRoundRectPts(R,RAD,TH),in3=bdRoundRectPts(RIN,RAD*0.82,0.02);
-  const tC=top3.map(p=>bdProj(p.x,p.y,p.z,w,h)),bC=bot3.map(p=>bdProj(p.x,p.y,p.z,w,h));
-  const sides=new Array();
-  for(let s=0;s<tC.length;s++){
-    const sn=(s+1)%tC.length,quad=Array.of(tC.at(s),tC.at(sn),bC.at(sn),bC.at(s));
-    const sh=0.62+0.18*Math.cos((s/tC.length)*6.283-bdYaw),vCol=Math.round(92*sh);
-    sides.push({quad,zAvg:(tC.at(s).z+tC.at(sn).z)*0.5,col:'rgb('+vCol+','+(vCol+7)+','+(vCol+16)+')'});
-  }
-  sides.sort((a,b)=>a.zAvg-b.zAvg);
-  sides.forEach(sd=>drawBoardPoly(c,sd.quad,sd.col,null,0));
-  drawBoardPoly(c,tC,'#526074',null,0);
-  drawBoardPoly(c,in3.map(p=>bdProj(p.x,p.y,p.z,w,h)),'#a4b1c2',null,0);
-  const sorted=bdFigs.slice().sort((a,b)=>bdProj(a.x,0,a.z,w,h).z-bdProj(b.x,0,b.z,w,h).z);
-  sorted.forEach(fg=>{
-    const sc=fg.scale||1,scW=fg.scaleW||sc,p0=bdProj(fg.x,0.04,fg.z,w,h);
-    const isSel=(fg.id===bdSel),strk=isSel?'#fbbf24':'rgba(255,255,255,0.45)',lw=isSel?2.0:0.65;
-    c.save();
-    if(fg.typ==='block'){
-      const hw=0.85*scW,hh=2.5*sc,c0=Math.cos(fg.rot),s0=Math.sin(fg.rot);
-      const rotP=(dx,dy,dz)=>bdProj(fg.x+dx*c0-dz*s0,dy,fg.z+dx*s0+dz*c0,w,h);
-      const b0=rotP(-hw,0.04,-hw),b1=rotP(hw,0.04,-hw),b2=rotP(hw,0.04,hw),b3=rotP(-hw,0.04,hw);
-      const u0=rotP(-hw,hh,-hw),u1=rotP(hw,hh,-hw),u2=rotP(hw,hh,hw),u3=rotP(-hw,hh,hw);
-      Array.of({q:Array.of(b0,b1,u1,u0),c:'#64748b',z:(b0.z+b1.z)*0.5},{q:Array.of(b1,b2,u2,u1),c:'#475569',z:(b1.z+b2.z)*0.5},{q:Array.of(b2,b3,u3,u2),c:'#58677c',z:(b2.z+b3.z)*0.5},{q:Array.of(b3,b0,u0,u3),c:'#3e4c5e',z:(b3.z+b0.z)*0.5}).sort((a,b)=>a.z-b.z).slice(2).forEach(it=>drawBoardPoly(c,it.q,it.c,strk,lw));
-      drawBoardPoly(c,Array.of(u0,u1,u2,u3),'#94a3b8',strk,lw);
-      const lblP=bdProj(fg.x,hh+0.55,fg.z,w,h);c.fillStyle='#f8fafc';c.font='600 10.5px sans-serif';c.textAlign='center';c.fillText(fg.name,lblP.x,lblP.y);
-    }else if(fg.typ==='cyl'){
-      const hh=2.6*sc,rad=Math.max(6,0.88*scW*p0.f),pTop=bdProj(fg.x,hh,fg.z,w,h),ry=rad*Math.max(0.28,Math.sin(bdPitch));
-      const grd=c.createLinearGradient(p0.x-rad,p0.y,p0.x+rad,p0.y);grd.addColorStop(0,'#94a3b8');grd.addColorStop(0.35,'#78879b');grd.addColorStop(1,'#475569');
-      c.fillStyle=grd;c.strokeStyle=strk;c.lineWidth=lw;c.beginPath();c.ellipse(p0.x,p0.y,rad,ry,0,0,Math.PI);c.lineTo(pTop.x-rad,pTop.y);c.ellipse(pTop.x,pTop.y,rad,ry,0,Math.PI,0,true);c.closePath();c.fill();c.stroke();
-      c.fillStyle='#cbd5e1';c.beginPath();c.ellipse(pTop.x,pTop.y,rad,ry,0,0,6.28);c.fill();c.stroke();
-      c.fillStyle='#f8fafc';c.font='600 10.5px sans-serif';c.textAlign='center';c.fillText(fg.name,pTop.x,pTop.y-ry-4);
-    }else{
-      const rB=0.78*sc,rT=0.30*sc,hF=2.55*sc,bPts=new Array(),tPts=new Array();
-      for(let k=0;k<3;k++){const ang=fg.rot+k*2.0944,ca=Math.sin(ang),sa=Math.cos(ang);bPts.push(bdProj(fg.x+ca*rB,0.04,fg.z+sa*rB,w,h));tPts.push(bdProj(fg.x+ca*rT,hF,fg.z+sa*rT,w,h));}
-      const nose=bdProj(fg.x+Math.sin(fg.rot)*(rB+0.44*sc),0.06,fg.z+Math.cos(fg.rot)*(rB+0.44*sc),w,h);
-      c.strokeStyle=isSel?'#fbbf24':'rgba(255,255,255,0.85)';c.lineWidth=2;c.beginPath();c.moveTo(bPts.at(0).x,bPts.at(0).y);c.lineTo(nose.x,nose.y);c.stroke();
-      const sCols=Array.of(bdShade(fg.col,1.06),bdShade(fg.col,0.84),bdShade(fg.col,0.66)),f3=new Array();
-      for(let k=0;k<3;k++){const kn=(k+1)%3,quad=Array.of(bPts.at(k),bPts.at(kn),tPts.at(kn),tPts.at(k));f3.push({q:quad,c:sCols.at(k),z:(bPts.at(k).z+bPts.at(kn).z)*0.5});}
-      f3.sort((a,b)=>a.z-b.z);f3.slice(1).forEach(it=>drawBoardPoly(c,it.q,it.c,strk,lw));
-      drawBoardPoly(c,tPts,bdShade(fg.col,1.16),strk,lw);
-      const headY=hF+0.42*sc,headP=bdProj(fg.x,headY,fg.z,w,h),rH=Math.max(4.5,0.34*sc*p0.f);
-      const hg=c.createRadialGradient(headP.x-rH*0.32,headP.y-rH*0.35,rH*0.1,headP.x,headP.y,rH);
-      hg.addColorStop(0,bdShade(fg.col,1.32));hg.addColorStop(0.55,fg.col);hg.addColorStop(1,bdShade(fg.col,0.58));
-      c.fillStyle=hg;c.strokeStyle=strk;c.lineWidth=lw;c.beginPath();c.arc(headP.x,headP.y,rH,0,6.28);c.fill();c.stroke();
-      c.fillStyle='#f8fafc';c.font='600 10.5px sans-serif';c.textAlign='center';c.fillText(fg.name,headP.x,headP.y-rH-4);
-    }
-    c.restore();
-  });
+  const cv2=document.getElementById('bdCv'),txtCv=document.getElementById('bdTxtCv');if(!cv2||!txtCv){bdRaf=0;return;}
+  bdRaf=requestAnimationFrame(drawBoardLoop);const dpr=Math.min(2,window.devicePixelRatio||1),cw=cv2.clientWidth||560,ch=cv2.clientHeight||420,pw=Math.round(cw*dpr),ph=Math.round(ch*dpr);
+  if(cv2.width!==pw||cv2.height!==ph){cv2.width=pw;cv2.height=ph;}if(txtCv.width!==pw||txtCv.height!==ph){txtCv.width=pw;txtCv.height=ph;}
+  const w=cv2.width=cv2.clientWidth||560,h=cv2.height=cv2.clientHeight||420,c=cv2.getContext('2d');c.fillStyle='#808080';c.fillRect(0,0,w,h);c.lineJoin='round';
+  const mkR=(R,rd,y)=>{const pts=new Array(),o=R-rd;Array.of(Array.of(o,-o,-1.5708),Array.of(o,o,0),Array.of(-o,o,1.5708),Array.of(-o,-o,3.1416)).forEach(cn=>{for(let i=0;i<=6;i++){const a=cn.at(2)+(i/6)*1.5708;pts.push(bdProj(cn.at(0)+Math.cos(a)*rd,y,cn.at(1)+Math.sin(a)*rd,w,h));}});return pts;};
+  const tC=mkR(16,1.45,0),bC=mkR(16,1.45,-0.75),inC=mkR(13.6,1.18,0.02),sd=new Array();
+  for(let s=0;s<tC.length;s++){const sn=(s+1)%tC.length,v=Math.round(92*(0.62+0.18*Math.cos((s/tC.length)*6.283-bdYaw)));sd.push({q:Array.of(tC.at(s),tC.at(sn),bC.at(sn),bC.at(s)),z:(tC.at(s).z+tC.at(sn).z)*0.5,c:'rgb('+v+','+(v+7)+','+(v+16)+')'});}
+  const ebTint=['#a4b1c2','#c79a9a','#96acc7','#c49bb3','#8c8f96','#d8dee6','#95bda3','#c9bf93','#90bcc4'];
+  const innerCol=(bdSceneName==='Wirkungsebenen')?(ebTint[bdActiveEbene]||'#a4b1c2'):'#a4b1c2';
+  sd.sort((a,b)=>a.z-b.z).forEach(it=>bdPoly(c,it.q,it.c,null,0));bdPoly(c,tC,'#526074',null,0);bdPoly(c,inC,innerCol,null,0);
+  c.save();c.beginPath();c.moveTo(tC.at(0).x,tC.at(0).y);for(let i=1;i<tC.length;i++)c.lineTo(tC.at(i).x,tC.at(i).y);c.closePath();c.clip();
+  bdFigs.forEach(fg=>{const sc=fg.scale||1,scW=fg.scaleW||sc;c.fillStyle='rgba(15,23,42,0.22)';if(fg.typ==='block'){const hw=0.90*scW,c0=Math.cos(fg.rot),s0=Math.sin(fg.rot),ox=fg.x-0.35*sc,oz=fg.z-0.25*sc,sp=(dx,dz)=>bdProj(ox+dx*c0-dz*s0,0.03,oz+dx*s0+dz*c0,w,h);bdPoly(c,Array.of(sp(-hw,-hw),sp(hw,-hw),sp(hw,hw),sp(-hw,hw)),'rgba(15,23,42,0.22)',null,0);}else{const pS=bdProj(fg.x-0.35*sc,0.03,fg.z-0.25*sc,w,h);c.beginPath();c.ellipse(pS.x,pS.y,0.92*(fg.typ==='pro'?sc:scW)*pS.f,0.92*(fg.typ==='pro'?sc:scW)*pS.f*Math.max(0.24,Math.sin(bdPitch)),0,0,6.2832);c.fill();}});c.restore();
+  bdFigs.slice().sort((a,b)=>bdProj(a.x,0,a.z,w,h).z-bdProj(b.x,0,b.z,w,h).z).forEach(fg=>{const sc=fg.scale||1,scW=fg.scaleW||sc,isSel=(fg.id===bdSel),strk=isSel?'#fbbf24':'rgba(255,255,255,0.45)',lw=isSel?2.1:0.75;
+    if(fg.typ==='block'){const bc=fg.col||'#64748b',hw=0.85*scW,hh=2.5*sc,c0=Math.cos(fg.rot),s0=Math.sin(fg.rot),rp=(dx,dy,dz)=>bdProj(fg.x+dx*c0-dz*s0,dy,fg.z+dx*s0+dz*c0,w,h);const b0=rp(-hw,0.03,-hw),b1=rp(hw,0.03,-hw),b2=rp(hw,0.03,hw),b3=rp(-hw,0.03,hw),u0=rp(-hw,hh,-hw),u1=rp(hw,hh,-hw),u2=rp(hw,hh,hw),u3=rp(-hw,hh,hw);Array.of({q:Array.of(b0,b1,u1,u0),c:bdShade(bc,0.92)},{q:Array.of(b1,b2,u2,u1),c:bdShade(bc,0.72)},{q:Array.of(b2,b3,u3,u2),c:bdShade(bc,0.82)},{q:Array.of(b3,b0,u0,u3),c:bdShade(bc,0.62)}).filter(it=>((it.q.at(1).x-it.q.at(0).x)*(it.q.at(2).y-it.q.at(0).y)-(it.q.at(1).y-it.q.at(0).y)*(it.q.at(2).x-it.q.at(0).x))>0).forEach(it=>bdPoly(c,it.q,it.c,strk,lw));bdPoly(c,Array.of(u0,u1,u2,u3),bdShade(bc,1.18),strk,lw);}
+    else if(fg.typ==='cyl')bdFrust2D(c,fg.x,0.03,2.6*sc,fg.z,0.88*scW,0.88*scW,w,h,fg.col||'#94a3b8',strk,lw);
+    else{const p0=bdProj(fg.x,0.05,fg.z,w,h),ns=bdProj(fg.x+Math.sin(fg.rot)*(1.18*sc),0.06,fg.z+Math.cos(fg.rot)*(1.18*sc),w,h);c.strokeStyle=isSel?'#fbbf24':'#f8fafc';c.lineWidth=2.2;c.beginPath();c.moveTo(p0.x,p0.y);c.lineTo(ns.x,ns.y);c.stroke();bdFrust2D(c,fg.x,0.03,2.55*sc,fg.z,0.78*sc,0.30*sc,w,h,fg.col,strk,lw);const hp=bdProj(fg.x,2.97*sc,fg.z,w,h),rH=Math.max(4.5,0.35*sc*hp.f),hg=c.createRadialGradient(hp.x-rH*0.3,hp.y-rH*0.35,rH*0.1,hp.x,hp.y,rH);hg.addColorStop(0,bdShade(fg.col,1.32));hg.addColorStop(0.55,fg.col);hg.addColorStop(1,bdShade(fg.col,0.58));c.fillStyle=hg;c.strokeStyle=strk;c.lineWidth=lw;c.beginPath();c.arc(hp.x,hp.y,rH,0,6.2832);c.fill();c.stroke();}});
+  const tc=txtCv.getContext('2d');txtCv.width=Math.round(w*dpr);txtCv.height=Math.round(h*dpr);tc.setTransform(dpr,0,0,dpr,0,0);tc.clearRect(0,0,w,h);if(!bdShowLabels)return;const fz=Math.max(9,Math.min(16,Math.round(10.5*Math.pow(bdZoom,0.65))));tc.font='600 '+fz+'px system-ui,-apple-system,sans-serif';tc.textAlign='center';tc.textBaseline='bottom';
+  bdFigs.slice().sort((a,b)=>bdProj(a.x,0,a.z,w,h).z-bdProj(b.x,0,b.z,w,h).z).forEach(fg=>{const sc=fg.scale||1,isSel=(fg.id===bdSel),topY=fg.typ==='block'?(2.5*sc+0.35):(fg.typ==='cyl'?(2.6*sc+0.35):(3.38*sc+0.25)),lp=bdProj(fg.x,topY,fg.z,w,h),tw=tc.measureText(fg.name).width+10,th=fz+5;tc.fillStyle=isSel?'rgba(180,83,9,0.88)':'rgba(15,23,42,0.72)';tc.beginPath();tc.roundRect(lp.x-tw*0.5,lp.y-th,tw,th,4);tc.fill();tc.fillStyle=isSel?'#fef3c7':'#f8fafc';tc.fillText(fg.name,lp.x,lp.y-2.5);});
 }
+
 let sparTab='work';
 let sparScen='Gehalts- & Entwicklungsgespräch',sparOppPos='Chef / Vorgesetzte/r',sparOppPol=1,sparMyPol=8;
 let relWho='Partner/in',relMood='Angespannt & distanziert',relGoal='Klärung & Verbesserung der Beziehung',relSituation='';
@@ -322,10 +403,9 @@ function openSparringModal(){
     +'<div><span style="font-size:11px;color:#94a3b8">Alltags-Szenario:</span><select id="spScenSel">'+Array.of('Gehalts- & Entwicklungsgespräch','Schwieriges Feedback / Grenze setzen','Konflikt & Verantwortung im Team','Verhandlung mit Kunde / Partner','Eigenes Alltags-Szenario').map(s=>'<option value="'+s+'"'+(s===sparScen?' selected':'')+'>'+s+'</option>').join('')+'</select></div>'
     +'<div><span style="font-size:11px;color:#94a3b8">Formale Position des Gegenübers:</span><input id="spPosInp" type="text" value="'+sparOppPos+'"/></div></div>'
     +'<div style="background:#0f172a;border-radius:9px;padding:9px;display:flex;flex-direction:column;gap:6px">'
-    +'<b style="font-size:12px;color:#fbbf24">Kurz-Check: Welche innere PRO-Rolle lebt das Gegenüber (Diskrepanz zur Position)?</b>'
-    +bdMiniQuiz.map((mq,qi)=>'<div style="font-size:11.5px"><div>'+mq.q+'</div><select class="spMqSel" data-qi="'+qi+'" style="margin-top:2px;font-size:12px"><option value="0">— Einschätzen —</option>'+mq.opts.map(o=>'<option value="'+o.p+'">'+o.t+' (→ Pol '+o.p+')</option>').join('')+'</select></div>').join('')
-    +'<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:4px"><span id="spRoleRes" style="color:#38bdf8;font-weight:700;font-size:12px">Position „'+sparOppPos+'“ × Rolle Pol '+sparOppPol+' ('+proNames.at(sparOppPol)+')</span>'
-    +'<div style="display:flex;gap:6px"><select id="spMyPolSel" style="width:auto;font-size:12px">'+Array.of(1,2,3,4,5,6,7,8).map(p=>'<option value="'+p+'"'+(p===sparMyPol?' selected':'')+'>Ich als Pol '+p+' · '+proNames.at(p)+'</option>').join('')+'</select><button id="spPlacePairB" class="tbtn">◈ Aufs Brett stellen</button></div></div></div>';
+    +'<b style="font-size:12px;color:#fbbf24">Rollen-Zuordnung (Diskrepanz zwischen Position &amp; gelebtem PRO-Pol):</b>'
+    +'<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><select id="spOppPolSel" style="width:auto;font-size:12px">'+Array.of(1,2,3,4,5,6,7,8).map(p=>'<option value="'+p+'"'+(p===sparOppPol?' selected':'')+'>Gegenüber: Pol '+p+' · '+proNames.at(p)+'</option>').join('')+'</select>'
+    +'<select id="spMyPolSel" style="width:auto;font-size:12px">'+Array.of(1,2,3,4,5,6,7,8).map(p=>'<option value="'+p+'"'+(p===sparMyPol?' selected':'')+'>Ich als Pol '+p+' · '+proNames.at(p)+'</option>').join('')+'</select><button id="spPlacePairB" class="tbtn">◈ Aufs Brett stellen</button></div></div>';
 
   const relHtml='<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'
     +'<div><span style="font-size:11px;color:#94a3b8">Beziehung / Gegenüber:</span><input id="relWhoInp" type="text" value="'+relWho+'"/></div>'
@@ -347,7 +427,8 @@ function openSparringModal(){
   const boardHtml='<div style="background:#0f172a;border-radius:9px;padding:9px;font-size:12px;line-height:1.45"><b style="color:#38bdf8">Aktuelle Aufstellung auf dem 3D-Brett ('+bdFigs.length+' Elemente):</b><pre style="white-space:pre-wrap;font-family:inherit;color:#cbd5e1;margin:5px 0 0">'+describeBoardLayout()+'</pre></div>';
   const logHtml=(sparWait?'<div style="font-size:12px;color:#fbbf24;font-style:italic;padding:4px 6px">'+sparWait+'</div>':'')+sparChat.slice().reverse().map(m=>'<div style="background:'+(m.role==='user'?'#0f172a':'#1e3a5f')+';border-left:3px solid '+(m.role==='user'?'#fbbf24':'#38bdf8')+';padding:7px 9px;border-radius:7px;font-size:13px;line-height:1.45"><b>'+(m.role==='user'?'Du: ':'Gegenüber: ')+'</b>'+m.content+'</div>').join('');
   m.innerHTML='<div class="modalBox">'
-    +'<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><b style="font-size:15px;color:#38bdf8">⚡ Sparring &amp; Gesprächstraining</b><button id="closeSparB" class="tbtn">✕ Zurück zum Brett</button></div>'
+    +'<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><b style="font-size:15px;color:#1c1917">⚡ Sparring &amp; Gesprächstraining</b><button id="closeSparB" class="tbtn">✕ Zurück zum Brett</button></div>'
+    +'<div style="background:#e4e4e4;border:1px solid #8c8c8c;border-left:4px solid #525252;border-radius:8px;padding:7px 10px;font-size:12px;line-height:1.4"><b>Anleitung &amp; Beobachtung:</b> Wähle deine Rolle und dein Gegenüber. Probiere bewusst verschiedene Haltungen aus (z. B. klar &amp; direkt vs. fragend &amp; einladend) und <b>achte darauf, wie sich jede Änderung deines Verhaltens unmittelbar auf die Reaktion des Gegenübers auswirkt</b>.</div>'
     +'<div class="tabRow"><button class="tbtn '+(sparTab==='work'?'on':'')+'" data-stab="work">1. Beruf &amp; Alltag</button><button class="tbtn '+(sparTab==='rel'?'on':'')+'" data-stab="rel">2. Enge Beziehung</button><button class="tbtn '+(sparTab==='job'?'on':'')+'" data-stab="job">3. Vorstellungsgespräch</button><button class="tbtn '+(sparTab==='board'?'on':'')+'" data-stab="board">4. Brett-Aufstellung</button><button id="clearSparChatB" class="tbtn warn" style="margin-left:auto">↺ Leeren</button></div>'
     +(sparTab==='work'?workHtml:(sparTab==='rel'?relHtml:(sparTab==='job'?jobHtml:boardHtml)))
     +'<div style="display:flex;gap:7px;align-items:stretch"><textarea id="sparMsgInp" rows="3" style="resize:vertical;max-height:140px;overflow-y:auto" placeholder="Deine Aussage / Antwort (Senden mit Button oder Strg/Cmd + Enter) …"></textarea><button id="sparSendB" class="tbtn on">Senden</button></div>'
@@ -363,8 +444,8 @@ function bindSparEvents(){
   if(sparTab==='work'){
     document.getElementById('spScenSel').onchange=e=>{sparScen=e.target.value;};
     document.getElementById('spPosInp').oninput=e=>{sparOppPos=e.target.value||'Gegenüber';};
+    document.getElementById('spOppPolSel').onchange=e=>{sparOppPol=+e.target.value;};
     document.getElementById('spMyPolSel').onchange=e=>{sparMyPol=+e.target.value;};
-    m.querySelectorAll('.spMqSel').forEach(sel=>{sel.onchange=()=>{const cnt=Array.of(0,0,0,0,0,0,0,0,0);m.querySelectorAll('.spMqSel').forEach(s=>{const v=+s.value;if(v>=1&&v<=8)cnt[v]++;});let best=sparOppPol,mx=0;for(let p=1;p<=8;p++)if(cnt.at(p)>mx){mx=cnt.at(p);best=p;}sparOppPol=best;document.getElementById('spRoleRes').textContent='Position „'+sparOppPos+'“ × Rolle Pol '+best+' ('+proNames.at(best)+')';};});
     document.getElementById('spPlacePairB').onclick=()=>{bdFigs=new Array();const mySc=0.58+(myProfilePct.at(sparMyPol)/100)*0.82;spawnBoardFig({typ:'pro',pol:sparMyPol,name:'Ich ('+proNames.at(sparMyPol)+')',col:poleCols.at(sparMyPol),scale:mySc,x:-3.5,z:2.5,rot:Math.PI*0.75});spawnBoardFig({typ:'pro',pol:sparOppPol,name:sparOppPos+' ('+proNames.at(sparOppPol)+')',col:poleCols.at(sparOppPol),scale:1.15,x:3.5,z:-2.5,rot:-Math.PI*0.25});m.style.display='none';};
   }else if(sparTab==='rel'){
     document.getElementById('relWhoInp').oninput=e=>{relWho=e.target.value||'Gegenüber';};
@@ -416,29 +497,93 @@ function openSyncModal(){
   document.getElementById('dlStateB').onclick=()=>{const blob=new Blob([JSON.stringify({figs:bdFigs,myProfilePct,oppProfilePct,yaw:bdYaw,pitch:bdPitch},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='protagonistar_aufstellung.json';a.click();};
   document.getElementById('ulStateInp').onchange=e=>{const f=e.target.files&&e.target.files.item(0);if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const d=JSON.parse(rd.result);if(Array.isArray(d.figs))bdFigs=d.figs;if(Array.isArray(d.myProfilePct))myProfilePct=d.myProfilePct;if(Array.isArray(d.oppProfilePct))oppProfilePct=d.oppProfilePct;sm.style.display='none';renderBoardUI();}catch(err){alert('Datei konnte nicht gelesen werden.');}};rd.readAsText(f);};
 }
+function openGuideModal(){
+  const m=document.getElementById('sparModal');m.style.display='flex';
+  const st=window.ProtaCore?ProtaCore.getState():{};
+  const rt=st.apps&&st.apps['reflecting-team'];
+  const steps=(st.projekt&&st.projekt.stepByStep)||[];
+  m.innerHTML='<div class="modalBox" style="max-width:680px">'
+    +'<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:15px">🧭 Geführte Aufstellung – Was stellen wir auf?</b><button class="tbtn" onclick="document.getElementById(\'sparModal\').style.display=\'none\'">✕</button></div>'
+    +'<div style="font-size:12.5px;color:#44403c">Wähle eine Vorlage für den Einstieg. Deine Erkenntnisse fliessen automatisch ins Reflecting Team (und umgekehrt):</div>'
+    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'
+    +'<button class="tbtn" style="flex-direction:column;align-items:flex-start;padding:10px" onclick="applyGuideScene(\'rt_goal\')"><b>1. Ziel &amp; Hindernis (RT-Auftrag)</b><span style="font-size:11.5px;font-weight:400">'+(rt&&rt.goal?'Übernimmt Ziel & Pole aus dem RT':'Wer geht vorneweg ins Rennen? Wo steht das Hindernis?')+'</span></button>'
+    +'<button class="tbtn" style="flex-direction:column;align-items:flex-start;padding:10px" onclick="applyGuideScene(\'ebenen\')"><b>2. Wirkungsebenen &amp; Problem-Gewinn</b><span style="font-size:11.5px;font-weight:400">Auf welcher Ebene wird das Problem genährt? Wer profitiert heimlich?</span></button>'
+    +'<button class="tbtn" style="flex-direction:column;align-items:flex-start;padding:10px" onclick="applyGuideScene(\'steps\')"><b>3. Step-by-Step Etappen (Zubringer)</b><span style="font-size:11.5px;font-weight:400">'+(steps.length?steps.length+' Meilensteine laden & Pole zuordnen':'Abschnitte aufstellen & zuständige Pole dazustellen')+'</span></button>'
+    +'<button class="tbtn" style="flex-direction:column;align-items:flex-start;padding:10px" onclick="applyGuideScene(\'partner\')"><b>4. Partnerschaft &amp; Zwei Ansichten</b><span style="font-size:11.5px;font-weight:400">Zwei Perspektiven zu einem Thema bildlich gegenüberstellen</span></button>'
+    +'<button class="tbtn" style="flex-direction:column;align-items:flex-start;padding:10px" onclick="applyGuideScene(\'parteien\')"><b>5. Parteien &amp; Energie-Kontakte</b><span style="font-size:11.5px;font-weight:400">Wer steht mit wem in Kontakt und welche Energie-Farbe wirkt?</span></button>'
+    +'<button class="tbtn" style="flex-direction:column;align-items:flex-start;padding:10px" onclick="applyGuideScene(\'circle\')"><b>6. Inneres Team im Kreis (9 Mitte)</b><span style="font-size:11.5px;font-weight:400">Alle 8 inneren Anteile um die neutrale Mitte 9 versammeln</span></button>'
+    +'</div></div>';
+}
+
+function applyGuideScene(key){
+  bdFigs=[];bdSel=-1;const team=teamSorted();
+  const st=window.ProtaCore?ProtaCore.getState():{};
+  const rt=st.apps&&st.apps['reflecting-team'];
+  if(key==='rt_goal'){
+    bdSceneName='Ziel & Hindernis';
+    spawnBoardFig({typ:'cyl',name:'Ziel',col:'#737373',scale:1.25,x:6.5,z:-6.5});
+    spawnBoardFig({typ:'block',name:'Hindernis',col:'#525252',scale:1.1,scaleW:1.6,x:1.0,z:-1.0,rot:0.4});
+    placeTeamLeftEdge(team);
+  }else if(key==='ebenen'){
+    bdSceneName='Wirkungsebenen';bdEbenenFigs={};bdActiveEbene=0;
+    team.forEach((m,i)=>{const a=(i/8)*6.283;spawnBoardFig({typ:'pro',pol:m.pol,name:m.name,col:m.col,scale:m.scale,x:Math.sin(a)*7.5,z:Math.cos(a)*7.5,rot:a+Math.PI});});
+  }else if(key==='steps'){
+    bdSceneName='Step-by-Step Etappen';
+    const raw=(st.projekt&&st.projekt.stepByStep&&st.projekt.stepByStep.length)?st.projekt.stepByStep:[{titel:'Etappe 1'},{titel:'Etappe 2'},{titel:'Etappe 3'}];
+    raw.slice(0,5).forEach((s,i)=>{spawnBoardFig({typ:'cyl',name:(s.titel||s.text||('Etappe '+(i+1))).slice(0,22),col:'#737373',scale:0.95,x:-5.5+i*3.5,z:-2.5});});
+    placeTeamLeftEdge(team);
+  }else if(key==='partner'){
+    bdSceneName='Partnerschaft & Zwei Ansichten';
+    spawnBoardFig({typ:'pro',name:'Ansicht A',col:'#94a3b8',scale:1.1,x:-3.8,z:1.2,rot:Math.PI*0.5});
+    spawnBoardFig({typ:'pro',name:'Ansicht B',col:'#94a3b8',scale:1.1,x:3.8,z:1.2,rot:-Math.PI*0.5});
+    spawnBoardFig({typ:'cyl',name:'Thema',col:'#737373',scale:1.15,x:0,z:-4.5});
+    placeTeamLeftEdge(team);
+  }else if(key==='parteien'){
+    bdSceneName='Parteien & Energie-Kontakte';
+    [['Partei A',-4,-3],['Partei B',4,-3],['Partei C',0,4.5]].forEach(p=>spawnBoardFig({typ:'pro',name:p[0],col:'#94a3b8',scale:1.1,x:p[1],z:p[2],rot:Math.atan2(-p[1],-p[2])}));
+    placeTeamLeftEdge(team);
+  }else if(key==='circle'){
+    bdSceneName='Inneres Team im Kreis';
+    team.forEach((m,i)=>{const a=(i/8)*6.283;spawnBoardFig({typ:'pro',pol:m.pol,name:m.name,col:m.col,scale:m.scale,x:Math.sin(a)*7.5,z:Math.cos(a)*7.5,rot:a+Math.PI});});
+  }
+  bdGuideQs=GUIDE_TEXTS[key]||GUIDE_TEXTS.circle;bdGuideAns='';saveBoardToCore();document.getElementById('sparModal').style.display='none';renderBoardUI();
+}
+
 function renderBoardUI(){
-  const wrap=document.getElementById('mainBoardWrap'),team=teamSorted();
-  let teamHtml='<b style="font-size:12.5px;color:#38bdf8">Persönliches Team (nach Größe)</b><span style="font-size:10.5px;color:#cbd5e1">Klicken oder auf das Brett ziehen:</span>';
-  team.forEach(m=>{const hIcon=Math.round(14+m.scale*12);teamHtml+='<div class="teamCard" draggable="true" data-pol="'+m.pol+'"><span style="width:14px;height:'+hIcon+'px;border-radius:4px;background:'+m.col+';border:1px solid #fff;flex-shrink:0"></span><div style="flex:1"><b>'+m.pol+' · '+m.name+'</b><br><span style="font-size:10.5px;color:#94a3b8">'+m.prozent+'% · Faktor '+m.scale+'×</span></div><span style="color:#38bdf8;font-weight:700">+</span></div>';});
-  wrap.innerHTML='<div class="bdMain"><canvas id="bdCv"></canvas><div class="bdHudTop"><select id="bdScenSel" style="width:auto;max-width:185px;font-size:12px;padding:4px 6px"><option value="">◈ Szenario laden …</option><option value="circle">1. Inneres Team (Kreis)</option><option value="axes">2. Vier Gegenpol-Achsen</option><option value="goal">3. Ziel &amp; Hindernis</option><option value="clear">✕ Brett leeren</option></select><button id="bdAddNeuB" class="tbtn">+ Person</button><button id="bdAddBlkB" class="tbtn">+ Quader</button><button id="bdAddCylB" class="tbtn">+ Zylinder</button><button id="bdPrtB" class="tbtn">⎙ Drucken</button></div><div class="bdHudBot"><span style="background:rgba(15,23,42,0.82);padding:4px 8px;border-radius:6px;font-size:11px">Brett drehen/neigen: ziehen · Außenrand: unbeteiligte Anteile</span><div style="display:flex;gap:5px;flex-wrap:wrap"><button id="bdRotLB" class="tbtn">↺</button><button id="bdRotRB" class="tbtn">↻</button><button id="bdScUpB" class="tbtn">+ Grösse</button><button id="bdScDnB" class="tbtn">− Grösse</button><button id="bdWdUpB" class="tbtn">+ Breite</button><button id="bdWdDnB" class="tbtn">− Breite</button><button id="bdRenB" class="tbtn">✎ Name</button><button id="bdDelB" class="tbtn warn">✕</button></div></div></div><div class="teamPanel">'+teamHtml+'</div>';
+  loadBoardFromCore();
+  const wrap=document.getElementById('mainBoardWrap'),team=teamSorted();bdGlCtx=null;
+  const ebBar=(bdSceneName==='Wirkungsebenen')?'<div style="width:100%;display:flex;gap:4px;flex-wrap:wrap;margin-top:2px">'+EBENEN_META.map(e=>'<button class="tbtn '+(bdActiveEbene===e.nr?'on':'')+'" style="padding:3px 7px;font-size:11px;border-left:4px solid '+e.col+'" onclick="switchEbene('+e.nr+')">'+e.name+'</button>').join('')+'</div>':'';
+  let teamHtml='<b style="font-size:12px;color:#1c1917">Persönliches Team (8 Pole – ziehen/klicken)</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px">';
+  team.forEach(m=>{teamHtml+='<div class="teamCard" draggable="true" data-pol="'+m.pol+'" style="padding:4px 6px"><span style="width:10px;height:14px;border-radius:3px;background:'+m.col+';border:1px solid #525252;flex-shrink:0"></span><div style="flex:1;line-height:1.2"><b style="font-size:11px">'+m.pol+' '+m.name+'</b><br><span style="font-size:9.5px;color:#44403c">'+m.prozent+'%</span></div></div>';});
+  teamHtml+='</div><div style="padding-top:6px;border-top:1px solid #8c8c8c;display:flex;flex-direction:column;gap:5px">'
+    +'<b style="font-size:11.5px">Anleitung &amp; Reflexionsfragen:</b>'
+    +'<div style="background:#e4e4e4;border:1px solid #8c8c8c;border-radius:7px;padding:6px 8px;font-size:11.5px;line-height:1.42;white-space:pre-wrap;max-height:135px;overflow-y:auto">'+(bdGuideQs||GUIDE_TEXTS.circle)+'</div>'
+    +((bdSceneName.startsWith('Partnerschaft')||bdSceneName.startsWith('Parteien'))?'<button class="tbtn on" style="justify-content:center;font-size:11.5px" onclick="openSparringModal()">⚡ Verhalten jetzt im Sparring erproben →</button>':'')
+    +'<textarea rows="2" style="font-size:12px" placeholder="Deine Beobachtungen zu den Fragen …" oninput="bdGuideAns=this.value;saveBoardToCore()">'+bdGuideAns+'</textarea>'
+    +'<b style="font-size:11.5px">Erkenntnis &amp; Resultat (für gesamten Prozess):</b>'
+    +'<textarea id="bdNoteInp" rows="3" style="font-size:12px" placeholder="Was ist dein wichtigstes Resultat aus dieser Aufstellung?" oninput="bdNote=this.value;saveBoardToCore()">'+bdNote+'</textarea></div>';
+  wrap.innerHTML='<div class="bdMain"><canvas id="bdCv"></canvas><canvas id="bdTxtCv"></canvas><div class="bdHudTop"><select id="bdScenSel" style="width:auto;max-width:195px;font-size:12px;padding:4px 6px"><option value="">◈ Vorlage wählen …</option><option value="rt_goal">1. Ziel &amp; Hindernis (RT)</option><option value="ebenen">2. Wirkungsebenen (0–8)</option><option value="steps">3. Step-by-Step Etappen</option><option value="partner">4. Partnerschaft (2 Ansichten)</option><option value="parteien">5. Parteien &amp; Energie</option><option value="circle">6. Inneres Team (Kreis)</option><option value="clear">✕ Brett leeren</option></select><button id="bdAddNeuB" class="tbtn">+ Person</button><button id="bdAddBlkB" class="tbtn">+ Quader</button><button id="bdAddCylB" class="tbtn">+ Zylinder</button><button id="bdLblTogB" class="tbtn '+(bdShowLabels?'on':'')+'">🏷 Namen</button><button id="bdPrtB" class="tbtn">⎙ Drucken</button>'+ebBar+'</div><div class="bdHudBot"><span style="background:rgba(28,25,23,0.78);color:#fafafa;padding:4px 8px;border-radius:6px;font-size:11px">Brett drehen: ziehen · Linker Rand: Team bereit zum Eingreifen</span><div style="display:flex;gap:5px;flex-wrap:wrap"><button id="bdRotLB" class="tbtn">↺</button><button id="bdRotRB" class="tbtn">↻</button><button id="bdScUpB" class="tbtn">+ Grösse</button><button id="bdScDnB" class="tbtn">− Grösse</button><button id="bdWdUpB" class="tbtn">+ Breite</button><button id="bdWdDnB" class="tbtn">− Breite</button><button id="bdColB" class="tbtn">🎨 Farbe</button><button id="bdRenB" class="tbtn">✎ Name</button><button id="bdDelB" class="tbtn warn">✕</button></div></div></div><div class="teamPanel">'+teamHtml+'</div>';
   wrap.querySelectorAll('.teamCard').forEach(card=>{const pol=+card.getAttribute('data-pol'),m=team.find(x=>x.pol===pol);card.onclick=()=>{if(m)spawnBoardFig({typ:'pro',pol:m.pol,name:m.name,col:m.col,scale:m.scale});};card.ondragstart=e=>{if(e.dataTransfer)e.dataTransfer.setData('text/plain',String(pol));};});
   const cv2=document.getElementById('bdCv');
   cv2.ondragover=e=>e.preventDefault();
-  cv2.ondrop=e=>{e.preventDefault();const pol=+(e.dataTransfer?e.dataTransfer.getData('text/plain'):0),m=team.find(x=>x.pol===pol);if(!m)return;const r=cv2.getBoundingClientRect(),pt=bdUnprojFloor(e.clientX-r.left,e.clientY-r.top,cv2.width,cv2.height);spawnBoardFig({typ:'pro',pol:m.pol,name:m.name,col:m.col,scale:m.scale,x:pt.x,z:pt.z});};
+  cv2.ondrop=e=>{e.preventDefault();const pol=+(e.dataTransfer?e.dataTransfer.getData('text/plain'):0),m=team.find(x=>x.pol===pol);if(!m)return;const r=cv2.getBoundingClientRect(),pt=bdUnprojFloor(e.clientX-r.left,e.clientY-r.top,r.width,r.height);spawnBoardFig({typ:'pro',pol:m.pol,name:m.name,col:m.col,scale:m.scale,x:pt.x,z:pt.z});};
   cv2.onwheel=e=>{e.preventDefault();bdZoom=Math.max(0.6,Math.min(2.1,bdZoom-e.deltaY*0.0008));};
-  cv2.onpointerdown=e=>{const r=cv2.getBoundingClientRect(),sx=(e.clientX-r.left)*(cv2.width/r.width),sy=(e.clientY-r.top)*(cv2.height/r.height);let hit=-1,bd=34;bdFigs.forEach(fg=>{const pBase=bdProj(fg.x,0.3,fg.z,cv2.width,cv2.height),pMid=bdProj(fg.x,1.5*(fg.scale||1),fg.z,cv2.width,cv2.height);const d=Math.min(Math.hypot(pBase.x-sx,pBase.y-sy),Math.hypot(pMid.x-sx,pMid.y-sy));if(d<bd){bd=d;hit=fg.id;}});bdLx=sx;bdLy=sy;if(hit>=0){bdSel=hit;bdDragMode='fig';const fg=bdFigs.find(x=>x.id===hit),pt=bdUnprojFloor(sx,sy,cv2.width,cv2.height);bdDragOffX=fg.x-pt.x;bdDragOffZ=fg.z-pt.z;}else bdDragMode='board';cv2.setPointerCapture(e.pointerId);};
-  cv2.onpointermove=e=>{if(bdDragMode==='none')return;const r=cv2.getBoundingClientRect(),sx=(e.clientX-r.left)*(cv2.width/r.width),sy=(e.clientY-r.top)*(cv2.height/r.height);if(bdDragMode==='board'){bdYaw+=(sx-bdLx)*0.008;bdPitch=Math.max(0.32,Math.min(1.48,bdPitch+(sy-bdLy)*0.007));}else{const fg=bdFigs.find(x=>x.id===bdSel);if(fg){const pt=bdUnprojFloor(sx,sy,cv2.width,cv2.height);fg.x=Math.max(-15.5,Math.min(15.5,pt.x+bdDragOffX));fg.z=Math.max(-15.5,Math.min(15.5,pt.z+bdDragOffZ));}}bdLx=sx;bdLy=sy;};
+  cv2.onpointerdown=e=>{e.preventDefault();const r=cv2.getBoundingClientRect(),sx=e.clientX-r.left,sy=e.clientY-r.top;let hit=-1,bd=46*bdZoom,hitY=0;bdFigs.forEach(fg=>{const sc=fg.scale||1;Array.of(0.2,1.4*sc,2.6*sc).forEach(hy=>{const p=bdProj(fg.x,hy,fg.z,r.width,r.height),d=Math.hypot(p.x-sx,p.y-sy);if(d<bd){bd=d;hit=fg.id;hitY=hy;}});});bdLx=sx;bdLy=sy;if(hit>=0){bdSel=hit;bdDragMode='fig';bdDragY=hitY;const fg=bdFigs.find(x=>x.id===hit),pt=bdUnprojFloor(sx,sy,r.width,r.height,0);bdDragOffX=fg.x-pt.x;bdDragOffZ=fg.z-pt.z;}else bdDragMode='board';cv2.setPointerCapture(e.pointerId);};
+  cv2.onpointermove=e=>{if(bdDragMode==='none')return;const r=cv2.getBoundingClientRect(),sx=e.clientX-r.left,sy=e.clientY-r.top;if(bdDragMode==='board'){bdYaw+=(sx-bdLx)*0.008;bdPitch=Math.max(0.32,Math.min(1.48,bdPitch+(sy-bdLy)*0.007));}else{const fg=bdFigs.find(x=>x.id===bdSel);if(fg)bdMoveFigByPx(fg,sx-bdLx,sy-bdLy,r.width,r.height);}bdLx=sx;bdLy=sy;};
   cv2.onpointerup=e=>{bdDragMode='none';if(cv2.hasPointerCapture(e.pointerId))cv2.releasePointerCapture(e.pointerId);};
-  document.getElementById('bdScenSel').onchange=e=>{const v=e.target.value;e.target.value='';if(!v)return;bdFigs=new Array();bdSel=-1;if(v==='circle')team.forEach((m,i)=>{const a=(i/8)*6.283;spawnBoardFig({typ:'pro',pol:m.pol,name:m.name,col:m.col,scale:m.scale,x:Math.sin(a)*7.5,z:Math.cos(a)*7.5,rot:a+Math.PI});});else if(v==='axes')Array.of(Array.of(1,8,-6),Array.of(2,7,-2),Array.of(3,6,2),Array.of(4,5,6)).forEach(pr=>{const m1=team.find(x=>x.pol===pr.at(0)),m2=team.find(x=>x.pol===pr.at(1));if(m1)spawnBoardFig({typ:'pro',pol:m1.pol,name:m1.name,col:m1.col,scale:m1.scale,x:-4.5,z:pr.at(2),rot:Math.PI*0.5});if(m2)spawnBoardFig({typ:'pro',pol:m2.pol,name:m2.name,col:m2.col,scale:m2.scale,x:4.5,z:pr.at(2),rot:-Math.PI*0.5});});else if(v==='goal'){const t1=team.at(0),t2=team.at(1);if(t1)spawnBoardFig({typ:'pro',pol:t1.pol,name:t1.name,col:t1.col,scale:t1.scale,x:-5,z:4,rot:Math.PI*0.75});if(t2)spawnBoardFig({typ:'pro',pol:t2.pol,name:t2.name,col:t2.col,scale:t2.scale,x:-2,z:5,rot:Math.PI*0.85});spawnBoardFig({typ:'block',name:'Hindernis',col:'#64748b',scale:1.1,scaleW:1.6,x:0,z:0,rot:0.4});spawnBoardFig({typ:'cyl',name:'Ziel',col:'#94a3b8',scale:1.2,x:5,z:-5});}};
+  document.getElementById('bdScenSel').onchange=e=>{const v=e.target.value;e.target.value='';if(!v)return;if(v==='clear'){bdFigs=[];bdSel=-1;bdNote='';saveBoardToCore();return;}applyGuideScene(v);};
+  const gb=document.getElementById('openGuideB');if(gb)gb.onclick=openGuideModal;
   document.getElementById('bdAddNeuB').onclick=()=>{const n=prompt('Name der Person (Grauton):','Person');if(n)spawnBoardFig({typ:'pro',name:n,col:'#cbd5e1',scale:1});};
   document.getElementById('bdAddBlkB').onclick=()=>{const n=prompt('Name des Hindernisses (Quader):','Hindernis');if(n)spawnBoardFig({typ:'block',name:n,col:'#64748b',scale:1});};
   document.getElementById('bdAddCylB').onclick=()=>{const n=prompt('Name des Ziels (Zylinder):','Ziel');if(n)spawnBoardFig({typ:'cyl',name:n,col:'#94a3b8',scale:1});};
-  document.getElementById('bdRotLB').onclick=()=>{const f=bdFigs.find(x=>x.id===bdSel);if(f)f.rot-=0.35;};
-  document.getElementById('bdRotRB').onclick=()=>{const f=bdFigs.find(x=>x.id===bdSel);if(f)f.rot+=0.35;};
+  document.getElementById('bdLblTogB').onclick=()=>{bdShowLabels=!bdShowLabels;document.getElementById('bdLblTogB').classList.toggle('on',bdShowLabels);};
+  document.getElementById('bdRotLB').onclick=()=>{const f=bdFigs.find(x=>x.id===bdSel);if(f)f.rot+=0.17453;};
+  document.getElementById('bdRotRB').onclick=()=>{const f=bdFigs.find(x=>x.id===bdSel);if(f)f.rot-=0.17453;};
   document.getElementById('bdScUpB').onclick=()=>{const f=bdFigs.find(x=>x.id===bdSel);if(f){f.scale=Math.min(2.4,Math.round(f.scale*112)/100);if(f.typ==='pro')f.scaleW=f.scale;}};
   document.getElementById('bdScDnB').onclick=()=>{const f=bdFigs.find(x=>x.id===bdSel);if(f){f.scale=Math.max(0.45,Math.round(f.scale*88)/100);if(f.typ==='pro')f.scaleW=f.scale;}};
   document.getElementById('bdWdUpB').onclick=()=>{const f=bdFigs.find(x=>x.id===bdSel);if(f&&f.typ!=='pro')f.scaleW=Math.min(3.2,Math.round((f.scaleW||f.scale)*115)/100);};
   document.getElementById('bdWdDnB').onclick=()=>{const f=bdFigs.find(x=>x.id===bdSel);if(f&&f.typ!=='pro')f.scaleW=Math.max(0.45,Math.round((f.scaleW||f.scale)*86)/100);};
+  document.getElementById('bdColB').onclick=()=>{const f=bdFigs.find(x=>x.id===bdSel);if(f){const idx=poleCols.indexOf(f.col);f.col=poleCols.at((idx+1)%poleCols.length);}};
   document.getElementById('bdRenB').onclick=()=>{const f=bdFigs.find(x=>x.id===bdSel);if(f){const n=prompt('Neuer Name:',f.name);if(n)f.name=n;}};
   document.getElementById('bdDelB').onclick=()=>{bdFigs=bdFigs.filter(x=>x.id!==bdSel);bdSel=-1;};
   document.getElementById('bdPrtB').onclick=()=>window.print();
