@@ -4,35 +4,36 @@
 <meta name="description" content="Vergleiche deine Kompetenzen im Fächer-Diagramm mit konkreten Berufs-Anforderungen und erkenne Überforderung oder Reserven früh.">
 <style>
   :root {
-    --bg: #0f1117; --card: #181b24; --border: #2a2f3d; --text: #f1f5f9; --muted: #94a3b8;
+    --bg: #bfbfbf; --card: #d4d4d4; --border: #94a3b8; --text: #0f172a; --muted: #334155;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-  body { background: var(--bg); color: var(--text); line-height: 1.45; padding: 16px; max-width: 1100px; margin: 0 auto; }
+  html, body { background: var(--bg) !important; color-scheme: light; color: var(--text); }
+  body { line-height: 1.45; padding: 16px; max-width: 1100px; margin: 0 auto; }
   header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 16px; }
   h1 { font-size: 1.3rem; letter-spacing: 0.03em; }
   .sub { color: var(--muted); font-size: 0.88rem; }
   .toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
-  button, select, input[type="text"] { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-size: 0.88rem; }
+  button, select, input[type="text"] { background: #e2e8f0; color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-size: 0.88rem; }
   button { cursor: pointer; transition: 0.15s; }
-  button:hover { border-color: #64748b; }
+  button:hover { border-color: #0284c7; background: #f1f5f9; }
   button.primary { background: #10b981; border-color: #059669; color: #052e16; font-weight: 700; }
   .context-box { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-  .context-box input { flex: 1; min-width: 210px; }
+  .context-box input { flex: 1; min-width: 210px; background: #f8fafc; }
   .grid-main { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; margin-bottom: 18px; }
   .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
-  .svg-box { background: #f8fafc; border-radius: 10px; padding: 8px; display: flex; justify-content: center; align-items: center; }
+  .svg-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 8px; display: flex; justify-content: center; align-items: center; }
   .svg-box svg { width: 100%; max-width: 390px; height: auto; display: block; }
   .pole-row { border-bottom: 1px solid var(--border); padding: 10px 0; display: flex; flex-direction: column; gap: 6px; }
   .pole-row:last-child { border-bottom: none; }
   .pole-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.9rem; }
-  .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; border: 1px solid #64748b; }
+  .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; border: 1px solid #475569; }
   .sliders { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 0.82rem; color: var(--muted); }
-  .sliders input[type="range"] { width: 100%; cursor: pointer; }
+  .sliders input[type="range"] { width: 100%; cursor: pointer; accent-color: #0284c7; }
   .badge { font-size: 0.76rem; padding: 2px 8px; border-radius: 99px; font-weight: 700; }
-  .b-ok { background: #064e3b; color: #6ee7b7; }
-  .b-warn { background: #7f1d1d; color: #fca5a5; }
-  .b-under { background: #1e3a8a; color: #93c5fd; }
-  .summary-out { background: #11131a; padding: 12px; border-radius: 8px; margin: 10px 0; font-size: 0.88rem; white-space: pre-wrap; border-left: 3px solid #10b981; }
+  .b-ok { background: #a7f3d0; color: #064e3b; }
+  .b-warn { background: #fecaca; color: #7f1d1d; }
+  .b-under { background: #bfdbfe; color: #1e3a8a; }
+  .summary-out { background: #e2e8f0; color: var(--text); padding: 12px; border-radius: 8px; margin: 10px 0; font-size: 0.88rem; white-space: pre-wrap; border-left: 3px solid #10b981; }
 </style>
 </head>
 <body>
