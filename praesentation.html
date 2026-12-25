@@ -8,11 +8,11 @@ html,body{margin:0;padding:0;width:100%;height:100dvh;background:rgb(128,128,128
 #stageWrap{position:relative;width:100%;height:100dvh;display:flex;flex-direction:column;background:#1e293b;overflow:hidden}
 #cvBox{position:relative;flex:1;min-height:0;width:100%;background:rgb(128,128,128);overflow:hidden}
 canvas{width:100%;height:100%;display:block;touch-action:none}
-#startOv{position:absolute;inset:0;z-index:30;background:rgba(15,23,42,0.86);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-align:center;gap:12px}
-.tbtn{background:#334155;color:#f8fafc;border:1px solid #64748b;border-radius:8px;padding:6px 11px;font-size:12px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:5px}
-.tbtn:hover{border-color:#38bdf8;background:#1e293b}
-.tbtn.on{background:#0284c7;border-color:#38bdf8;font-weight:700}
-#filmHud{position:relative;z-index:20;display:flex;gap:5px;flex-wrap:wrap;justify-content:center;align-items:center;background:#0f172a;padding:6px 10px;border-top:1px solid rgba(255,255,255,0.18);width:100%;flex-shrink:0}
+#startOv{position:absolute;inset:0;z-index:30;background:rgba(191,191,191,0.94);color:#0f172a;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-align:center;gap:12px}
+.tbtn{background:#e2e8f0;color:#0f172a;border:1px solid #64748b;border-radius:8px;padding:6px 11px;font-size:12px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:5px}
+.tbtn:hover{border-color:#0284c7;background:#f8fafc}
+.tbtn.on{background:#0284c7;color:#ffffff;border-color:#0369a1;font-weight:700}
+#filmHud{position:relative;z-index:20;display:flex;gap:5px;flex-wrap:wrap;justify-content:center;align-items:center;background:#d4d4d4;color:#0f172a;padding:6px 10px;border-top:1px solid #94a3b8;width:100%;flex-shrink:0}
 #hudShowB{position:fixed;bottom:8px;right:10px;z-index:25;display:none;background:rgba(15,23,42,0.85);padding:4px 9px;font-size:11px;border-radius:99px}
 #sceneProg{position:absolute;top:0;left:0;height:3px;background:#38bdf8;width:0%;z-index:25;transition:width .25s linear}
 @media(max-height:460px){#filmHud{padding:4px 8px;gap:4px}.tbtn{padding:4px 8px;font-size:11px}#startOv{gap:8px;padding:10px}#startOv h1{font-size:22px}#startOv p{font-size:12.5px}}
