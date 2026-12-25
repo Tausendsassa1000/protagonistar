@@ -4,46 +4,47 @@
 <meta name="description" content="Schlüssle Alltagsbotschaften und bekannte Zitate auf allen vier Ebenen nach Schulz von Thun durch die Hör-Brille der 8 Protagonistas auf.">
 <style>
   :root {
-    --bg: #0f1117; --card: #181b24; --border: #2a2f3d; --text: #f1f5f9; --muted: #94a3b8;
+    --bg: #bfbfbf; --card: #d4d4d4; --border: #94a3b8; --text: #0f172a; --muted: #334155;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-  body { background: var(--bg); color: var(--text); line-height: 1.5; padding: 16px; max-width: 1140px; margin: 0 auto; }
+  html, body { background: var(--bg) !important; color-scheme: light; color: var(--text); }
+  body { line-height: 1.5; padding: 16px; max-width: 1140px; margin: 0 auto; }
   header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 16px; }
   h1 { font-size: 1.32rem; letter-spacing: 0.03em; }
   .sub { color: var(--muted); font-size: 0.88rem; }
   .toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
-  button, select, input[type="text"] { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-size: 0.88rem; }
+  button, select, input[type="text"] { background: #e2e8f0; color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-size: 0.88rem; }
   button { cursor: pointer; transition: 0.15s; }
-  button:hover { border-color: #64748b; }
+  button:hover { border-color: #0284c7; background: #f1f5f9; }
   button.primary { background: #10b981; border-color: #059669; color: #052e16; font-weight: 700; }
-  button.ai-btn { background: #2563eb; border-color: #3b82f6; color: #fff; font-weight: 600; }
+  button.ai-btn { background: #2563eb; border-color: #1d4ed8; color: #fff; font-weight: 600; }
   button:disabled { opacity: 0.5; cursor: not-allowed; }
   .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 18px; }
   .flow-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 16px; margin-bottom: 18px; }
-  textarea { width: 100%; min-height: 90px; background: #11131a; color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-size: 0.92rem; resize: vertical; margin: 8px 0; }
+  textarea { width: 100%; min-height: 90px; background: #f8fafc; color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-size: 0.92rem; resize: vertical; margin: 8px 0; }
   .link-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-  .ext-link { font-size: 0.78rem; color: #93c5fd; text-decoration: none; border: 1px solid #1e3a8a; background: #172554; padding: 4px 9px; border-radius: 99px; }
-  .ext-link:hover { background: #1e40af; color: #fff; }
-  .prism-wrap { background: #cbd5e1; border-radius: 12px; padding: 10px; display: flex; justify-content: center; align-items: center; }
+  .ext-link { font-size: 0.78rem; color: #1e3a8a; text-decoration: none; border: 1px solid #93c5fd; background: #dbeafe; padding: 4px 9px; border-radius: 99px; }
+  .ext-link:hover { background: #2563eb; color: #fff; }
+  .prism-wrap { background: #e2e8f0; border: 1px solid var(--border); border-radius: 12px; padding: 10px; display: flex; justify-content: center; align-items: center; }
   .prism-wrap svg { width: 100%; max-width: 360px; height: auto; display: block; }
   .pole-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
   .pill-btn { border-radius: 99px; padding: 5px 10px; font-size: 0.8rem; font-weight: 700; border: 2px solid transparent; }
-  .pill-btn.active { border-color: #fff; box-shadow: 0 0 0 2px #3b82f6; }
+  .pill-btn.active { border-color: #0f172a; box-shadow: 0 0 0 2px #0284c7; }
   .ears-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 12px; }
-  .ear-card { background: #12151e; border-radius: 10px; padding: 12px; border-left: 6px solid #64748b; display: flex; flex-direction: column; gap: 6px; }
+  .ear-card { background: #e2e8f0; border: 1px solid var(--border); border-radius: 10px; padding: 12px; border-left: 6px solid #64748b; display: flex; flex-direction: column; gap: 6px; }
   .ear-sache { border-left-color: #64748b; }
   .ear-selbst { border-left-color: #D946EF; }
   .ear-bez { border-left-color: #1d4ed8; }
   .ear-appell { border-left-color: #06B6D4; }
   .ear-title { font-weight: 800; font-size: 0.92rem; }
-  .ear-axis-badge { font-size: 0.75rem; font-weight: 700; color: #cbd5e1; background: #1e293b; padding: 3px 8px; border-radius: 6px; display: inline-block; }
-  .ear-text { font-size: 0.88rem; color: #e2e8f0; white-space: pre-wrap; }
+  .ear-axis-badge { font-size: 0.75rem; font-weight: 700; color: #0f172a; background: #cbd5e1; padding: 3px 8px; border-radius: 6px; display: inline-block; }
+  .ear-text { font-size: 0.88rem; color: #0f172a; white-space: pre-wrap; }
   .axis-box { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
-  .axis-row { background: #12151e; border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; }
+  .axis-row { background: #e2e8f0; border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; }
   .axis-hdr { display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 700; margin-bottom: 3px; }
   .axis-labels { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--muted); }
-  .axis-row input[type="range"] { width: 100%; accent-color: #38bdf8; cursor: pointer; margin: 2px 0; }
-  .summary-out { background: #11131a; padding: 12px; border-radius: 8px; margin: 10px 0; font-size: 0.88rem; white-space: pre-wrap; border-left: 3px solid #10b981; }
+  .axis-row input[type="range"] { width: 100%; accent-color: #0284c7; cursor: pointer; margin: 2px 0; }
+  .summary-out { background: #e2e8f0; color: var(--text); padding: 12px; border-radius: 8px; margin: 10px 0; font-size: 0.88rem; white-space: pre-wrap; border-left: 3px solid #10b981; }
 </style>
 </head>
 <body>
