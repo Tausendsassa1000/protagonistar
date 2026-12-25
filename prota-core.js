@@ -61,11 +61,53 @@
       { name: 'Sanität / Notruf', tel: '144', url: 'www.llv.li' }
     )}
   );
+
+  const TRAKTE = {
+    A: { id: 'A', name: 'Trakt A · Information & Grundlagen', color: '#737373', desc: 'Ankommen, Modell verstehen & Sinne öffnen.' },
+    B: { id: 'B', name: 'Trakt B · Diagnostik & Bestandsaufnahme', color: '#0891b2', desc: 'Standort, Bilanzen, Biografie & Ressourcen erheben.' },
+    C: { id: 'C', name: 'Trakt C · Therapie-, Klärungs- & Reflexions-Räume', color: '#16a34a', desc: 'Konflikte klären, Perspektiven wechseln & Rollen erproben.' },
+    D: { id: 'D', name: 'Trakt D · Projekt-Werkstatt & Umsetzung', color: '#eab308', desc: 'Berufliche & persönliche Vorhaben Schritt für Schritt planen.' },
+    L: { id: 'L', name: 'Pausen-Lounge & Spiel-Flügel', color: '#db2777', desc: 'Auflockerung, Humor & spielerische Vertiefung zwischendurch.' }
+  };
+
+  const ROOMS = {
+    'praesentation.html': { trakt: 'A', titel: 'Protagonistar Einführung', dauer: '5 Min.', zweck: 'Audiovisuelle Übersicht in das gesamte System.' },
+    'farbwelt.html': { trakt: 'A', titel: 'Farbwelt (3D-Sternoktaeder)', dauer: '10 Min.', zweck: '18 Level, 8 Farbbereiche & Komplementär-Paare erkunden.' },
+    'raum.html': { trakt: 'A', titel: 'Virtueller Farbraum (360°)', dauer: '10 Min.', zweck: 'Wandfarben & Level-Nachbarn räumlich erleben.' },
+    'foto.html': { trakt: 'A', titel: 'Kamera-Farbabgleich', dauer: '5 Min.', zweck: 'Alltagsfarben kalibrieren und einem Pol zuordnen.' },
+    'klangraum.html': { trakt: 'A', titel: '3D-Klangraum & Ambient', dauer: '10 Min.', zweck: 'Die 8 Grundtöne & Tritonus-Achsen hörend erfahren.' },
+    'pro-ernaehrung.html': { trakt: 'A', titel: '8-Pol-Ernährung & Mitte 9', dauer: '10 Min.', zweck: 'Geschmackstypen & körperlichen Ausgleich zur Mitte prüfen.' },
+    'kompass.html': { trakt: 'B', titel: 'PRO-Kompass', dauer: '10 Min.', zweck: 'Selbst- & Fremdeinschätzung der 8 Pole erheben.' },
+    'resilienz-wuerfel.html': { trakt: 'B', titel: 'Resilienz-Würfel (3D)', dauer: '10 Min.', zweck: 'Kern 9 & äussere Belastbarkeit von 1–9 skalieren.' },
+    'pro-bilanzen.html': { trakt: 'B', titel: 'Energie-, Bedürfnis- & Zeit-Bilanz', dauer: '15 Min.', zweck: 'Wachzeit, Bedürfnisse & Wirkungs-Ebenen abgleichen.' },
+    'pro-ueberlastung.html': { trakt: 'B', titel: 'Überlastungs-Check', dauer: '10 Min.', zweck: '4-Punkte-Sicherung & Regeneration im Alltag prüfen.' },
+    'pro-vertraege.html': { trakt: 'B', titel: 'Pro-Verträge (Beziehungs-Bilanz)', dauer: '15 Min.', zweck: 'Offene & stillschweigende Vereinbarungen sichtbar machen.' },
+    'pro-roter-faden.html': { trakt: 'B', titel: 'Der Rote Faden (Baustellen ordnen)', dauer: '15 Min.', zweck: 'Viele Probleme, Gefühle & Wirkungs-Ebenen zu einem Leit-Thema verdichten.' },
+    'pro-line.html': { trakt: 'B', titel: 'Pro-Line (Biografie & Ressourcen)', dauer: '15 Min.', zweck: 'Lebensstationen begehen & Stärken in den Rucksack packen.' },
+    'pro-faehigkeit.html': { trakt: 'B', titel: 'Fähigkeit & Anforderung', dauer: '15 Min.', zweck: 'Eigene Kompetenzen mit konkreten Anforderungen abgleichen.' },
+    'pro-topia.html': { trakt: 'C', titel: 'pro-topia (Ethischer Kompass)', dauer: '10 Min.', zweck: 'Gesetz der Mitte, Grenzen & Konsens-Brücken klären.' },
+    'reflecting-team.html': { trakt: 'C', titel: 'Reflecting Team (ORT)', dauer: '20 Min.', zweck: 'Konstruktive Spiegelung aus allen 8 Blickwinkeln.' },
+    'aufstellung.html': { trakt: 'C', titel: '3D-Aufstellung & Sparring', dauer: '20 Min.', zweck: 'Inneres Team oder Konflikte auf dem Systembrett stellen.' },
+    'pro-waage.html': { trakt: 'C', titel: 'Wechsel-Waage', dauer: '15 Min.', zweck: 'Abwägen, was im Bisherigen hält und was ins Neue zieht.' },
+    'pro-plus.html': { trakt: 'C', titel: 'PRO-PLUS (Verzicht zu Mehrwert)', dauer: '15 Min.', zweck: 'Vorsätze & Gewohnheiten nach dem Prinzip Lila Elefant in Aufbau-Ziele wandeln.' },
+    'pro-heldenreise.html': { trakt: 'C', titel: 'Kleine Heldenreise', dauer: '10 Min.', zweck: 'Ungewohnte Gegenpol-Erfahrungen planen & im Tagebuch sichern.' },
+    'pro-rampe.html': { trakt: 'D', titel: 'Ziel-Rampe (R-A-M-P-E)', dauer: '15 Min.', zweck: 'Vorhaben positiv auf allen 8 Polen schärfen.' },
+    'pro-swot-cram.html': { trakt: 'D', titel: 'SWOT & CRAM Analyse', dauer: '15 Min.', zweck: 'Potenziale, Risiken, Einsatz & Verzicht im Alltag prüfen.' },
+    'pro-step-by-step.html': { trakt: 'D', titel: 'Step by Step', dauer: '15 Min.', zweck: 'Meilensteine & Etappen mit Pol-Energien planen.' },
+    'pro-business-plan.html': { trakt: 'D', titel: 'Business Plan & Projekt-Check', dauer: '25 Min.', zweck: 'Finanzen, Pitch & Gesamt-Dossier zusammenführen.' },
+    'pro-4-ohren.html': { trakt: 'L', titel: '4-Ohren-Prisma', dauer: '10 Min.', zweck: 'Kommunikations-Missverständnisse humorvoll durch 8 Brillen spiegeln.' },
+    'https://tausendsassa1000.github.io/oktatonik/SEQ36.38.html?back=prota77': { trakt: 'L', titel: 'Oktatonik SEQ-36', dauer: '10 Min.', zweck: 'Spielerischer Mehrstimm-Sequenzer auf Basis der 8 Pole.' },
+    'protago.html': { trakt: 'L', titel: 'Protago (Drehender Stern)', dauer: '5 Min.', zweck: 'Farb-Spektakel & Verschmelzung ins neutrale Grau.' },
+    'puzzle.html': { trakt: 'L', titel: '3D-Stern-Puzzle', dauer: '15 Min.', zweck: '4689 Elementarkörper entspannt Stockwerk für Stockwerk bauen.' },
+    'https://ka-2.art': { trakt: 'L', titel: 'KA-2 Spiele-Welt', dauer: '10 Min.', zweck: 'Spiele zu Geschicklichkeit, Wissen & Kommunikation.' }
+  };
+
   function defaultState() {
     return {
       meta: { version: VERSION, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), kodexAccepted: false },
       session: {
-        anliegenTyp: 'balance', tiefe: 'kompakt',
+        anliegenTyp: 'balance', tiefe: 'regulaer',
+        begleitzettel: null,
         gasStart: { anliegen: '', zielBild: '', plusEins: '', minusEins: '' },
         gasEnde: { score: null, erkenntnis: '', naechsterSchritt: '', pinVorschlag: '' },
         history: new Array()
@@ -158,9 +200,36 @@
     m.classList.add('open');
   }
   function closeEmergencyModal() { const m = document.getElementById('protaEmergencyModal'); if (m) m.classList.remove('open'); }
+  function setBegleitzettel(plan) {
+    update(function (st) { st.session.begleitzettel = plan; });
+  }
+  function completeBegleitStep(href) {
+    update(function (st) {
+      const bz = st.session.begleitzettel;
+      if (!bz || !bz.steps) return;
+      bz.steps.forEach(function (s) { if (s.href === href) s.done = true; });
+    });
+  }
   function renderSessionFooter(id, title) {
     injectSharedStyles(); const el = document.getElementById(id); if (!el) return;
-    el.innerHTML = '<div style="margin-top:20px;padding:14px;background:#d4d4d4;border:1px solid #8c8c8c;border-radius:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><span><b>' + (title || 'Raum') + '</b> · Stand automatisch gesichert</span><div style="display:flex;gap:8px"><button class="prota-btn prota-btn-ghost" onclick="ProtaCore.exportJSON()">↓ Reisepass</button><a class="prota-btn" href="index.html#abschluss">Zurück zur Rezeption →</a></div></div>';
+    const st = loadState(), bz = st.session.begleitzettel;
+    const curFile = (global.location.pathname.split('/').pop() || '');
+    let navHtml = '';
+    if (bz && Array.isArray(bz.steps) && bz.steps.length) {
+      const idx = bz.steps.findIndex(function (s) { return s.href === curFile; });
+      if (idx >= 0) {
+        const next = bz.steps[idx + 1];
+        const nextBtn = next
+          ? '<a class="prota-btn" href="' + next.href + '" onclick="ProtaCore.completeBegleitStep(\'' + curFile + '\')">✓ Erledigt → Station ' + (idx + 2) + ': ' + next.titel + ' →</a>'
+          : '<a class="prota-btn" href="index.html#abschluss" onclick="ProtaCore.completeBegleitStep(\'' + curFile + '\')">✓ Rundgang abschliessen → Rezeption →</a>';
+        navHtml = '<div style="width:100%;padding:10px 12px;background:#e2e2e2;border:1px solid #737373;border-radius:9px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">' +
+          '<span style="font-size:13px"><b>Begleitzettel · Station ' + (idx + 1) + ' von ' + bz.steps.length + ':</b> ' + bz.titel + '</span>' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap">' + nextBtn + '<a class="prota-btn prota-btn-ghost" href="index.html#termin">📅 Termin vereinbaren</a></div></div>';
+      }
+    }
+    el.innerHTML = '<div style="margin-top:20px;padding:14px;background:#d4d4d4;border:1px solid #8c8c8c;border-radius:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">' + navHtml +
+      '<span><b>' + (title || 'Raum') + '</b> · Stand automatisch gesichert</span>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="prota-btn prota-btn-ghost" onclick="ProtaCore.exportJSON()">↓ Reisepass</button><a class="prota-btn prota-btn-ghost" href="index.html">⌂ Rezeption / Ausgang</a><a class="prota-btn" href="index.html#abschluss">Sitzungs-Abschluss →</a></div></div>';
   }
-  global.ProtaCore = { VERSION: VERSION, POLES: POLES, METHODS: METHODS, EMERGENCY_CONTACTS: EMERGENCY_CONTACTS, getState: loadState, saveState: saveState, update: update, logVisit: logVisit, addResource: addResource, exportJSON: exportJSON, importJSONFile: importJSONFile, buildFeedbackMailto: buildFeedbackMailto, openEmergencyModal: openEmergencyModal, closeEmergencyModal: closeEmergencyModal, renderSessionFooter: renderSessionFooter, injectSharedStyles: injectSharedStyles };
+  global.ProtaCore = { VERSION: VERSION, POLES: POLES, TRAKTE: TRAKTE, ROOMS: ROOMS, METHODS: METHODS, EMERGENCY_CONTACTS: EMERGENCY_CONTACTS, getState: loadState, saveState: saveState, update: update, logVisit: logVisit, addResource: addResource, setBegleitzettel: setBegleitzettel, completeBegleitStep: completeBegleitStep, exportJSON: exportJSON, importJSONFile: importJSONFile, buildFeedbackMailto: buildFeedbackMailto, openEmergencyModal: openEmergencyModal, closeEmergencyModal: closeEmergencyModal, renderSessionFooter: renderSessionFooter, injectSharedStyles: injectSharedStyles };
 })(window);
