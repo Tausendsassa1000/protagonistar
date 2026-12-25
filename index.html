@@ -32,6 +32,11 @@ textarea{min-height:64px;resize:vertical}
 .pin{background:#e4e4e4;border-left:4px solid #737373;border-radius:9px;padding:10px 12px;font-size:12.5px}
 .pole-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;border:1px solid rgba(0,0,0,.25)}
 .badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:#c4c4c4;color:#1c1917;border:1px solid #8c8c8c}
+.step-card{background:#e4e4e4;border:1px solid #8c8c8c;border-left:5px solid #525252;border-radius:10px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.step-card.done{opacity:.72;background:#dcdcdc}
+.trakt-box{background:#e0e0e0;border:1px solid #8c8c8c;border-left:5px solid #525252;border-radius:11px;padding:11px 14px;margin-bottom:10px}
+.trakt-box summary{cursor:pointer;font-weight:700;font-size:14px;display:flex;justify-content:space-between;align-items:center}
+.note-soft{background:#e4e4e4;border:1px solid #8c8c8c;border-radius:9px;padding:9px 11px;font-size:12.5px;color:#44403c}
 </style></head><body>
 <div id="wrap">
   <div class="card">
@@ -55,25 +60,49 @@ textarea{min-height:64px;resize:vertical}
     </div>
   </div>
   <div class="card">
-    <span class="sec-lbl">Flügel 1 · Aufnahme-Gespräch &amp; Gäste-Kompass</span>
+    <span class="sec-lbl">Rezeption · Mehrstufige Aufnahme &amp; Persönlicher Begleitzettel</span>
     <div class="grid2">
       <div class="card-hi">
-        <h2>1. Was führt dich heute hierher?</h2>
+        <h2>1. Aufnahme-Gespräch (Schritt für Schritt)</h2>
+        <label class="muted" style="font-weight:700;display:block;margin-bottom:4px">Schritt A · Was führt dich heute ins Zentrum?</label>
         <div class="row" style="margin-bottom:10px" id="typBtns">
-          <button class="btn btn-soft" data-typ="balance" onclick="setTyp('balance')">Standortbestimmung &amp; Balance</button>
-          <button class="btn btn-soft" data-typ="konflikt" onclick="setTyp('konflikt')">Problem &amp; Konflikt klären</button>
-          <button class="btn btn-soft" data-typ="projekt" onclick="setTyp('projekt')">Vorhaben &amp; Projekt planen</button>
+          <button class="btn btn-soft" data-typ="info" onclick="setTyp('info')">ⓘ Verstehen &amp; Erleben</button>
+          <button class="btn btn-soft" data-typ="balance" onclick="setTyp('balance')">✦ Standort &amp; Balance</button>
+          <button class="btn btn-soft" data-typ="konflikt" onclick="setTyp('konflikt')">⚖ Problem &amp; Konflikt</button>
+          <button class="btn btn-soft" data-typ="projekt" onclick="setTyp('projekt')">◢ Vorhaben &amp; Projekt</button>
         </div>
-        <label class="muted" style="font-weight:700">Mein aktuelles Anliegen (kurz in eigenen Worten):</label>
-        <textarea id="gasAnliegen" placeholder="Worum geht es dir gerade?" oninput="saveGAS()"></textarea>
-        <label class="muted" style="font-weight:700;display:block;margin-top:8px">GAS-Zielanker (GAS 0 – Woran erkenne ich am Schluss ein gutes Ergebnis?):</label>
-        <input id="gasZiel" type="text" placeholder="Positiv formuliert (Prinzip Lila Elefant)..." oninput="saveGAS()">
+
+        <label class="muted" style="font-weight:700;display:block;margin-bottom:4px">Schritt B · Genauer Fokus:</label>
+        <div class="row" style="margin-bottom:10px" id="subBtns"></div>
+
+        <div id="extraIntakeBox">
+          <label class="muted" style="font-weight:700;display:block;margin-bottom:4px">Schritt C · Verfügbare Zeit &amp; Tiefe:</label>
+          <div class="row" style="margin-bottom:10px" id="tiefeBtns">
+            <button class="btn btn-soft" data-tiefe="kurz" onclick="setTiefe('kurz')">Kurz-Check (10–15 Min.)</button>
+            <button class="btn btn-soft" data-tiefe="regulaer" onclick="setTiefe('regulaer')">Regulär (30–45 Min.)</button>
+            <button class="btn btn-soft" data-tiefe="intensiv" onclick="setTiefe('intensiv')">Intensiv (60+ Min.)</button>
+          </div>
+          <label class="muted" style="font-weight:700">Mein aktuelles Anliegen (kurz in eigenen Worten):</label>
+          <textarea id="gasAnliegen" placeholder="Worum geht es dir gerade? (Optional – hilft in den Räumen als roter Faden)" oninput="saveGAS()"></textarea>
+          <label class="muted" style="font-weight:700;display:block;margin-top:8px">GAS-Zielanker (Woran erkenne ich ein gutes Ergebnis?):</label>
+          <input id="gasZiel" type="text" placeholder="Positiv formuliert (Prinzip Lila Elefant)..." oninput="saveGAS()">
+        </div>
+
+        <div class="row" style="margin-top:12px">
+          <button class="btn" onclick="createBegleitzettel()">📋 Begleitzettel aktualisieren &amp; speichern</button>
+          <a class="btn btn-soft" href="#termin">📅 Persönliches Gespräch (Teams / WhatsApp)</a>
+        </div>
       </div>
+
       <div class="card-hi">
-        <h2>2. Empfohlener Raum-Pfad</h2>
-        <p class="muted" id="pfadDesc">Wähle links dein Anliegen – hier erscheint deine ruhige Schritt-für-Schritt-Route:</p>
-        <div id="pfadList" style="display:flex;flex-direction:column;gap:7px"></div>
-        <div style="margin-top:10px;font-size:12px" class="muted"><b>Ressourcen-Rucksack:</b> <span id="rucksackCount">0 Einträge</span> gespeichert.</div>
+        <div class="row" style="justify-content:space-between">
+          <h2>2. Dein Persönlicher Begleitzettel</h2>
+          <span class="badge" id="bzTimeBadge">0 Min.</span>
+        </div>
+        <p class="muted" id="pfadDesc" style="margin-bottom:8px">Deine empfohlene Reihenfolge durch die Trakte:</p>
+        <div id="pfadList" style="display:flex;flex-direction:column;gap:8px"></div>
+        <div id="pfadCrossHint" class="note-soft" style="margin-top:10px;display:none"></div>
+        <div style="margin-top:10px;font-size:12px" class="muted"><b>Ressourcen-Rucksack:</b> <span id="rucksackCount">0 Einträge</span> gespeichert · Du kannst jederzeit pausieren oder zum Ausgang wechseln.</div>
       </div>
     </div>
     <div style="margin-top:14px">
@@ -82,27 +111,10 @@ textarea{min-height:64px;resize:vertical}
     </div>
   </div>
   <div class="card">
-    <span class="sec-lbl">Flügel 2 · Beratungs-, Reflexions- &amp; Projekt-Räume</span>
-    <div class="grid3">
-      <a class="tile" href="kompass.html"><b>✦ PRO-Kompass</b><span>Selbst- &amp; Fremdeinschätzung der 8 Pole.</span></a>
-      <a class="tile" href="resilienz-wuerfel.html"><b>❖ Resilienz-Würfel (3D)</b><span>Kern 9 &amp; äussere Spitzen von 1–9 skalieren.</span></a>
-      <a class="tile" href="pro-bilanzen.html"><b>◔ Energie-, Bedürfnis- &amp; Zeit-Bilanz</b><span>Wachzeit, Oktaeder-Bedürfnisse &amp; Dilts-Ebenen.</span></a>
-      <a class="tile" href="pro-ueberlastung.html"><b>🛡 Überlastungs-Check</b><span>4-Punkte-Sicherung &amp; Schutz-Inseln planen.</span></a>
-      <a class="tile" href="reflecting-team.html"><b>◎ Reflecting Team (ORT)</b><span>Konstruktives Feedback aus allen 8 Blickwinkeln.</span></a>
-      <a class="tile" href="aufstellung.html"><b>△ 3D-Aufstellung &amp; Sparring</b><span>Inneres Team &amp; Gespräche auf dem Systembrett.</span></a>
-      <a class="tile" href="pro-line.html"><b>〰 Pro-Line (Biografie)</b><span>Lebenslinie &amp; paralleler Ressourcen-Rucksack.</span></a>
-      <a class="tile" href="pro-heldenreise.html"><b>◎ Kleine Heldenreise</b><span>Spielerische Alltags-Mutproben &amp; Tagebuch.</span></a>
-      <a class="tile" href="pro-topia.html"><b>⚖ pro-topia (Ethischer Kompass)</b><span>Gesetz der Mitte &amp; Konsens-Brücke prüfen.</span></a>
-      <a class="tile" href="pro-4-ohren.html"><b>👂 4-Ohren-Prisma</b><span>Botschaften auf 4 Ebenen durch 8 Brillen klären.</span></a>
-      <a class="tile" href="pro-waage.html"><b>⚖ Wechsel-Waage</b><span>Was hält im Bisherigen? Was zieht ins Neue?</span></a>
-      <a class="tile" href="pro-ernaehrung.html"><b>◐ 8-Pol-Ernährung &amp; Mitte 9</b><span>Geschmackstypen &amp; Ausgleich der Extreme.</span></a>
-      <a class="tile" href="pro-rampe.html"><b>◢ Ziel-Rampe (R-A-M-P-E)</b><span>Vorhaben positiv auf allen 8 Polen schärfen.</span></a>
-      <a class="tile" href="pro-swot-cram.html"><b>❖ SWOT &amp; CRAM Analyse</b><span>Potenziale, Risiken, Einsatz &amp; Verzicht prüfen.</span></a>
-      <a class="tile" href="pro-step-by-step.html"><b>↗ Step by Step</b><span>Meilensteine &amp; Etappen mit Pol-Energien planen.</span></a>
-      <a class="tile" href="pro-faehigkeit.html"><b>◈ Fähigkeit &amp; Anforderung</b><span>Kompetenzen mit Anforderungen abgleichen.</span></a>
-      <a class="tile" href="pro-business-plan.html"><b>▤ Business Plan &amp; Projekt-Check</b><span>UBS-Standard, Finanzen, Pitch &amp; Gesamt-Dossier.</span></a>
-      <a class="tile" href="praesentation.html"><b>▶ Protagonistar Einführung</b><span>Audiovisuelle Übersicht in rund 5 Minuten.</span></a>
-    </div>
+    <span class="sec-lbl">Raumplan nach Trakten · Alle 27 Räume im Überblick</span>
+    <p class="muted" style="margin:0 0 10px">Wenn du ohne Begleitzettel direkt einen bestimmten Raum aufsuchen möchtest, öffne einfach den gewünschten Trakt:</p>
+    <div id="traktDirectory"></div>
+
     <div class="card-hi" style="margin-top:14px">
       <div class="row" style="justify-content:space-between">
         <b>Methoden-, Metaphern- &amp; Systemisches Fragen-Archiv zum Stöbern</b>
@@ -122,17 +134,58 @@ textarea{min-height:64px;resize:vertical}
       <div id="methodBox" style="margin-top:10px"></div>
     </div>
   </div>
-  <div class="card">
-    <span class="sec-lbl">Flügel 3 · Wellness-, Farb-, Klang- &amp; Spiel-Flügel (Direktzugang)</span>
-    <div class="grid3">
-      <a class="tile" href="farbwelt.html"><b>❖ Farbwelt (3D-Sternoktaeder)</b><span>18 Level, 8 Farbbereiche &amp; Komplementär-Paare.</span></a>
-      <a class="tile" href="protago.html"><b>✦ Protago (Drehender Stern)</b><span>Farb-Spektakel &amp; Verschmelzung ins neutrale Grau.</span></a>
-      <a class="tile" href="raum.html"><b>⌂ Virtueller Farbraum (360°)</b><span>Wandfarben &amp; Level-Nachbarn im Raum erleben.</span></a>
-      <a class="tile" href="foto.html"><b>◉ Kamera-Farbabgleich</b><span>Farben auf Druckerpapier kalibrieren &amp; zuordnen.</span></a>
-      <a class="tile" href="klangraum.html"><b>∞ 3D-Klangraum &amp; Ambient</b><span>Die 8 Grundtöne &amp; Tritonus-Achsen hören.</span></a>
-      <a class="tile" href="https://tausendsassa1000.github.io/oktatonik/SEQ36.38.html?back=prota77" target="_blank" rel="noopener"><b>◈ Oktatonik SEQ-36 ↗</b><span>Mehrstimmiger Klang-Sequenzer auf 8 Polen.</span></a>
-      <a class="tile" href="puzzle.html"><b>❖ 3D-Stern-Puzzle</b><span>4'689 Elementarkörper Stockwerk für Stockwerk bauen.</span></a>
-      <a class="tile" href="https://ka-2.art" target="_blank" rel="noopener"><b>◈ KA-2 Spiele-Welt ↗</b><span>Spiele zu Geschicklichkeit, Wissen &amp; Kommunikation.</span></a>
+
+  <div class="card" id="termin">
+    <span class="sec-lbl">Persönliche Begleitung · Anonymer Termin-Kalender (Teams &amp; WhatsApp)</span>
+    <p class="muted" style="margin:0 0 10px">Wenn du dir eine persönliche 1:1-Begleitung wünschst, kannst du hier anonym einen Wunschtermin reservieren. <b>Das Gespräch ist kostenfrei</b> – du entscheidest erst im Anschluss freiwillig, ob und welchen Beitrag du leisten möchtest.</p>
+    <div class="grid2">
+      <div class="card-hi">
+        <div class="grid2">
+          <div>
+            <label class="muted" style="font-weight:700">Pseudonym (keine Klarnamen nötig):</label>
+            <input id="calAlias" type="text" placeholder="z. B. Gast-Nord, Wanderer...">
+          </div>
+          <div>
+            <label class="muted" style="font-weight:700">Gewünschter Gesprächs-Kanal:</label>
+            <select id="calChannel">
+              <option value="Microsoft Teams (Link per Mail)">Microsoft Teams (Einladungs-Link)</option>
+              <option value="WhatsApp Anruf / Chat">WhatsApp (Anruf oder Chat)</option>
+            </select>
+          </div>
+          <div>
+            <label class="muted" style="font-weight:700">Wunsch-Datum:</label>
+            <input id="calDate" type="date">
+          </div>
+          <div>
+            <label class="muted" style="font-weight:700">Bevorzugtes Zeitfenster:</label>
+            <select id="calSlot">
+              <option value="09:30">Vormittag · 09:30 Uhr (45 Min.)</option>
+              <option value="14:00" selected>Nachmittag · 14:00 Uhr (45 Min.)</option>
+              <option value="17:30">Vorabend · 17:30 Uhr (45 Min.)</option>
+              <option value="19:30">Abend · 19:30 Uhr (45 Min.)</option>
+            </select>
+          </div>
+        </div>
+        <label class="muted" style="font-weight:700;display:block;margin-top:8px">Rückruf-Kontakt (Mail für Teams-Link oder Nummer für WhatsApp):</label>
+        <input id="calContact" type="text" placeholder="Anonyme Mailadresse oder WhatsApp-Nummer...">
+      </div>
+      <div class="card-hi" style="display:flex;flex-direction:column;justify-content:space-between">
+        <div>
+          <b>Ablauf &amp; Anonymität:</b>
+          <ul class="muted" style="margin:6px 0 10px;padding-left:18px;font-size:12.5px">
+            <li>Du wählst Wunschdatum, Kanal und Pseudonym.</li>
+            <li>Wir senden dir den Teams-Link oder rufen dich zum vereinbarten Zeitpunkt über WhatsApp an.</li>
+            <li>Auf Wunsch wird dein aktueller Begleitzettel &amp; Zielanker direkt mit übermittelt.</li>
+          </ul>
+          <label style="font-size:12.5px;display:flex;align-items:center;gap:6px;cursor:pointer">
+            <input id="calAttach" type="checkbox" checked style="width:auto"> Begleitzettel &amp; Zielanker beilegen
+          </label>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn" onclick="sendTerminRequest()">✉ Termin-Anfrage absenden</button>
+          <button class="btn btn-soft" onclick="downloadICS()">📅 Als Kalender-Termin (.ics) speichern</button>
+        </div>
+      </div>
     </div>
   </div>
   <div class="card" id="abschluss">
@@ -179,19 +232,38 @@ textarea{min-height:64px;resize:vertical}
   </div>
 </div>
 <script>
-const PATHS = {
-  balance: { desc: 'Ruhiger Rundgang zur Standortbestimmung & inneren Balance:', steps: [
-    ['kompass.html','1. PRO-Kompass (Standortbestimmung)'],['resilienz-wuerfel.html','2. Resilienz-Würfel (Kern & Spitzen)'],
-    ['pro-bilanzen.html','3. Energie-, Bedürfnis- & Zeit-Bilanz'],['pro-ueberlastung.html','4. Überlastungs-Check']
-  ]},
-  konflikt: { desc: 'Systemische Klärung von Spannungen, Rollen & Entscheidungen:', steps: [
-    ['pro-4-ohren.html','1. 4-Ohren-Prisma'],['reflecting-team.html','2. Reflecting Team (8 Blickwinkel)'],
-    ['aufstellung.html','3. 3D-Aufstellungs-Brett'],['pro-waage.html','4. Wechsel-Waage (Was hält / zieht)']
-  ]},
-  projekt: { desc: 'Strukturierter Aufbau vom ersten Zielbild bis zum Gesamt-Plan:', steps: [
-    ['pro-rampe.html','1. Ziel-Rampe (8 Pole)'],['pro-swot-cram.html','2. SWOT & CRAM Realitäts-Check'],
-    ['pro-step-by-step.html','3. Step-by-Step Etappen'],['pro-business-plan.html','4. Business Plan & Dossier']
-  ]}
+const TRIAGE = {
+  info: {
+    subs: {
+      uebersicht: { label: 'Gesamt-Überblick', desc: 'Kompakter Einstieg in Geometrie, 8 Pole & Farbwelt:', cross: '', kurz: ['praesentation.html','farbwelt.html'], regulaer: ['praesentation.html','farbwelt.html','klangraum.html'], intensiv: ['praesentation.html','farbwelt.html','raum.html','klangraum.html','protago.html'] },
+      farbe: { label: 'Farben & Raum', desc: 'Die 8 Farbbereiche, Komplementär-Paare & Wandwirkung erleben:', cross: '', kurz: ['farbwelt.html','foto.html'], regulaer: ['farbwelt.html','raum.html','foto.html'], intensiv: ['farbwelt.html','raum.html','foto.html','protago.html','puzzle.html'] },
+      klang: { label: 'Klang & Oktatonik', desc: 'Grundtöne, Tritonus-Achsen & spielerischer Sequenzer:', cross: '', kurz: ['klangraum.html','https://tausendsassa1000.github.io/oktatonik/SEQ36.38.html?back=prota77'], regulaer: ['praesentation.html','klangraum.html','https://tausendsassa1000.github.io/oktatonik/SEQ36.38.html?back=prota77'], intensiv: ['praesentation.html','klangraum.html','https://tausendsassa1000.github.io/oktatonik/SEQ36.38.html?back=prota77'] },
+      ernaehrung: { label: 'Ernährung & Mitte 9', desc: 'Geschmackstypen & Ausgleich zur ruhenden Mitte 9:', cross: '', kurz: ['pro-ernaehrung.html','kompass.html'], regulaer: ['kompass.html','pro-ernaehrung.html','pro-bilanzen.html'], intensiv: ['kompass.html','pro-ernaehrung.html','pro-bilanzen.html','pro-ueberlastung.html'] }
+    }
+  },
+  balance: {
+    subs: {
+      standort: { label: 'Standort & Kräfte', desc: 'Bestandsaufnahme deiner 8 Pole und inneren Belastbarkeit:', cross: '', kurz: ['kompass.html','resilienz-wuerfel.html'], regulaer: ['kompass.html','resilienz-wuerfel.html','protago.html','pro-bilanzen.html'], intensiv: ['kompass.html','resilienz-wuerfel.html','pro-bilanzen.html','protago.html','pro-heldenreise.html','reflecting-team.html'] },
+      druck: { label: 'Stress & Überlastung', desc: 'Schutz-Inseln sichern, Energie prüfen & Druck abbauen:', cross: '', kurz: ['pro-ueberlastung.html','pro-bilanzen.html'], regulaer: ['pro-ueberlastung.html','pro-bilanzen.html','klangraum.html','resilienz-wuerfel.html'], intensiv: ['pro-ueberlastung.html','pro-bilanzen.html','resilienz-wuerfel.html','klangraum.html','pro-ernaehrung.html','reflecting-team.html'] },
+      biografie: { label: 'Biografie & Neue Rollen', desc: 'Lebensstärken bergen und ungewohnte Gegenpole erproben:', cross: '', kurz: ['pro-line.html','pro-heldenreise.html'], regulaer: ['kompass.html','pro-line.html','pro-heldenreise.html'], intensiv: ['kompass.html','pro-line.html','pro-heldenreise.html','protago.html','reflecting-team.html'] }
+    }
+  },
+  konflikt: {
+    subs: {
+      chaos: { label: 'Viele Baustellen / Roten Faden finden', desc: 'Unübersichtliche Themen, Gefühle & Wirkungs-Ebenen zu einem Leit-Thema sortieren:', cross: 'Hinweis: Sobald das übergeordnete Leit-Thema gefunden ist, kannst du es direkt an Step-by-Step (Trakt D) oder das Reflecting Team (Trakt C) übergeben.', kurz: ['pro-roter-faden.html','pro-step-by-step.html'], regulaer: ['pro-roter-faden.html','pro-waage.html','reflecting-team.html','pro-step-by-step.html'], intensiv: ['pro-roter-faden.html','kompass.html','aufstellung.html','protago.html','reflecting-team.html','pro-step-by-step.html'] },
+      kommunikation: { label: 'Kommunikation & Missverständnis', desc: 'Botschaften klären, Grenzen prüfen & Perspektiven wechseln:', cross: '', kurz: ['pro-topia.html','pro-4-ohren.html'], regulaer: ['pro-topia.html','pro-4-ohren.html','reflecting-team.html'], intensiv: ['pro-topia.html','pro-4-ohren.html','pro-vertraege.html','reflecting-team.html','aufstellung.html'] },
+      beziehung: { label: 'Beziehung & Verträge', desc: 'Offene & stillschweigende Vereinbarungen spüren und ausgleichen:', cross: '', kurz: ['pro-vertraege.html','pro-topia.html'], regulaer: ['pro-vertraege.html','pro-topia.html','pro-4-ohren.html','reflecting-team.html'], intensiv: ['pro-vertraege.html','pro-topia.html','aufstellung.html','pro-4-ohren.html','reflecting-team.html'] },
+      entscheidung: { label: 'Entscheidung & Aufstellung', desc: 'Inneres Team stellen & abwägen, was hält und was zieht:', cross: '', kurz: ['pro-waage.html','aufstellung.html'], regulaer: ['pro-waage.html','aufstellung.html','protago.html','reflecting-team.html'], intensiv: ['kompass.html','pro-waage.html','aufstellung.html','protago.html','reflecting-team.html','pro-heldenreise.html'] }
+    }
+  },
+  projekt: {
+    subs: {
+      vorsatz: { label: 'Gewohnheit / Vorsatz wandeln (PRO-PLUS)', desc: 'Einen «Nicht-» oder «Weniger-Vorsatz» in ein krisenfestes Aufbau-Ziel mit Mehrwert übersetzen:', cross: 'Hinweis: Nach dem Reframing in PRO-PLUS (Trakt C) folgt die Abstimmung mit deinem Alltag in Step-by-Step und dem Businessplan-Check (Trakt D).', kurz: ['pro-plus.html','pro-step-by-step.html'], regulaer: ['pro-plus.html','pro-rampe.html','pro-step-by-step.html'], intensiv: ['pro-plus.html','pro-rampe.html','pro-swot-cram.html','pro-step-by-step.html','pro-business-plan.html'] },
+      persoenlich: { label: 'Persönliches Ziel / Vorhaben', desc: 'Ein persönliches Anliegen positiv schärfen und in Etappen umsetzen:', cross: 'Hinweis: Zeigt sich unterwegs ein innerer Konflikt oder eine Hürde, wechsle kurz in Trakt B (Fähigkeiten) oder Trakt C (Wechsel-Waage / Reflecting Team).', kurz: ['pro-rampe.html','pro-step-by-step.html'], regulaer: ['pro-rampe.html','pro-swot-cram.html','protago.html','pro-step-by-step.html'], intensiv: ['pro-rampe.html','pro-faehigkeit.html','pro-swot-cram.html','pro-waage.html','pro-step-by-step.html','reflecting-team.html'] },
+      business: { label: 'Projekt & Business Plan', desc: 'Strukturierter Aufbau vom Zielbild bis zum Gesamt-Dossier:', cross: 'Hinweis: Falls Fachkompetenzen oder Teamrollen noch unklar sind, empfiehlt sich vorher «Fähigkeit & Anforderung» (Trakt B) oder «3D-Aufstellung» (Trakt C).', kurz: ['pro-rampe.html','pro-swot-cram.html'], regulaer: ['pro-rampe.html','pro-swot-cram.html','pro-step-by-step.html','pro-business-plan.html'], intensiv: ['pro-rampe.html','pro-faehigkeit.html','pro-swot-cram.html','pro-step-by-step.html','pro-business-plan.html','reflecting-team.html'] },
+      passung: { label: 'Beruf & Fähigkeiten', desc: 'Eigene Stärken mit Anforderungen abgleichen & nächste Schritte planen:', cross: 'Hinweis: Bei schwieriger Job-Wahl hilft ergänzend die «Wechsel-Waage» in Trakt C.', kurz: ['pro-faehigkeit.html','pro-waage.html'], regulaer: ['kompass.html','pro-faehigkeit.html','pro-waage.html','pro-step-by-step.html'], intensiv: ['kompass.html','pro-line.html','pro-faehigkeit.html','pro-waage.html','pro-step-by-step.html'] }
+    }
+  }
 };
 const PINS = [
   { p: 9, txt: '«Wenn ich einen Schritt in die graue Mitte 9 zurücktrete, verliert der Druck sofort seine Macht.»' },
@@ -200,7 +272,44 @@ const PINS = [
 ];
 function copyIBAN(){ navigator.clipboard.writeText('CH2609000000150750191'); alert('IBAN CH26 0900 0000 1507 5019 1 wurde in die Zwischenablage kopiert.'); }
 function toggleKodex(){ ProtaCore.update(s => { s.meta.kodexAccepted = !s.meta.kodexAccepted; }); renderUI(); }
-function setTyp(t){ ProtaCore.update(s => { s.session.anliegenTyp = t; }); renderUI(); }
+function setTyp(t){
+  const firstSub = Object.keys(TRIAGE[t].subs)[0];
+  ProtaCore.update(s => { s.session.anliegenTyp = t; s.session.subTyp = firstSub; });
+  createBegleitzettel();
+}
+function setSub(sub){ ProtaCore.update(s => { s.session.subTyp = sub; }); createBegleitzettel(); }
+function setTiefe(tf){ ProtaCore.update(s => { s.session.tiefe = tf; }); createBegleitzettel(); }
+function buildPlanFromState(st){
+  const typ = TRIAGE[st.session.anliegenTyp] ? st.session.anliegenTyp : 'balance';
+  const subs = TRIAGE[typ].subs;
+  const subKey = subs[st.session.subTyp] ? st.session.subTyp : Object.keys(subs)[0];
+  const cfg = subs[subKey];
+  const tf = typ === 'info' ? (st.session.tiefe || 'kurz') : (st.session.tiefe || 'regulaer');
+  const hrefs = cfg[tf] || cfg.regulaer || cfg.kurz;
+  const prevDone = {};
+  if(st.session.begleitzettel && st.session.begleitzettel.steps){
+    st.session.begleitzettel.steps.forEach(x => { if(x.done) prevDone[x.href] = true; });
+  }
+  const steps = hrefs.map(h => {
+    const r = ProtaCore.ROOMS[h] || { trakt: 'A', titel: h, dauer: '10 Min.', zweck: '' };
+    return { href: h, trakt: r.trakt, titel: r.titel, dauer: r.dauer, zweck: r.zweck, done: !!prevDone[h] };
+  });
+  return { titel: cfg.label, desc: cfg.desc, cross: cfg.cross || '', steps: steps };
+}
+function createBegleitzettel(){
+  const st = ProtaCore.getState();
+  const plan = buildPlanFromState(st);
+  ProtaCore.setBegleitzettel(plan);
+  renderUI();
+}
+function toggleStepDone(idx){
+  ProtaCore.update(s => {
+    if(s.session.begleitzettel && s.session.begleitzettel.steps[idx]){
+      s.session.begleitzettel.steps[idx].done = !s.session.begleitzettel.steps[idx].done;
+    }
+  });
+  renderUI();
+}
 function saveGAS(){
   ProtaCore.update(s => {
     s.session.gasStart.anliegen = document.getElementById('gasAnliegen').value;
@@ -232,11 +341,44 @@ function renderUI(){
   const kb = document.getElementById('kodexBtn');
   kb.textContent = st.meta.kodexAccepted ? '✓ Kodex angenommen' : 'Kodex bestätigen';
   kb.classList.toggle('active', !!st.meta.kodexAccepted);
-  const typ = st.session.anliegenTyp || 'balance';
+  const typ = TRIAGE[st.session.anliegenTyp] ? st.session.anliegenTyp : 'balance';
   document.querySelectorAll('#typBtns button').forEach(b => b.classList.toggle('active', b.dataset.typ === typ));
-  const p = PATHS[typ] || PATHS.balance;
-  document.getElementById('pfadDesc').textContent = p.desc;
-  document.getElementById('pfadList').innerHTML = p.steps.map(x => '<a class="tile" href="' + x[0] + '"><b>' + x[1] + ' →</b></a>').join('');
+  const subs = TRIAGE[typ].subs;
+  const subKey = subs[st.session.subTyp] ? st.session.subTyp : Object.keys(subs)[0];
+  document.getElementById('subBtns').innerHTML = Object.keys(subs).map(k =>
+    '<button class="btn btn-soft ' + (k === subKey ? 'active' : '') + '" onclick="setSub(\'' + k + '\')">' + subs[k].label + '</button>'
+  ).join('');
+  const tf = st.session.tiefe || 'regulaer';
+  document.querySelectorAll('#tiefeBtns button').forEach(b => b.classList.toggle('active', b.dataset.tiefe === tf));
+  const plan = st.session.begleitzettel || buildPlanFromState(st);
+  if(!st.session.begleitzettel) ProtaCore.setBegleitzettel(plan);
+  document.getElementById('pfadDesc').textContent = plan.desc;
+  let totalMin = 0;
+  document.getElementById('pfadList').innerHTML = plan.steps.map((s, idx) => {
+    totalMin += parseInt(s.dauer, 10) || 10;
+    const tr = ProtaCore.TRAKTE[s.trakt] || { name: 'Trakt', color: '#525252' };
+    const ext = /^https?:/.test(s.href) ? ' target="_blank" rel="noopener"' : '';
+    const loungeTag = s.trakt === 'L' ? ' · Pausen-Auflockerung' : '';
+    return '<div class="step-card ' + (s.done ? 'done' : '') + '" style="border-left-color:' + tr.color + '">' +
+      '<div style="flex:1;min-width:200px"><div style="font-size:11px;font-weight:700;color:#44403c">' + tr.name + ' · ' + s.dauer + loungeTag + '</div>' +
+      '<b>' + (idx + 1) + '. ' + s.titel + '</b><div class="muted" style="font-size:12px">' + s.zweck + '</div></div>' +
+      '<div class="row"><button class="btn btn-soft" style="padding:6px 10px;font-size:12px" onclick="toggleStepDone(' + idx + ')">' + (s.done ? '✓ Erledigt' : 'Offen') + '</button>' +
+      '<a class="btn" style="padding:6px 11px;font-size:12px" href="' + s.href + '"' + ext + '>Raum betreten →</a></div></div>';
+  }).join('');
+  document.getElementById('bzTimeBadge').textContent = 'ca. ' + totalMin + ' Min.';
+  const crossEl = document.getElementById('pfadCrossHint');
+  if(plan.cross){ crossEl.style.display = 'block'; crossEl.textContent = plan.cross; } else { crossEl.style.display = 'none'; }
+  document.getElementById('traktDirectory').innerHTML = ['A','B','C','D','L'].map((tk, i) => {
+    const tr = ProtaCore.TRAKTE[tk];
+    const items = Object.keys(ProtaCore.ROOMS).filter(h => ProtaCore.ROOMS[h].trakt === tk);
+    return '<details class="trakt-box" style="border-left-color:' + tr.color + '"' + (i === 0 ? ' open' : '') + '>' +
+      '<summary><span>' + tr.name + ' <span class="muted" style="font-weight:400">– ' + tr.desc + '</span></span><span class="badge">' + items.length + ' Räume</span></summary>' +
+      '<div class="grid3" style="margin-top:10px">' + items.map(h => {
+        const r = ProtaCore.ROOMS[h];
+        const ext = /^https?:/.test(h) ? ' target="_blank" rel="noopener"' : '';
+        return '<a class="tile" href="' + h + '"' + ext + '><b>' + r.titel + ' <span class="muted">(' + r.dauer + ')</span></b><span>' + r.zweck + '</span></a>';
+      }).join('') + '</div></details>';
+  }).join('');
   document.getElementById('gasAnliegen').value = st.session.gasStart.anliegen || '';
   document.getElementById('gasZiel').value = st.session.gasStart.zielBild || '';
   document.getElementById('gasScore').value = st.session.gasEnde.score || '';
@@ -248,6 +390,33 @@ function renderUI(){
     const col = (ProtaCore.POLES[item.p] || ProtaCore.POLES[9]).hex;
     return '<div class="pin" style="border-left-color:' + col + '">' + item.txt + '</div>';
   }).join('');
+  const dInp = document.getElementById('calDate');
+  if(dInp && !dInp.value){ const d = new Date(Date.now() + 86400000); dInp.value = d.toISOString().slice(0,10); }
+}
+function sendTerminRequest(){
+  const st = ProtaCore.getState();
+  const alias = document.getElementById('calAlias').value || 'Anonym';
+  const ch = document.getElementById('calChannel').value;
+  const dt = document.getElementById('calDate').value || 'nach Vereinbarung';
+  const sl = document.getElementById('calSlot').value;
+  const ct = document.getElementById('calContact').value || '(bitte ergänzen)';
+  let body = 'Hallo Stephan,\n\nich möchte gerne einen kostenfreien Ersttermin vereinbaren:\n' +
+    'Pseudonym: ' + alias + '\nKanal: ' + ch + '\nWunschtermin: ' + dt + ' um ' + sl + ' Uhr\nKontakt für Link/Anruf: ' + ct + '\n';
+  if(document.getElementById('calAttach').checked){
+    const bz = st.session.begleitzettel;
+    body += '\n--- Begleitzettel & Zielanker ---\nAnliegen: ' + (st.session.gasStart.anliegen || '-') +
+      '\nZiel (GAS 0): ' + (st.session.gasStart.zielBild || '-') +
+      '\nRoute: ' + (bz && bz.steps ? bz.steps.map(x => x.titel).join(' -> ') : '-') + '\n';
+  }
+  window.location.href = 'mailto:info@protagonistar.ch?subject=' + encodeURIComponent('Termin-Anfrage (' + alias + ')') + '&body=' + encodeURIComponent(body);
+}
+function downloadICS(){
+  const dt = (document.getElementById('calDate').value || new Date().toISOString().slice(0,10)).replace(/-/g,'');
+  const sl = (document.getElementById('calSlot').value || '14:00').replace(':','') + '00';
+  const ch = document.getElementById('calChannel').value;
+  const ics = 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nDTSTART:' + dt + 'T' + sl + '\r\nDURATION:PT45M\r\nSUMMARY:Protagonistar Begleit-Gespraech (' + ch + ')\r\nDESCRIPTION:Kostenfreies Gespraech via ' + ch + '\r\nEND:VEVENT\r\nEND:VCALENDAR';
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], {type:'text/calendar'}));
+  a.download = 'protagonistar-termin.ics'; a.click();
 }
 renderUI(); renderMethods();
 </script></body></html>
