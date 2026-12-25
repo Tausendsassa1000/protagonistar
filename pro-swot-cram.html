@@ -1,278 +1,199 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>SWOT & CRAM Analyse – Projekt- & Realitäts-Check · PROTAGONISTAR</title>
-<meta name="description" content="Verbinde klassische Stärken-Schwächen-Analyse mit dem Realitäts-Check für Einsatz, Zusatzbedarf, Ertrag und bewussten Verzicht im Alltag.">
+<title>SWOT & CRAM Analyse – Projekt- & System-Check · PROTAGONISTAR</title>
+<meta name="description" content="Verbinde Stärken-Schwächen-Analyse (SWOT) mit dem Realitäts-Check für Einsatz, Zusatzbedarf, Ertrag und System-Auswirkungen (CRAM).">
+<script src="prota-core.js"></script>
 <style>
-  :root {
-    --bg: #0f1117; --card: #181b24; --border: #2a2f3d; --text: #f1f5f9; --muted: #94a3b8;
-    --c-blue: #009FE3; --c-yellow: #FACC15; --c-red: #E30613; --c-navy: #1D1D6B; --c-navy-lt: #4f46e5;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-  body { background: var(--bg); color: var(--text); line-height: 1.5; padding: 16px; max-width: 1080px; margin: 0 auto; }
-  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 18px; }
-  h1 { font-size: 1.35rem; letter-spacing: 0.03em; }
-  .sub { color: var(--muted); font-size: 0.9rem; }
-  .toolbar, .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-  button, select, input[type="text"] { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 14px; font-size: 0.9rem; cursor: pointer; transition: 0.15s; }
-  button:hover { border-color: #64748b; }
-  button.active { background: #2563eb; border-color: #3b82f6; font-weight: 600; }
-  button.primary { background: #10b981; border-color: #059669; color: #052e16; font-weight: 700; }
-  .context-box { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-  .context-box input { flex: 1; min-width: 240px; cursor: text; }
-  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 20px; }
-  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
-  .quad { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px; border-top: 5px solid transparent; }
-  .q-blue { border-top-color: var(--c-blue); } .q-yellow { border-top-color: var(--c-yellow); }
-  .q-red { border-top-color: var(--c-red); } .q-navy { border-top-color: var(--c-navy-lt); }
-  .q-head { display: flex; align-items: center; gap: 12px; }
-  .q-title { font-weight: 700; font-size: 1.05rem; }
-  .q-prompts { font-size: 0.85rem; color: var(--muted); padding-left: 16px; }
-  textarea { width: 100%; min-height: 95px; background: #11131a; color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-size: 0.92rem; resize: vertical; }
-  .meta-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--muted); }
-  .prota-chips { display: flex; flex-wrap: wrap; gap: 5px; }
-  .chip { font-size: 0.75rem; padding: 3px 8px; border-radius: 99px; border: 1px solid var(--border); background: #11131a; color: var(--muted); cursor: pointer; }
-  .chip.on { color: #fff; font-weight: 600; border-color: #fff; }
-  .summary-box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 20px; }
-  .summary-out { background: #11131a; padding: 12px; border-radius: 8px; margin: 10px 0; font-size: 0.92rem; white-space: pre-wrap; border-left: 3px solid #10b981; }
-</style>
-</head>
-<body>
-<header>
-  <div>
-    <h1>PROTAGONISTAR · SWOT & CRAM</h1>
-    <div class="sub">Bestandsaufnahme (SWOT) mit Realitäts- & Konsequenz-Check (CRAM) verbinden</div>
-  </div>
-  <div class="toolbar" style="margin:0">
-    <a href="https://protagonistar.ch" target="_blank" rel="noopener" style="background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 14px;font-size:0.9rem;text-decoration:none">ⓘ Grundlagen ↗</a>
-    <button id="btnBack" title="Zurück zur vorherigen Ansicht">← Zurück</button>
-    <button id="btnReset" title="Alle Eingaben löschen">Zurücksetzen</button>
-  </div>
-</header>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100dvh;background:#bfbfbf;font-family:system-ui,-apple-system,sans-serif;color:#1c1917;line-height:1.45}
+#app{max-width:960px;margin:0 auto;padding:18px 14px 40px;display:flex;flex-direction:column;gap:14px}
+.card{background:#d4d4d4;border:1px solid #8c8c8c;border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.card-hi{background:#e2e2e2;border:1px solid #737373;border-radius:11px;padding:12px 14px}
+.sec-lbl{font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:#44403c}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{appearance:none;border:1px solid #404040;background:#525252;color:#fafafa;padding:8px 13px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:#3f3f46}
+.btn-soft{background:#e4e4e4;color:#1c1917;border:1px solid #8c8c8c}
+.btn-soft.active{background:#1c1917;color:#fafafa;border-color:#1c1917}
+input[type=text],select,textarea{width:100%;background:#ebebeb;color:#1c1917;border:1px solid #8c8c8c;border-radius:8px;padding:8px 10px;font:inherit;font-size:13.5px}
+textarea{min-height:84px;resize:vertical}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(max-width:680px){.grid2{grid-template-columns:1fr}}
+.quad{background:#e2e2e2;border:1px solid #8c8c8c;border-left:5px solid #737373;border-radius:11px;padding:13px;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{font-size:11.5px;padding:3px 9px;border-radius:999px;border:1px solid #8c8c8c;background:#dcdcdc;color:#1c1917;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.chip.on{background:#1c1917;color:#fafafa;border-color:#1c1917;font-weight:600}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.3)}
+.balance-box{background:#e4e4e4;border:1px solid #737373;border-left:5px solid #525252;border-radius:10px;padding:11px 13px;font-size:13px}
+</style></head><body>
 
-<div class="context-box">
-  <select id="scopeSelect" aria-label="Analyse-Fokus">
-    <option value="Einzelprojekt">Fokus: Einzelprojekt / Vorhaben</option>
-    <option value="Gesamtbetrieb">Fokus: Gesamtbetrieb / Alltag</option>
-  </select>
-  <input type="text" id="topicInput" placeholder="Thema, Projekt oder Ziel eintragen (wird automatisch aus Rampe übernommen, falls vorhanden)..." />
+<div id="app">
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <div>
+        <span class="sec-lbl">Trakt D · Projekt-Werkstatt &amp; Umsetzung</span>
+        <h1 style="margin:2px 0 0;font-size:20px">SWOT &amp; CRAM · Potenzial- &amp; System-Check</h1>
+      </div>
+      <div class="row">
+        <a href="index.html" class="btn btn-soft">← Rezeption</a>
+        <a href="https://protagonistar.ch" target="_blank" rel="noopener" class="btn btn-soft">ⓘ Grundlagen ↗</a>
+        <button class="btn btn-soft" onclick="ProtaCore.exportJSON()">↓ Stand sichern</button>
+        <button id="btnReset" class="btn btn-soft">↺ Zurücksetzen</button>
+      </div>
+    </div>
+    <div class="grid2">
+      <div>
+        <label style="font-size:12px;font-weight:700;color:#44403c">Einsatzbereich &amp; bisheriges System:</label>
+        <select id="scopeSelect">
+          <option value="Business & Stammbetrieb">Business · Auswirkung auf Stammbetrieb &amp; Team</option>
+          <option value="Persönliches Vorhaben & Alltag">Persönlich · Auswirkung auf Alltag, Familie &amp; Energie</option>
+        </select>
+      </div>
+      <div>
+        <label style="font-size:12px;font-weight:700;color:#44403c">Thema / Vorhaben (aus Ziel-Rampe / Reisepass):</label>
+        <input type="text" id="topicInput" placeholder="Projekt oder persönliches Vorhaben...">
+      </div>
+    </div>
+    <div class="row">
+      <button type="button" id="btnSwotAsk" class="btn">🧭 1. KI-Fragen zu System-Wirkung &amp; Abgrenzung</button>
+      <button type="button" id="btnSwotFill" class="btn btn-soft">✨ 2. SWOT &amp; CRAM Vorschlag erstellen</button>
+      <span id="swotAiSt" style="font-size:12px;color:#44403c"></span>
+    </div>
+    <div id="swotInqBox" class="card-hi" style="display:none;border-left:5px solid #2563eb">
+      <div id="swotInqTxt" style="font-size:13px;white-space:pre-wrap;margin-bottom:6px"></div>
+      <textarea id="swotInqAns" rows="2" placeholder="Deine kurzen Antworten (danach auf «2. SWOT & CRAM Vorschlag erstellen» klicken)..."></textarea>
+    </div>
+    <div class="row">
+      <button id="tabSwot" class="btn btn-soft active">1. SWOT (Stärken, Schwächen, Chancen, Gefahren)</button>
+      <button id="tabCram" class="btn btn-soft">2. CRAM (Auswirkung aufs bestehende System)</button>
+      <button id="tabBoth" class="btn btn-soft">Gesamt-Matrix (SWOT + CRAM)</button>
+    </div>
+  </div>
+
+  <main id="matrixContainer" class="grid2"></main>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <b>System-Abwägung (Chancen &amp; Ertrag vs. Gefahren &amp; Belastung)</b>
+      <span id="saveStatus" style="font-size:12px;color:#44403c">Lokal gespeichert</span>
+    </div>
+    <div id="systemBalanceBox" class="balance-box"></div>
+    <pre id="summaryPreview" style="white-space:pre-wrap;font-family:inherit;font-size:12.5px;line-height:1.45;background:#e4e4e4;border:1px solid #8c8c8c;padding:10px 12px;border-radius:9px;margin:0"></pre>
+    <div class="row">
+      <button id="btnCopy" class="btn btn-soft">📋 Zusammenfassung kopieren</button>
+      <a href="pro-step-by-step.html" class="btn">Weiter zu Step by Step →</a>
+      <a href="pro-business-plan.html" class="btn btn-soft">In Business Plan →</a>
+      <a href="reflecting-team.html" class="btn btn-soft">◎ Reflecting Team</a>
+      <a href="aufstellung.html" class="btn btn-soft">❖ 3D-Aufstellung</a>
+      <a href="pro-topia.html" class="btn btn-soft">⚖ pro-topia</a>
+    </div>
+  </div>
+  <div id="sessionFooter"></div>
 </div>
 
-<div class="tabs">
-  <button id="tabSwot" class="active">1. SWOT-Analyse (Ist- & Potenzialbild)</button>
-  <button id="tabCram">2. CRAM-Erweiterung (Umsetzungs-Check)</button>
-  <button id="tabBoth">Kombi-Ansicht (SWOT + CRAM)</button>
-</div>
-
-<main id="matrixContainer" class="grid"></main>
-
-<section class="summary-box">
-  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-    <strong>Verdichtung & Übergabe</strong>
-    <span id="saveStatus" class="sub">Lokal gespeichert</span>
-  </div>
-  <div id="summaryPreview" class="summary-out"></div>
-  <div class="toolbar" style="margin:0">
-    <button id="btnCopy">Zusammenfassung kopieren</button>
-    <button id="btnToRT" class="primary">Ans Reflecting Team übergeben →</button>
-  </div>
-</section>
 <script>
-const STORAGE_KEY = 'prota_swot_cram_v1';
-const EXPORT_KEY = 'prota_swot_cram_export';
-
+ProtaCore.logVisit('pro-swot-cram.html', 'SWOT & CRAM Analyse');
 const PROTAS = [
-  { id: 1, name: '1 Rot · Geniesser', color: '#E30613' },
-  { id: 2, name: '2 Blau · Spezialist', color: '#009FE3' },
-  { id: 3, name: '3 Magenta · Inszenierer', color: '#D946EF' },
-  { id: 4, name: '4 Schwarz · Bewahrer', color: '#475569' },
-  { id: 5, name: '5 Weiss · Optimierer', color: '#94A3B8' },
-  { id: 6, name: '6 Grün · Mitstreiter', color: '#10B981' },
-  { id: 7, name: '7 Gelb · Kreativer', color: '#EAB308' },
-  { id: 8, name: '8 Cyan · Leader', color: '#06B6D4' }
+  { id: 1, name: '1 Rot · Geniesser', color: '#dc2626' },
+  { id: 2, name: '2 Blau · Spezialist', color: '#2563eb' },
+  { id: 3, name: '3 Magenta · Inszenierer', color: '#db2777' },
+  { id: 4, name: '4 Schwarz · Bewahrer', color: '#1e1b18' },
+  { id: 5, name: '5 Weiss · Optimierer', color: '#f8fafc' },
+  { id: 6, name: '6 Grün · Mitstreiter', color: '#16a34a' },
+  { id: 7, name: '7 Gelb · Kreativer', color: '#eab308' },
+  { id: 8, name: '8 Cyan · Leader', color: '#0891b2' }
 ];
-
 const FIELDS = [
-  {
-    key: 'S', phase: 'swot', cls: 'q-blue', title: 'STRENGTHS (Stärken)',
-    prompts: ['Wie sind die Stärken verteilt?', 'Wie können sie optimiert werden?'],
-    svg: '<svg width="36" height="36" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#009FE3"/><path d="M20 9v22M9 20h22" stroke="#111" stroke-width="2.5"/></svg>'
-  },
-  {
-    key: 'O', phase: 'swot', cls: 'q-yellow', title: 'OPPORTUNITIES (Möglichkeiten)',
-    prompts: ['Welche Möglichkeiten gibt es?', 'Wie können diese genutzt werden?'],
-    svg: '<svg width="36" height="36" viewBox="0 0 40 40"><circle cx="20" cy="20" r="13" fill="#FACC15"/><path d="M9 9L3 3M31 9l6-6M9 31l-6 6M31 31l6 6" stroke="#FACC15" stroke-width="2.2"/></svg>'
-  },
-  {
-    key: 'W', phase: 'swot', cls: 'q-red', title: 'WEAKNESSES (Schwächen)',
-    prompts: ['Wo liegen die Schwächen?', 'Wie können sie gestärkt werden?'],
-    svg: '<svg width="36" height="36" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#E30613"/><path d="M9 20h22" stroke="#111" stroke-width="2.5"/></svg>'
-  },
-  {
-    key: 'T', phase: 'swot', cls: 'q-navy', title: 'THREATS (Gefahren)',
-    prompts: ['Welche Gefahren drohen?', 'Wie können wir uns vorbereiten?'],
-    svg: '<svg width="36" height="36" viewBox="0 0 40 40"><circle cx="20" cy="20" r="13" fill="#1D1D6B" stroke="#4f46e5" stroke-width="1.5"/><path d="M3 4l6 4-3 2 5 4M37 4l-6 4 3 2-5 4M3 36l6-4-3-2 5-4M37 36l-6-4 3-2-5-4" stroke="#94a3b8" stroke-width="1.8" fill="none"/></svg>'
-  },
-  {
-    key: 'C', phase: 'cram', cls: 'q-blue', title: 'COMMITMENT (Einsatz)',
-    prompts: ['Welcher Einsatz ist notwendig?', 'Welche Belastung resultiert?'],
-    svg: '<svg width="36" height="36" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#009FE3"/></svg>'
-  },
-  {
-    key: 'A', phase: 'cram', cls: 'q-yellow', title: 'ADDING (Zusatz)',
-    prompts: ['Was ist zum Bestehenden notwendig?', 'Welche Ressourcen sind erforderlich?'],
-    svg: '<svg width="36" height="36" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#FACC15"/></svg>'
-  },
-  {
-    key: 'R', phase: 'cram', cls: 'q-red', title: 'RETURN (Ertrag)',
-    prompts: ['Welcher Mehrwert wird erreicht?', 'Wie wird das Bisherige gestärkt?'],
-    svg: '<svg width="36" height="36" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#E30613"/></svg>'
-  },
-  {
-    key: 'M', phase: 'cram', cls: 'q-navy', title: 'MINUS (Vermeiden)',
-    prompts: ['Was soll vermieden werden?', 'Was muss abgegeben werden?'],
-    svg: '<svg width="36" height="36" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#1D1D6B" stroke="#4f46e5" stroke-width="1.5"/></svg>'
-  }
+  { key:'S', phase:'swot', col:'#2563eb', title:'S · STRENGTHS (Stärken & Ressourcen)', q:['Welche bestehenden Stärken tragen das Vorhaben bereits?','Wie lassen sich diese Stärken gezielt einsetzen?'] },
+  { key:'O', phase:'swot', col:'#eab308', title:'O · OPPORTUNITIES (Möglichkeiten & Chancen)', q:['Welche konkreten Chancen und Rückenwinde bieten sich?','Wie werden diese Möglichkeiten genutzt, ohne sich zu verzetteln?'] },
+  { key:'W', phase:'swot', col:'#dc2626', title:'W · WEAKNESSES (Schwächen & Engpässe)', q:['Wo fehlen heute noch Kompetenzen, Zeit oder Mittel?','Wie werden diese Engpässe ausgeglichen oder gestärkt?'] },
+  { key:'T', phase:'swot', col:'#1e1b18', title:'T · THREATS (Gefahren & Risiken)', q:['Welche äusseren Gefahren oder Rückfall-Risiken drohen?','Welche Schutzmassnahme greift, bevor es kritisch wird?'] },
+  { key:'C', phase:'cram', col:'#2563eb', title:'C · COMMITMENT (Einsatz & System-Belastung)', q:['Welchen Einsatz (Zeit, Geld, Fokus) zieht das Vorhaben aus dem bisherigen System ab?','Wo droht Überlastung für Stammbetrieb, Familie oder Gesundheit?'] },
+  { key:'A', phase:'cram', col:'#eab308', title:'A · ADDING (Zusatzbedarf zum Bestehenden)', q:['Was wird zusätzlich zum Bestehenden benötigt (Infrastruktur, Wissen, Unterstützung)?','Wie fügen sich neue Abläufe reibungslos in den Alltag ein?'] },
+  { key:'R', phase:'cram', col:'#dc2626', title:'R · RETURN (Ertrag & Stärkung des Ganzen)', q:['Welcher konkrete Mehrwert fliesst an das bisherige System zurück?','Wodurch wird das Bestehende gestärkt statt geschwächt?'] },
+  { key:'M', phase:'cram', col:'#1e1b18', title:'M · MINUS (Bewusster Verzicht & Abgrenzung)', q:['Was muss im Bisherigen bewusst reduziert, delegiert oder gestoppt werden, damit Platz entsteht?','Welche Kollisionen mit laufenden Verpflichtungen werden strikt vermieden?'] }
 ];
+function cleanCH(s){ return (s||'').replace(/ß/g,'ss'); }
+let state = { view:'both', scope:'Business & Stammbetrieb', topic:'', notes:{S:'',O:'',W:'',T:'',C:'',A:'',R:'',M:''}, weights:{S:3,O:3,W:3,T:3,C:3,A:3,R:3,M:3}, protas:{S:[],O:[],W:[],T:[],C:[],A:[],R:[],M:[]} };
+try { const sv = JSON.parse(localStorage.getItem('prota_swot_cram_v1')); if(sv) state = Object.assign(state, sv); } catch(e){}
+const stCore = ProtaCore.getState();
+if(!state.topic && stCore.projekt && stCore.projekt.titel) state.topic = cleanCH(stCore.projekt.titel);
+if(stCore.session && stCore.session.subTyp === 'persoenlich' || stCore.session.subTyp === 'vorsatz') state.scope = 'Persönliches Vorhaben & Alltag';
 
-const params = new URLSearchParams(window.location.search);
-const backMap = { prota: 'https://protagonistar.ch', prota_prog: 'https://protagonistar.ch', ka2: 'https://ka-2.art', loesung: 'https://lösung.expert', asynd: 'https://a-syndicate.ch' };
-const backParam = params.get('back') || '';
-const backUrl = backMap[backParam] || (/^https?:\/\/|\.html$/.test(backParam) ? backParam : 'index.html');
-let state = {
-  view: 'swot',
-  scope: 'Einzelprojekt',
-  topic: '',
-  notes: { S: '', O: '', W: '', T: '', C: '', A: '', R: '', M: '' },
-  weights: { S: 3, O: 3, W: 3, T: 3, C: 3, A: 3, R: 3, M: 3 },
-  protas: { S: [], O: [], W: [], T: [], C: [], A: [], R: [], M: [] }
-};
-
-function cleanCH(str) { return (str || '').replace(/ß/g, 'ss'); }
-
-function init() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (saved) state = { ...state, ...saved };
-  } catch (e) {}
-
-  const urlGoal = params.get('goal');
-  const rampeExport = localStorage.getItem('prota_rampe_export');
-  if (urlGoal && !state.topic) state.topic = cleanCH(urlGoal);
-  else if (rampeExport && !state.topic) state.topic = cleanCH(rampeExport.split('\n')[0]);
-
-  const prof = (params.get('profile') || '').split(',').map(Number);
-  if (prof.length === 8 && prof.some(n => n > 0)) {
-    const topIdx = prof.map((v, i) => ({ v, i: i + 1 })).sort((a, b) => b.v - a.v).slice(0, 2).map(x => x.i);
-    if (!state.protas.S.length) state.protas.S = topIdx;
-  }
-
-  document.getElementById('scopeSelect').value = state.scope;
-  document.getElementById('topicInput').value = state.topic;
-  render();
+function evalBalance(){
+  const pos = (state.notes.S?state.weights.S:0) + (state.notes.O?state.weights.O:0) + (state.notes.R?state.weights.R*1.5:0);
+  const neg = (state.notes.W?state.weights.W:0) + (state.notes.T?state.weights.T:0) + (state.notes.C?state.weights.C*1.5:0);
+  const hasCram = state.notes.C.trim() && state.notes.R.trim() && state.notes.M.trim();
+  const box = document.getElementById('systemBalanceBox');
+  if(!pos && !neg){ box.innerHTML = '<b>System-Status:</b> Erfasse oben Chancen/Ertrag (S, O, R) sowie Gefahren/Belastung (W, T, C) und Verzicht (M), um die Tragfähigkeit für dein bestehendes System zu prüfen.'; return; }
+  let verdict = pos >= neg ? '✓ Tragfähig (Plus überwiegt Belastung)' : '⚠ Kritische System-Belastung (Einsatz & Gefahren überwiegen aktuell)';
+  if(!hasCram) verdict += ' · Hinweis: CRAM-Felder C, R und M vollständig ausfüllen, um Kollisionen mit dem Bisherigen auszuschliessen.';
+  box.innerHTML = '<b>' + verdict + '</b><div style="font-size:12px;color:#44403c;margin-top:3px">Gewichtete Chancen &amp; System-Ertrag: <b>' + pos.toFixed(1) + '</b> vs. Gefahren &amp; System-Belastung: <b>' + neg.toFixed(1) + '</b></div>';
 }
-
-function save() {
-  state.scope = document.getElementById('scopeSelect').value;
-  state.topic = cleanCH(document.getElementById('topicInput').value);
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  const summary = buildSummary();
-  localStorage.setItem(EXPORT_KEY, summary);
-  document.getElementById('summaryPreview').textContent = summary;
-  document.getElementById('saveStatus').textContent = 'Gespeichert · ' + new Date().toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' });
-}
-
-function buildSummary() {
-  const lines = [`SWOT & CRAM (${state.scope})${state.topic ? ': ' + state.topic : ''}`];
+function buildSummary(){
+  const lines = ['SWOT & CRAM (' + state.scope + ')' + (state.topic ? ': ' + state.topic : '')];
   FIELDS.forEach(f => {
-    const txt = cleanCH(state.notes[f.key]).trim();
-    if (txt) {
-      const pNames = state.protas[f.key].map(id => PROTAS.find(p => p.id === id)?.name.split(' · ')[1]).filter(Boolean);
-      const pTag = pNames.length ? ` [Protagonistas: ${pNames.join(', ')}]` : '';
-      lines.push(`• ${f.key} (${f.title.split(' ')[0]}, Relevanz ${state.weights[f.key]}/5): ${txt}${pTag}`);
+    const t = cleanCH(state.notes[f.key]).trim();
+    if(t){
+      const pN = state.protas[f.key].map(id => (PROTAS.find(x=>x.id===id)||{}).name).filter(Boolean);
+      lines.push('• ' + f.key + ' [' + state.weights[f.key] + '/5]: ' + t + (pN.length ? ' (' + pN.join(', ') + ')' : ''));
     }
   });
-  return lines.length > 1 ? lines.join('\n') : 'Noch keine Einträge erfasst. Fülle oben die Felder aus.';
+  return lines.join('\n');
 }
-
-function render() {
-  ['swot', 'cram', 'both'].forEach(v => {
-    document.getElementById('tab' + v.charAt(0).toUpperCase() + v.slice(1)).classList.toggle('active', state.view === v);
-  });
-  const container = document.getElementById('matrixContainer');
-  container.innerHTML = '';
-  const visibleFields = state.view === 'both' ? FIELDS : FIELDS.filter(f => f.phase === state.view);
-
-  visibleFields.forEach(f => {
-    const card = document.createElement('div');
-    card.className = `quad ${f.cls}`;
-    card.innerHTML = `
-      <div class="q-head">${f.svg}<div><div class="q-title">${f.title}</div></div></div>
-      <ul class="q-prompts">${f.prompts.map(p => `<li>${p}</li>`).join('')}</ul>
-      <textarea data-key="${f.key}" placeholder="Notizen zu ${f.title}...">${state.notes[f.key] || ''}</textarea>
-      <div class="meta-row">
-        <label>Relevanz: <select data-w="${f.key}">${[1,2,3,4,5].map(n => `<option value="${n}" ${state.weights[f.key]==n?'selected':''}>${n}/5</option>`).join('')}</select></label>
-        <span>Geeignete Protagonistas:</span>
-      </div>
-      <div class="prota-chips">${PROTAS.map(p => {
-        const active = state.protas[f.key].includes(p.id);
-        return `<span class="chip ${active?'on':''}" style="${active?'background:'+p.color:''}" data-p="${f.key}:${p.id}">${p.name}</span>`;
-      }).join('')}</div>
-    `;
-    container.appendChild(card);
-  });
-
-  container.querySelectorAll('textarea').forEach(ta => ta.addEventListener('input', e => {
-    state.notes[e.target.dataset.key] = cleanCH(e.target.value);
-    save();
-  }));
-  container.querySelectorAll('select[data-w]').forEach(sel => sel.addEventListener('change', e => {
-    state.weights[e.target.dataset.w] = Number(e.target.value);
-    save();
-  }));
-  container.querySelectorAll('.chip').forEach(ch => ch.addEventListener('click', e => {
-    const [k, idStr] = e.target.dataset.p.split(':');
-    const id = Number(idStr);
-    const list = state.protas[k];
-    state.protas[k] = list.includes(id) ? list.filter(x => x !== id) : [...list, id];
-    render();
-    save();
-  }));
+function save(){
+  state.scope = document.getElementById('scopeSelect').value;
+  state.topic = cleanCH(document.getElementById('topicInput').value);
+  localStorage.setItem('prota_swot_cram_v1', JSON.stringify(state));
+  const sum = buildSummary();
+  localStorage.setItem('prota_swot_cram_export', sum);
+  ProtaCore.update(s => { s.projekt = s.projekt || {}; if(state.topic) s.projekt.titel = state.topic; s.projekt.swotCram = { scope:state.scope, topic:state.topic, notes:state.notes, weights:state.weights, summary:sum }; });
+  document.getElementById('summaryPreview').textContent = sum;
+  evalBalance();
+}
+function render(){
+  ['swot','cram','both'].forEach(v => document.getElementById('tab'+v[0].toUpperCase()+v.slice(1)).classList.toggle('active', state.view===v));
+  const list = state.view === 'both' ? FIELDS : FIELDS.filter(f => f.phase === state.view);
+  const mc = document.getElementById('matrixContainer');
+  mc.innerHTML = list.map(f => '<div class="quad" style="border-left-color:'+f.col+'"><div><div class="row" style="justify-content:space-between"><b>'+f.title+'</b>'+(state.notes[f.key]?'<button type="button" class="btn btn-soft" style="padding:2px 7px;font-size:11px" data-qclr="'+f.key+'">✕</button>':'')+'</div><ul style="margin:6px 0;padding-left:18px;font-size:12.5px;color:#44403c">'+f.q.map(x=>'<li>'+x+'</li>').join('')+'</ul><textarea data-k="'+f.key+'" placeholder="Konkrete Punkte für '+f.key+'...">'+cleanCH(state.notes[f.key])+'</textarea></div><div><div class="row" style="justify-content:space-between;margin-bottom:6px"><label style="font-size:12px">Gewicht: <select data-w="'+f.key+'" style="width:auto;padding:4px 8px">'+[1,2,3,4,5].map(n=>'<option value="'+n+'"'+(state.weights[f.key]==n?' selected':'')+'>'+n+'/5</option>').join('')+'</select></label><span style="font-size:11.5px;color:#44403c">Passende Protagonistas:</span></div><div class="chips">'+PROTAS.map(p=>'<span class="chip'+(state.protas[f.key].includes(p.id)?' on':'')+'" data-p="'+f.key+':'+p.id+'"><span class="dot" style="background:'+p.color+'"></span>'+p.id+' '+p.name.split(' · ')[1]+'</span>').join('')+'</div></div></div>').join('');
+  mc.querySelectorAll('textarea').forEach(t => t.oninput = e => { state.notes[e.target.dataset.k] = cleanCH(e.target.value); save(); });
+  mc.querySelectorAll('[data-qclr]').forEach(b => b.onclick = e => { state.notes[e.target.dataset.qclr] = ''; render(); });
+  mc.querySelectorAll('select[data-w]').forEach(s => s.onchange = e => { state.weights[e.target.dataset.w] = +e.target.value; save(); });
+  mc.querySelectorAll('.chip').forEach(c => c.onclick = e => { const [k,id] = e.currentTarget.dataset.p.split(':'); const n = +id; state.protas[k] = state.protas[k].includes(n) ? state.protas[k].filter(x=>x!==n) : [...state.protas[k], n]; render(); });
   save();
 }
-
-document.getElementById('tabSwot').onclick = () => { state.view = 'swot'; render(); };
-document.getElementById('tabCram').onclick = () => { state.view = 'cram'; render(); };
-document.getElementById('tabBoth').onclick = () => { state.view = 'both'; render(); };
+document.getElementById('scopeSelect').value = state.scope;
+document.getElementById('topicInput').value = state.topic;
+document.getElementById('tabSwot').onclick = () => { state.view='swot'; render(); };
+document.getElementById('tabCram').onclick = () => { state.view='cram'; render(); };
+document.getElementById('tabBoth').onclick = () => { state.view='both'; render(); };
 document.getElementById('scopeSelect').onchange = save;
 document.getElementById('topicInput').oninput = save;
-document.getElementById('btnBack').onclick = () => {
-  if (/^https?:\/\//.test(backUrl) && window.top) window.top.location.href = backUrl;
-  else window.location.href = backUrl;
+const W_URL=['https:/','prota-ai.stephan-mayenknecht.workers.dev'].join('/');
+async function askSwotAi(sys,msg){
+  const body=JSON.stringify({system:cleanCH(sys),messages:[{role:'user',content:cleanCH(msg)}]});
+  for(let i=1;i<=4;i++){try{const r=await fetch(W_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body});if(!r.ok)throw new Error('HTTP '+r.status);let t=await r.text();try{const j=JSON.parse(t);t=j.reply||j.text||t;}catch(_){}t=cleanCH(t).trim();if(t&&/[.!?}"\]]$/.test(t))return t;}catch(e){if(i===4)throw e;}}
+}
+document.getElementById('btnSwotAsk').onclick=async()=>{
+  if(!state.topic.trim())return alert('Bitte gib zuerst oben dein Thema oder Vorhaben ein.');
+  const st=document.getElementById('swotAiSt');st.textContent='Formuliere System- & Balance-Fragen...';
+  try{
+    const q=await askSwotAi('Systemischer Projekt-Analyst (ss statt ß, Du-Form, VERBOTEN: Begrüssung wie Grüezi/Hallo oder Bezug auf ein Zentrum). Stelle 3 prägnante Fragen zu: 1) Auswirkungen & Belastung für das bisherige System (Stammbetrieb, Familie, Erholung), 2) Grössten Klumpenrisiken & Engpässen, 3) Was bewusst reduziert oder gestoppt wird (Minus), damit Balance entsteht. Mit • aufzählen, mit Punkt enden.','Fokus: '+state.scope+'\nThema: '+state.topic);
+    document.getElementById('swotInqBox').style.display='block';document.getElementById('swotInqTxt').textContent=q;st.textContent='Fragen bereit – beantworte sie im blauen Kasten.';
+  }catch(e){st.textContent='Fehler: '+e.message;}
 };
-
-document.getElementById('btnReset').onclick = () => {
-  if (!confirm('Alle SWOT- und CRAM-Einträge wirklich löschen?')) return;
-  localStorage.removeItem(STORAGE_KEY);
-  localStorage.removeItem(EXPORT_KEY);
-  location.reload();
+document.getElementById('btnSwotFill').onclick=async()=>{
+  if(!state.topic.trim())return alert('Bitte gib zuerst oben dein Thema ein.');
+  const st=document.getElementById('swotAiSt');st.textContent='Erstelle SWOT & CRAM Vorschlag...';
+  try{
+    const raw=await askSwotAi('Strategie- & System-Analyst (ss statt ß, Du-Form, keine Begrüssung). Antworte NUR als JSON: {"S":"","O":"","W":"","T":"","C":"","A":"","R":"","M":""}. Gewichte bei CRAM ehrlich die System-Belastung (C), den Zusatzbedarf (A), den Rückfluss (R) und den nötigen Verzicht (M).','Fokus: '+state.scope+'\nThema: '+state.topic+'\nAntworten: '+(document.getElementById('swotInqAns').value||''));
+    const d=JSON.parse(raw.match(/\{[\s\S]*\}/)[0]);
+    ['S','O','W','T','C','A','R','M'].forEach(k=>{if(d[k])state.notes[k]=cleanCH(d[k]);});
+    render();st.textContent='✓ SWOT & CRAM befüllt. Prüfe die System-Abwägung unten und wechsle danach zu Step by Step.';
+  }catch(e){st.textContent='Fehler: '+e.message;}
 };
+document.getElementById('btnCopy').onclick = () => { navigator.clipboard.writeText(buildSummary()); document.getElementById('btnCopy').textContent='✓ Kopiert'; };
+document.getElementById('btnReset').onclick = () => { if(confirm('SWOT & CRAM zurücksetzen?')){ localStorage.removeItem('prota_swot_cram_v1'); location.reload(); } };
+render(); ProtaCore.renderSessionFooter('sessionFooter', 'SWOT & CRAM Analyse');
+</script></body></html>
 
-document.getElementById('btnCopy').onclick = () => {
-  navigator.clipboard.writeText(buildSummary());
-  document.getElementById('saveStatus').textContent = 'In Zwischenablage kopiert!';
-};
-
-document.getElementById('btnToRT').onclick = () => {
-  save();
-  const rtParams = new URLSearchParams();
-  rtParams.set('back', 'pro-swot-cram.html');
-  if (params.get('profile')) rtParams.set('profile', params.get('profile'));
-  if (params.get('opp')) rtParams.set('opp', params.get('opp'));
-  rtParams.set('goal', buildSummary().slice(0, 1400));
-  window.location.href = 'reflecting-team.html?' + rtParams.toString();
-};
-
-init();
-</script>
-</body>
-</html>
