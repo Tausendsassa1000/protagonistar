@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Der Rote Faden – Muster &amp; Hauptthema finden · PROTAGONISTAR</title>
+<meta name="description" content="Sortiere verschiedene Baustellen, Gefühle und Ebenen und finde das gemeinsame übergeordnete Thema als Leit-Kriterium für deine nächsten Schritte.">
+<script src="prota-core.js"></script>
+<style>
+  :root { --bg:#bfbfbf; --card:#d4d4d4; --hi:#e2e2e2; --border:#8c8c8c; --text:#1c1917; --muted:#44403c; }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
+  body{background:var(--bg);color:var(--text);line-height:1.48;padding:18px 14px 40px;max-width:1040px;margin:0 auto}
+  header,.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 18px;margin-bottom:16px}
+  header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+  .sec-lbl{font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:5px}
+  h1{font-size:1.3rem;font-weight:800} h2{font-size:1.05rem;font-weight:700;margin-bottom:6px}
+  .sub{color:var(--muted);font-size:0.87rem}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  @media(max-width:760px){.grid2,.grid3{grid-template-columns:1fr}}
+  button,select,input[type="text"],.nav-btn{appearance:none;background:#e4e4e4;color:var(--text);border:1px solid var(--border);border-radius:9px;padding:8px 13px;font-size:0.86rem;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+  button:hover,.nav-btn:hover{background:#efefef}
+  button.primary{background:#525252;border-color:#404040;color:#fafafa}
+  button.primary:hover{background:#3f3f46}
+  input[type="text"],textarea,select{width:100%;background:#ebebeb;color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font:inherit;font-size:0.88rem}
+  textarea{min-height:66px;resize:vertical}
+  .issue-card{background:var(--hi);border:1px solid #737373;border-radius:12px;padding:14px;margin-bottom:12px}
+  .chip-wrap{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+  .chip{background:#d4d4d4;color:var(--text);border:1px solid #8c8c8c;border-radius:999px;padding:4px 10px;font-size:0.79rem;font-weight:600;cursor:pointer}
+  .chip.on{background:#404040;color:#fafafa;border-color:#1c1917}
+  .diag-box,.ai-box{background:var(--hi);border:1px solid #737373;border-left:5px solid #525252;border-radius:10px;padding:13px 15px;margin-top:10px}
+  .pole-pill{display:inline-flex;align-items:center;gap:5px;background:#d4d4d4;border:1px solid #8c8c8c;border-radius:999px;padding:3px 10px;font-size:0.8rem;font-weight:700}
+  .dot{width:10px;height:10px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.3)}
+</style></head><body>
+<header>
+  <div>
+    <span class="sec-lbl">Trakt B · Diagnostik &amp; Klärung</span>
+    <h1>Der Rote Faden</h1>
+    <div class="sub">Viele Baustellen ordnen, Muster &amp; Wirkungsebenen erkennen und das gemeinsame Hauptthema finden</div>
+  </div>
+  <div class="row">
+    <a href="index.html" class="nav-btn">← Rezeption</a>
+    <button onclick="ProtaCore.exportJSON()">↓ Stand sichern</button>
+    <button onclick="resetAll()">Zurücksetzen</button>
+  </div>
+</header>
+<section class="card">
+  <span class="sec-lbl">Schritt 1 · Deine aktuellen Baustellen &amp; Themen sammeln</span>
+  <p class="sub" style="margin-bottom:12px">Trage hier deine derzeitigen Konflikte, Sorgen oder Blockaden ein – genau so, wie du sie gerade erlebst. Starte mit den wichtigsten 1–3 Punkten und ergänze bei Bedarf weitere Felder.</p>
+  <div id="issuesContainer"></div>
+  <div class="row" style="margin-top:8px">
+    <button onclick="addIssue()">+ Weitere Baustelle hinzufügen</button>
+    <span class="sub" id="issueCountInfo"></span>
+  </div>
+</section>
+
+<section class="card">
+  <span class="sec-lbl">Schritt 2 · Muster- &amp; Ebenen-Detektor</span>
+  <p class="sub">Aus deinen Angaben verdichtet sich bereits folgendes Struktur-Bild (betroffene Ebenen &amp; verdeckte Pol-Spannungen):</p>
+  <div id="patternOut" class="diag-box"></div>
+</section>
+
+<section class="card">
+  <span class="sec-lbl">Schritt 3 · Systemische Tiefenfrage (Was hält das Muster stabil?)</span>
+  <p class="sub" style="margin-bottom:10px">Oft bleibt ein Problem bestehen, weil ein Wechsel noch mit unsichtbaren Kosten, Loyalitäten oder Glaubenssätzen verknüpft ist:</p>
+  <div class="grid3">
+    <div>
+      <label class="sub" style="font-weight:700">1. Heimlicher Vorteil / Schutzfunktion:</label>
+      <textarea id="sysBenefit" placeholder="Wovor schützt dich diese Situation vielleicht auch (z. B. Sicherheit, Zugehörigkeit, kein Risiko)?"></textarea>
+    </div>
+    <div>
+      <label class="sub" style="font-weight:700">2. Hürde, Pflicht oder Glaubenssatz:</label>
+      <textarea id="sysBarrier" placeholder="Was hält dich bisher ab, etwas zu ändern (z. B. Verpflichtung, Ort, Umfeld, Angst)?"></textarea>
+    </div>
+    <div>
+      <label class="sub" style="font-weight:700">3. Woran erkennst du die Lösung?</label>
+      <textarea id="sysGoal" placeholder="Was wäre spürbar anders, wenn der rote Faden geklärt ist?"></textarea>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <span class="sec-lbl">Schritt 4 · Synthese: Dein Roter Faden &amp; Nächste Schritte</span>
+  <p class="sub" style="margin-bottom:10px">Die Auswertung verknüpft alle Baustellen, Gefühle, Wirkungs-Ebenen und deinen bisherigen Stand aus dem Zentrum zu einem übergeordneten Leit-Thema.</p>
+  <div class="row">
+    <button class="primary" id="btnRunOne" onclick="analyzeThread(1)">🧵 1 Gemeinsamen Roten Faden finden (Empfohlen)</button>
+    <button id="btnRunThree" onclick="analyzeThread(3)">🧶 In maximal 3 Hauptfäden gliedern</button>
+    <span class="sub" id="aiStatus"></span>
+  </div>
+  <div id="threadResult" class="ai-box" style="display:none"></div>
+  <div class="row" style="margin-top:12px" id="handoffBar" style="display:none">
+    <button class="primary" onclick="sendToStepByStep()">↗ Als Leit-Kriterium an Step-by-Step übergeben →</button>
+    <button onclick="sendToRT()">◎ Im Reflecting Team (ORT) besprechen →</button>
+    <button onclick="saveToRucksack()">🎒 Hauptthema in Ressourcen-Rucksack legen</button>
+  </div>
+</section>
+<div id="sessionFooter"></div>
+<script>
+const STORAGE_KEY = 'prota_roter_faden_v1';
+const WORKER_URL = (() => {
+  const u = localStorage.getItem('prota_ai_url');
+  return (!u || u.indexOf('workers.dev') < 0) ? ['https:/', 'prota-ai.stephan-mayenknecht.workers.dev'].join('/') : u;
+})();
+
+const EBENEN = [
+  'Umfeld & Wohnort (Region, Kultur, Arbeitsplatz)',
+  'Beziehung, Partnerschaft & Familie',
+  'Körper, Gesundheit & Energiehaushalt',
+  'Fähigkeiten, Alltag & Zeitmanagement',
+  'Freiheit, Freizeit & Wahlmöglichkeit',
+  'Wirksamkeit, Einfluss & Bedeutung',
+  'Werte, Tradition & Verpflichtungen',
+  'Rolle, Sichtbarkeit & Identität',
+  'Sinn, Zukunft & Neuausrichtung'
+];
+
+const FEELINGS = [
+  'Ohnmacht', 'Überforderung', 'Wut / Ärger', 'Traurigkeit', 'Angst / Sorge',
+  'Scham / Schuld', 'Zerrissenheit', 'Einsamkeit', 'Enge / Druck', 'Leere / Sinnlosigkeit', 'Ungeduld'
+];
+
+// Problem-Begriffe (neutral dargestellt; im Hintergrund Pol 1–8 oder 0 = polübergreifend)
+const TERMS = [
+  { t: 'Abhängigkeit', p: 1 }, { t: 'Entscheidungsangst', p: 1 }, { t: 'Ausgenutzt werden', p: 1 }, { t: 'Fehlender Schutz', p: 1 }, { t: 'Passivität', p: 1 }, { t: 'Schuldgefühle', p: 1 },
+  { t: 'Aufopferung', p: 2 }, { t: 'Verbissenheit', p: 2 }, { t: 'Grübeln & Schwere', p: 2 }, { t: 'Rückzug / Abtauchen', p: 2 }, { t: 'Kränkung', p: 2 }, { t: 'Verlustangst', p: 2 },
+  { t: 'Nicht gesehen werden', p: 3 }, { t: 'Rebellion / Trotz', p: 3 }, { t: 'Aussenseiter-Gefühl', p: 3 }, { t: 'Provokation', p: 3 }, { t: 'Selbstdarstellungsdruck', p: 3 }, { t: 'Tabu / Anderssein', p: 3 },
+  { t: 'Stillstand & Blockade', p: 4 }, { t: 'Sturheit / Enge', p: 4 }, { t: 'Pflichtdruck / Tradition', p: 4 }, { t: 'Existenzangst', p: 4 }, { t: 'Entwurzelung', p: 4 }, { t: 'Veränderungsangst', p: 4 },
+  { t: 'Perfektionismus', p: 5 }, { t: 'Abgehobenheit', p: 5 }, { t: 'Unverständnis im Umfeld', p: 5 }, { t: 'Dauerkritik', p: 5 }, { t: 'Kopflastigkeit', p: 5 }, { t: 'Sinnkrise', p: 5 },
+  { t: 'Überanpassung', p: 6 }, { t: 'Ausgrenzung', p: 6 }, { t: 'Konfliktscheu', p: 6 }, { t: 'Selbstvergessenheit', p: 6 }, { t: 'Gruppenzwang', p: 6 }, { t: 'Harmoniesucht', p: 6 },
+  { t: 'Verzettelung', p: 7 }, { t: 'Unverbindlichkeit', p: 7 }, { t: 'Reizüberflutung', p: 7 }, { t: 'Flucht vor Schmerz', p: 7 }, { t: 'Unruhe / Rastlosigkeit', p: 7 }, { t: 'Eintönigkeit', p: 7 },
+  { t: 'Kontrollzwang', p: 8 }, { t: 'Machtkampf', p: 8 }, { t: 'Überlastung durch Führung', p: 8 }, { t: 'Ungerechtigkeit', p: 8 }, { t: 'Verantwortungslast', p: 8 }, { t: 'Ohnmacht gegen Oben', p: 8 },
+  { t: 'Zeitnot', p: 0 }, { t: 'Finanzdruck', p: 0 }, { t: 'Missverständnisse', p: 0 }, { t: 'Vertrauensbruch', p: 0 }, { t: 'Erschöpfung', p: 0 }, { t: 'Doppelbelastung', p: 0 }
+];
+let state = {
+  issues: [
+    { id: 1, title: '', desc: '', ebene: EBENEN[0], feelings: [], terms: [], filter: '' },
+    { id: 2, title: '', desc: '', ebene: EBENEN[1], feelings: [], terms: [], filter: '' },
+    { id: 3, title: '', desc: '', ebene: EBENEN[2], feelings: [], terms: [], filter: '' }
+  ],
+  sysBenefit: '', sysBarrier: '', sysGoal: '',
+  aiResult: '', mainThreadTitle: ''
+};
+
+function cleanCH(s) { return (s || '').replace(/ß/g, 'ss'); }
+
+function save() {
+  state.sysBenefit = cleanCH(document.getElementById('sysBenefit').value);
+  state.sysBarrier = cleanCH(document.getElementById('sysBarrier').value);
+  state.sysGoal = cleanCH(document.getElementById('sysGoal').value);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  if (window.ProtaCore && ProtaCore.update) {
+    ProtaCore.update(s => { s.apps.roterFaden = state; });
+  }
+}
+
+function addIssue() {
+  const nextId = state.issues.reduce((m, x) => Math.max(m, x.id), 0) + 1;
+  state.issues.push({ id: nextId, title: '', desc: '', ebene: EBENEN[0], feelings: [], terms: [], filter: '' });
+  render();
+}
+
+function removeIssue(id) {
+  if (state.issues.length <= 1) return;
+  state.issues = state.issues.filter(x => x.id !== id);
+  render();
+}
+
+function toggleChip(id, field, val) {
+  const it = state.issues.find(x => x.id === id);
+  if (!it) return;
+  const arr = it[field];
+  const idx = arr.indexOf(val);
+  if (idx >= 0) arr.splice(idx, 1); else arr.push(val);
+  render();
+}
+
+function renderIssues() {
+  const box = document.getElementById('issuesContainer');
+  document.getElementById('issueCountInfo').textContent = state.issues.length + ' Baustellen-Felder aktiv';
+  box.innerHTML = state.issues.map((it, idx) => {
+    const q = (it.filter || '').toLowerCase().trim();
+    const shownTerms = q ? TERMS.filter(x => x.t.toLowerCase().includes(q)) : TERMS.slice(0, 28);
+    const activeTerms = TERMS.filter(x => it.terms.includes(x.t) && !shownTerms.includes(x));
+    const list = activeTerms.concat(shownTerms);
+    return `<div class="issue-card">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px">
+        <b>Baustelle ${idx + 1}</b>
+        ${state.issues.length > 1 ? `<button style="padding:4px 9px;font-size:12px" onclick="removeIssue(${it.id})">✕ Entfernen</button>` : ''}
+      </div>
+      <div class="grid2">
+        <div>
+          <label class="sub" style="font-weight:700">Kurztitel der Baustelle:</label>
+          <input type="text" value="${it.title.replace(/"/g, '&quot;')}" placeholder="z. B. Druck im Job, Konflikt im Umfeld, Erschöpfung..." oninput="updateField(${it.id},'title',this.value)">
+        </div>
+        <div>
+          <label class="sub" style="font-weight:700">Betroffene Ebene:</label>
+          <select onchange="updateField(${it.id},'ebene',this.value)">
+            ${EBENEN.map(eb => `<option value="${eb}" ${eb === it.ebene ? 'selected' : ''}>${eb}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div style="margin-top:8px">
+        <label class="sub" style="font-weight:700">Kurze Beschreibung der Situation:</label>
+        <textarea placeholder="Was genau belastet dich hier oder woran merkst du das Problem?" oninput="updateField(${it.id},'desc',this.value)">${it.desc}</textarea>
+      </div>
+      <div style="margin-top:8px">
+        <span class="sub" style="font-weight:700">Beteiligte Gefühle:</span>
+        <div class="chip-wrap">${FEELINGS.map(f => `<span class="chip ${it.feelings.includes(f) ? 'on' : ''}" onclick="toggleChip(${it.id},'feelings','${f}')">${f}</span>`).join('')}</div>
+      </div>
+      <div style="margin-top:10px">
+        <div class="row" style="justify-content:space-between">
+          <span class="sub" style="font-weight:700">Zugehörige Begriffe &amp; Themen (neutral ohne Vorwertung):</span>
+          <input type="text" value="${(it.filter || '').replace(/"/g, '&quot;')}" placeholder="Begriff suchen (alle 54 durchsuchen)..." style="width:230px;padding:4px 8px;font-size:12px" oninput="updateFilter(${it.id},this.value)">
+        </div>
+        <div class="chip-wrap">${list.map(x => `<span class="chip ${it.terms.includes(x.t) ? 'on' : ''}" onclick="toggleChip(${it.id},'terms','${x.t}')">${x.t}</span>`).join('')}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function updateField(id, key, val) {
+  const it = state.issues.find(x => x.id === id);
+  if (it) { it[key] = cleanCH(val); renderPatterns(); save(); }
+}
+function updateFilter(id, val) {
+  const it = state.issues.find(x => x.id === id);
+  if (it) { it.filter = val; renderIssues(); }
+}
+
+function renderPatterns() {
+  const filled = state.issues.filter(x => x.title.trim() || x.desc.trim() || x.terms.length || x.feelings.length);
+  const out = document.getElementById('patternOut');
+  if (!filled.length) {
+    out.innerHTML = '<span class="sub">Fülle oben mindestens eine Baustelle aus – hier erscheinen sofort wiederkehrende Ebenen, Gefühle und verdeckte Pol-Spannungen.</span>';
+    return;
+  }
+  const ebCount = {}, feelCount = {}, termCount = {}, poleCount = {};
+  filled.forEach(it => {
+    ebCount[it.ebene] = (ebCount[it.ebene] || 0) + 1;
+    it.feelings.forEach(f => feelCount[f] = (feelCount[f] || 0) + 1);
+    it.terms.forEach(t => {
+      termCount[t] = (termCount[t] || 0) + 1;
+      const obj = TERMS.find(x => x.t === t);
+      if (obj && obj.p > 0) poleCount[obj.p] = (poleCount[obj.p] || 0) + 1;
+    });
+  });
+  const topEb = Object.entries(ebCount).sort((a, b) => b[1] - a[1]);
+  const topFeel = Object.entries(feelCount).sort((a, b) => b[1] - a[1]).slice(0, 4);
+  const topTerms = Object.entries(termCount).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const topPoles = Object.entries(poleCount).sort((a, b) => b[1] - a[1]).slice(0, 3);
+
+  const ebHint = topEb[0] && topEb[0][1] > 1
+    ? `<b>Häufung auf einer Ebene:</b> ${topEb[0][1]} von ${filled.length} Baustellen betreffen die Ebene <b>«${topEb[0][0]}»</b>. Das deutet darauf hin, dass weniger du selbst «falsch» bist, sondern der Rahmen oder das Bedürfnis nicht passt.`
+    : `<b>Betroffene Ebenen:</b> ${topEb.map(x => `${x[0]} (${x[1]}×)`).join(' · ')}`;
+
+  const polesHtml = topPoles.length ? topPoles.map(([pid, cnt]) => {
+    const p = (window.ProtaCore && ProtaCore.POLES[pid]) || { name: 'Pol ' + pid, typ: '', hex: '#737373' };
+    return `<span class="pole-pill"><span class="dot" style="background:${p.hex}"></span>${p.name} · ${p.typ} (${cnt}×)</span>`;
+  }).join(' ') : '<span class="sub">Noch keine spezifischen Pol-Begriffe gewählt.</span>';
+
+  out.innerHTML = `<div style="font-size:0.88rem;display:flex;flex-direction:column;gap:7px">
+    <div>${ebHint}</div>
+    <div><b>Wiederkehrende Gefühle:</b> ${topFeel.length ? topFeel.map(x => `${x[0]} (${x[1]}×)`).join(', ') : '–'}</div>
+    <div><b>Mehrfach genannte Themen:</b> ${topTerms.length ? topTerms.map(x => `${x[0]} (${x[1]}×)`).join(', ') : '–'}</div>
+    <div><b>Verdeckte Spannungs-Pole im Hintergrund:</b> ${polesHtml}</div>
+  </div>`;
+}
+async function analyzeThread(maxThreads) {
+  save();
+  const filled = state.issues.filter(x => x.title.trim() || x.desc.trim() || x.terms.length || x.feelings.length);
+  if (!filled.length) return alert('Bitte fülle zuerst mindestens eine Baustelle aus.');
+  const stEl = document.getElementById('aiStatus');
+  const resBox = document.getElementById('threadResult');
+  const b1 = document.getElementById('btnRunOne'), b3 = document.getElementById('btnRunThree');
+  b1.disabled = b3.disabled = true;
+  stEl.textContent = 'Suche den verbindenden Roten Faden...';
+
+  const core = (window.ProtaCore && ProtaCore.getState()) || {};
+  const kompassInfo = core.poles ? JSON.stringify(core.poles) : '';
+  const summaryIssues = filled.map((it, i) => `Baustelle ${i + 1}: "${it.title}" | Ebene: ${it.ebene} | Beschreibung: ${it.desc} | Gefühle: ${it.feelings.join(', ')} | Begriffe: ${it.terms.join(', ')}`).join('\n');
+
+  const countRule = maxThreads === 1
+    ? 'Verdichte ALLES zwingend auf EIN einziges übergeordnetes Grundthema (1 gemeinsamer Roter Faden).'
+    : 'Gliedere die Themen in höchstens 2 bis maximal 3 klar getrennte Hauptfäden (nur wenn ein einziger Faden nicht reicht).';
+
+  const sys = `Du bist systemischer Berater im Kompetenzzentrum Protagonistar. Schweizer Hochdeutsch (ss statt ß), wertschätzende Du-Form. ${countRule} Prüfe besonders, ob mehrere Probleme auf derselben Wirkungs-Ebene (z. B. unpassendes Umfeld/Ort, Rollenkonflikt oder Werte-Korsett) liegen. Formuliere klar strukturiert:
+1. DER ROTE FADEN (Überschrift in einem klaren Satz)
+2. WARUM ALLES ZUSAMMENHÄNGT (Verbindung von Ebene, Umfeld & inneren Mustern)
+3. LEIT-KRITERIUM FÜR ALLE NÄCHSTEN SCHRITTE (Woran prüfst du ab jetzt jede Entscheidung?)
+4. EMPFOHLENER NÄCHSTER RAUM (z. B. Wechsel-Waage, 3D-Aufstellung, Reflecting Team oder Step-by-Step).`;
+
+  const prompt = `${summaryIssues}\n\nSystemische Antworten:\n- Heimlicher Vorteil/Schutz: ${state.sysBenefit || '-'}\n- Hürde/Pflicht: ${state.sysBarrier || '-'}\n- Zielbild: ${state.sysGoal || '-'}\n- Bisheriges Anliegen Rezeption: ${(core.session && core.session.gasStart && core.session.gasStart.anliegen) || '-'}\n- Kompass-Werte: ${kompassInfo}`;
+
+  for (let a = 1; a <= 4; a++) {
+    const ctrl = new AbortController();
+    const tid = setTimeout(() => ctrl.abort(), 26000);
+    try {
+      const res = await fetch(WORKER_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify({ system: sys, messages: [{ role: 'user', content: prompt }] }), signal: ctrl.signal });
+      clearTimeout(tid);
+      const d = await res.json().catch(() => ({}));
+      const reply = cleanCH(d.reply || '').trim();
+      if (reply && /[.!?]$/.test(reply)) {
+        state.aiResult = reply;
+        const firstLine = reply.split('\n').map(x => x.replace(/^[#*0-9.\s]+/, '').trim()).find(x => x.length > 8) || 'Gemeinsamer Roter Faden';
+        state.mainThreadTitle = firstLine.slice(0, 140);
+        save();
+        renderResult();
+        stEl.textContent = 'Roter Faden gefunden!';
+        b1.disabled = b3.disabled = false;
+        return;
+      }
+    } catch (e) { clearTimeout(tid); }
+  }
+  b1.disabled = b3.disabled = false;
+  stEl.textContent = 'KI gerade nicht erreichbar – bitte erneut versuchen.';
+}
+
+function renderResult() {
+  const resBox = document.getElementById('threadResult');
+  const bar = document.getElementById('handoffBar');
+  if (!state.aiResult) { resBox.style.display = 'none'; bar.style.display = 'none'; return; }
+  resBox.style.display = 'block';
+  bar.style.display = 'flex';
+  resBox.innerHTML = `<div style="white-space:pre-wrap;font-size:0.9rem">${state.aiResult}</div>`;
+}
+
+function sendToStepByStep() {
+  save();
+  if (window.ProtaCore && ProtaCore.update) {
+    ProtaCore.update(s => {
+      s.projekt = s.projekt || {};
+      s.projekt.titel = state.mainThreadTitle || s.projekt.titel;
+      s.projekt.roterFaden = state.aiResult;
+    });
+  }
+  window.location.href = 'pro-step-by-step.html';
+}
+
+function sendToRT() {
+  save();
+  const p = new URLSearchParams();
+  p.set('back', 'pro-roter-faden.html');
+  p.set('goal', ('Roter Faden: ' + state.mainThreadTitle + '\n' + state.aiResult).slice(0, 1400));
+  window.location.href = 'reflecting-team.html?' + p.toString();
+}
+
+function saveToRucksack() {
+  if (!state.mainThreadTitle) return;
+  if (window.ProtaCore) ProtaCore.addResource('Roter Faden: ' + state.mainThreadTitle, 'Der Rote Faden', 9);
+  document.getElementById('aiStatus').textContent = 'Im Ressourcen-Rucksack gespeichert!';
+}
+
+function resetAll() {
+  if (!confirm('Alle Baustellen und Auswertungen wirklich zurücksetzen?')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  location.reload();
+}
+
+function render() {
+  renderIssues();
+  renderPatterns();
+  renderResult();
+  save();
+}
+
+(function init() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (raw && Array.isArray(raw.issues)) state = { ...state, ...raw };
+  } catch (e) {}
+  document.getElementById('sysBenefit').value = state.sysBenefit || '';
+  document.getElementById('sysBarrier').value = state.sysBarrier || '';
+  document.getElementById('sysGoal').value = state.sysGoal || '';
+  if (window.ProtaCore) {
+    ProtaCore.logVisit('pro-roter-faden.html', 'Der Rote Faden');
+    ProtaCore.renderSessionFooter('sessionFooter', 'Der Rote Faden');
+  }
+  render();
+})();
+</script>
+</body></html>
