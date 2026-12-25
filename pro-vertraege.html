@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Pro-Verträge · 24-Begriffe-Resonanz &amp; Beziehungs-Bilanz · PROTAGONISTAR</title>
+<script src="prota-core.js"></script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100dvh;background:#bfbfbf;font-family:system-ui,-apple-system,sans-serif;color:#1c1917;line-height:1.45}
+#wrap{max-width:980px;margin:0 auto;padding:16px 14px 40px;display:flex;flex-direction:column;gap:14px}
+.card{background:#d4d4d4;border:1px solid #8c8c8c;border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:11px}
+.card-hi{background:#e2e2e2;border:1px solid #737373;border-radius:11px;padding:11px 13px;display:flex;flex-direction:column;gap:6px}
+.sec-lbl{font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:#44403c}
+h1{margin:0;font-size:20px;font-weight:800} .muted{color:#44403c;font-size:12.5px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:stretch}
+.grid4{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(max-width:760px){.grid2,.grid4{grid-template-columns:1fr}}
+.btn{appearance:none;border:1px solid #404040;background:#525252;color:#fafafa;padding:8px 14px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:#3f3f46} .btn-soft{background:#e4e4e4;color:#1c1917;border:1px solid #8c8c8c} .btn-soft:hover{background:#efefef}
+.btn.active{background:#1c1917;color:#fafafa;border-color:#1c1917}
+input[type=text],textarea{width:100%;background:#ebebeb;color:#1c1917;border:1px solid #8c8c8c;border-radius:8px;padding:8px 10px;font:inherit;font-size:13.5px}
+input[type=range]{width:100%;accent-color:#525252;cursor:pointer}
+.term-row{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center;padding:4px 0;border-top:1px solid #c4c4c4;font-size:12.5px}
+.seg{display:inline-flex;border:1px solid #8c8c8c;border-radius:6px;overflow:hidden;background:#ebebeb}
+.seg button{border:0;background:transparent;color:#1c1917;padding:2px 7px;font-size:11px;font-weight:700;cursor:pointer}
+.seg button.on{background:#525252;color:#fafafa}
+.chip{background:#e4e4e4;border:1px solid #8c8c8c;border-radius:999px;padding:5px 11px;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.chip.sel{background:#525252;color:#fafafa;border-color:#404040;font-weight:600}
+.out-box{background:#ebebeb;border:1px solid #737373;border-left:5px solid #525252;border-radius:10px;padding:13px 15px;white-space:pre-wrap;font-size:13.5px;line-height:1.55}
+</style></head><body>
+<div id="wrap">
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <div>
+        <span class="sec-lbl">Protagonistar · 24-Begriffe-Resonanz &amp; Beziehungs-Bilanz</span>
+        <h1>🤝 Pro-Verträge · Offene &amp; stillschweigende Vereinbarungen</h1>
+        <p class="muted" style="margin:3px 0 0">Jeder Austausch gleicht sich aus. Spüre über die 24 Protagonistar-Qualitäten nach, wo Geben und Nehmen schwingen – und womit ein Ungleichgewicht heimlich ausgeglichen wird.</p>
+      </div>
+      <div class="row">
+        <button type="button" class="btn btn-soft" onclick="resetVt()">↺ Neu</button>
+        <button type="button" class="btn btn-soft" onclick="ProtaCore.exportJSON()">↓ Stand sichern</button>
+        <a class="btn" href="reflecting-team.html">◎ Sofort im Reflecting Team →</a>
+        <a class="btn btn-soft" href="index.html">⌂ Rezeption</a>
+      </div>
+    </div>
+  </div>
+  <div id="vtApp"></div><div id="sessionFooter"></div>
+</div>
+<script>
+ProtaCore.logVisit('pro-vertraege', 'Pro-Verträge (24-Begriffe-Bilanz)');
+ProtaCore.renderSessionFooter('sessionFooter', 'Pro-Verträge (24-Begriffe-Bilanz)');
+
+const AREAS = ['Partnerschaft', 'Freundschaft', 'Familie', 'Verein / Ehrenamt', 'Arbeit / Umfeld'];
+const TERMS_24 = {
+  1: ['Dankbarkeit', 'Geborgenheit', 'Sicherheit'],
+  2: ['Opfer', 'Verschmelzung', 'Treue'],
+  3: ['Präsenz', 'Bewunderung', 'Anerkennung'],
+  4: ['Pflicht', 'Wertschätzung', 'Schuldfreiheit'],
+  5: ['Ideologie', 'Entwicklung', 'Überlegenheit'],
+  6: ['Unterstützung', 'Zugehörigkeit', 'Loyalität'],
+  7: ['Unterhaltung', 'Abwechslung', 'Freiheit'],
+  8: ['Versorgung', 'Einfluss', 'Verantwortung']
+};
+const BALANCE_CURRENCIES = ['Schuld', 'Abwertung', 'Abwendung', 'Schwächung', 'Rückzug', 'Verurteilung', 'Anklage', 'Verweigerung', 'Grosszügigkeit'];
+const defaultVt = () => ({ area: 'Partnerschaft', person: '', clarity: 50, give: {}, take: {}, currencies: [], polMe: 6, polOpp: 6, reflection: '', saved: false });
+let vtState = Object.assign(defaultVt(), (ProtaCore.getState().apps && ProtaCore.getState().apps['pro-vertraege']) || {});
+let vtBusy = '';
+
+function saveVt() {
+  ProtaCore.update(st => {
+    st.apps['pro-vertraege'] = vtState;
+    if (vtState.reflection && !st.session.gasStart.zielBild) st.session.gasStart.zielBild = vtState.reflection.slice(0, 260);
+  });
+}
+function resetVt() { if (confirm('Aktuelle Betrachtung zurücksetzen?')) { vtState = defaultVt(); saveVt(); render(); } }
+function setVal(side, term, val) { vtState[side][term] = val; saveVt(); render(); }
+function toggleCurr(c) { const i = vtState.currencies.indexOf(c); if (i >= 0) vtState.currencies.splice(i, 1); else vtState.currencies.push(c); saveVt(); render(); }
+function setContractPol(who, p) { if (who === 'me') vtState.polMe = p; else vtState.polOpp = p; saveVt(); render(); }
+
+function calcBalance() {
+  let sumGive = 0, sumTake = 0, moreGiven = [], moreTaken = [];
+  for (let p = 1; p <= 8; p++) {
+    TERMS_24[p].forEach(t => {
+      const g = vtState.give[t] || 0, k = vtState.take[t] || 0;
+      sumGive += g; sumTake += k;
+      if (g > k) moreGiven.push(`${t} (${p})`);
+      if (k > g) moreTaken.push(`${t} (${p})`);
+    });
+  }
+  const diff = sumGive - sumTake;
+  return { sumGive, sumTake, diff, moreGiven, moreTaken };
+}
+
+function evalPolePair(p1, p2) {
+  const n1 = ProtaCore.POLES[p1].typ, n2 = ProtaCore.POLES[p2].typ;
+  if (p1 === p2) return `Gleichklang (${p1} ${n1} vs. ${p2} ${n2}): Ihr schwingt auf derselben Wellenlänge (${TERMS_24[p1].join(', ')}). Achtet darauf, ob euch gemeinsam der Gegenpol (${9 - p1} ${ProtaCore.POLES[9 - p1].typ}) fehlt.`;
+  if (p1 + p2 === 9) return `Gegenpol-Achse (${p1} ${n1} ↔ ${p2} ${n2}): Starke Anziehung und Ergänzung – aber auch klassische Reibung zwischen ${TERMS_24[p1][0]}/${TERMS_24[p1][2]} und ${TERMS_24[p2][0]}/${TERMS_24[p2][2]}.`;
+  return `Zusammenspiel (${p1} ${n1} & ${p2} ${n2}): Du bringst vor allem ${TERMS_24[p1].join(', ')} ein, während dein Gegenüber über ${TERMS_24[p2].join(', ')} wirkt.`;
+}
+
+function renderPoleRow(who, curPol) {
+  return `<div style="display:grid;grid-template-columns:repeat(8,1fr);gap:5px">` + [1,2,3,4,5,6,7,8].map(p => {
+    const info = ProtaCore.POLES[p], sel = curPol === p;
+    return `<button type="button" class="btn btn-soft ${sel?'active':''}" style="border-top:4px solid ${info.hex};padding:6px 4px;flex-direction:column;font-size:11.5px;text-align:center;justify-content:center" onclick="setContractPol('${who}',${p})"><b>${p}</b><span style="font-size:10.5px;line-height:1.15">${info.typ}</span></button>`;
+  }).join('') + `</div>`;
+}
+
+const getAiUrl = () => { const u = localStorage.getItem('prota_ai_url'), d = ['https:/', 'prota-ai.stephan-mayenknecht.workers.dev'].join('/'); return (!u || u.indexOf('workers.dev') < 0) ? d : u; };
+async function askVtAI(sys, usr) {
+  for (let a = 1; a <= 4; a++) {
+    try {
+      const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), 22000);
+      const r = await fetch(getAiUrl(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify({ system: sys, messages: [{ role: 'user', content: usr }] }), signal: ctrl.signal });
+      clearTimeout(t); const d = await r.json().catch(() => ({}));
+      if (r.ok && d && d.reply && !d.reply.startsWith('{"error"')) {
+        let s = d.reply.replace(/ß/g, 'ss').trim();
+        if (s && !/[.!?»"…)]$/.test(s)) s += '.'; return s;
+      }
+    } catch (e) {}
+    await new Promise(r => setTimeout(r, a * 1100));
+  }
+  return '';
+}
+function render() {
+  vtState.give = vtState.give || {}; vtState.take = vtState.take || {};
+  vtState.currencies = Array.isArray(vtState.currencies) ? vtState.currencies : [];
+  const root = document.getElementById('vtApp');
+  const { diff, moreGiven, moreTaken } = calcBalance();
+  const tilt = Math.max(-16, Math.min(16, diff * 2.4));
+  const status = diff === 0
+    ? 'Ausgeglichene Waage zwischen Geben und Bekommen'
+    : (diff > 0 ? `Du gibst insgesamt mehr (+${diff}) – prüfe, womit die Waage ausgeglichen wird` : `Du bekommst insgesamt mehr (${diff}) – prüfe, womit ausgeglichen wird`);
+
+  const poleCards = [1,2,3,4,5,6,7,8].map(p => {
+    const info = ProtaCore.POLES[p];
+    const rows = TERMS_24[p].map(t => {
+      const g = vtState.give[t] || 0, k = vtState.take[t] || 0;
+      const seg = (side, cur) => `<div class="seg" title="${side==='give'?'Ich gebe':'Ich bekomme'}">${[-1,0,1].map(v => `<button type="button" class="${cur===v?'on':''}" onclick="setVal('${side}','${t}',${v})">${v===-1?'−':v===0?'=':'+'}</button>`).join('')}</div>`;
+      return `<div class="term-row"><span>${t}</span>${seg('give', g)}${seg('take', k)}</div>`;
+    }).join('');
+    return `<div class="card-hi" style="border-top:4px solid ${info.hex}">
+      <div class="row" style="justify-content:space-between"><b>${p} · ${info.typ}</b><span class="muted" style="font-size:11px">Geben &nbsp;|&nbsp; Bekommen</span></div>
+      ${rows}
+    </div>`;
+  }).join('');
+
+  root.innerHTML = `
+    <div class="card">
+      <span class="sec-lbl">1. Beziehungs-Raum &amp; Offenheit</span>
+      <div class="row">${AREAS.map(a => `<button type="button" class="btn btn-soft ${vtState.area===a?'active':''}" onclick="vtState.area='${a}';saveVt();render()">${a}</button>`).join('')}</div>
+      <div class="grid2">
+        <div class="card-hi"><b>Um welche Person oder Verbindung geht es?</b>
+          <input type="text" value="${(vtState.person||'').replace(/"/g,'&quot;')}" placeholder="z. B. Partner/in, Mutter, Freund/in, Verein …" oninput="vtState.person=this.value;saveVt()"/>
+        </div>
+        <div class="card-hi"><b>Wie viel ist ausdrücklich besprochen vs. stillschweigend?</b>
+          <input type="range" min="0" max="100" step="5" value="${vtState.clarity}" oninput="vtState.clarity=+this.value;document.getElementById('clV').textContent=this.value+' % offen'" onchange="saveVt();render()"/>
+          <div class="row" style="justify-content:space-between;font-size:12px"><span>0 % (Ungesagt)</span><b id="clV">${vtState.clarity} % offen</b><span>100 % (Vereinbart)</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between"><span class="sec-lbl">2. Die 24 Protagonistar-Qualitäten (Aus Sicht des Gastes: − weniger · = gleich · + mehr)</span><span class="muted">Links: <b>Ich gebe</b> · Rechts: <b>Ich bekomme</b></span></div>
+      <div class="grid4">${poleCards}</div>
+      <div class="card-hi" style="align-items:center;text-align:center">
+        <svg width="260" height="76" viewBox="0 0 260 76"><polygon points="130,32 118,68 142,68" fill="#737373"/><rect x="96" y="68" width="68" height="6" rx="3" fill="#525252"/><g transform="rotate(${-tilt} 130 32)"><line x1="36" y1="32" x2="224" y2="32" stroke="#1c1917" stroke-width="4" stroke-linecap="round"/><circle cx="36" cy="32" r="9" fill="#525252"/><circle cx="224" cy="32" r="9" fill="#525252"/><circle cx="130" cy="32" r="6" fill="#1c1917"/></g></svg>
+        <b style="font-size:13.5px">${status}</b>
+        <span class="muted">${moreGiven.length?'Mehr gegeben: '+moreGiven.join(', ')+' · ':''}${moreTaken.length?'Mehr bekommen: '+moreTaken.join(', '):'Tippe oben bei einzelnen Begriffen auf − oder +.'}</span>
+      </div>
+      <div class="card-hi">
+        <b>Womit gleichst du (oder ihr) ein Ungleichgewicht in der Waage aus?</b>
+        <div class="row">${BALANCE_CURRENCIES.map((c,i) => `<span class="chip ${vtState.currencies.includes(c)?'sel':''}" onclick="toggleCurr(BALANCE_CURRENCIES[${i}])">${c}</span>`).join('')}</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="sec-lbl">3. Pol-Beiträge &amp; Resonanz (Pol gegen Pol)</span>
+      <div class="card-hi"><b>Mein Pol-Beitrag in dieser Verbindung:</b>${renderPoleRow('me', vtState.polMe)}</div>
+      <div class="card-hi"><b>Pol-Beitrag des Gegenübers:</b>${renderPoleRow('opp', vtState.polOpp)}</div>
+      <div class="card-hi" style="border-left:5px solid ${ProtaCore.POLES[vtState.polMe].hex}">
+        <b>Auswertung Pol gegen Pol (${vtState.polMe} ${ProtaCore.POLES[vtState.polMe].typ} vs. ${vtState.polOpp} ${ProtaCore.POLES[vtState.polOpp].typ}):</b>
+        <span class="muted">${evalPolePair(vtState.polMe, vtState.polOpp)}</span>
+      </div>
+      <div class="row" style="justify-content:space-between">
+        <span class="muted">Erhalte einen warmen, systemischen Impuls zu dieser Vertrags-Bilanz:</span>
+        <button type="button" class="btn" onclick="runContractMirror()">✦ Stillschweigenden Vertrag beleuchten →</button>
+      </div>
+      ${vtBusy ? `<div class="card-hi"><b>⏳ ${vtBusy}</b></div>` : ''}
+      ${vtState.reflection && !vtBusy ? `<div class="out-box">${vtState.reflection}</div>
+        <div class="row" style="justify-content:space-between">
+          <button type="button" class="btn btn-soft ${vtState.saved?'active':''}" onclick="saveToRucksack()">${vtState.saved?'✓ Im Ressourcen-Rucksack':'+ Erkenntnis in Rucksack sichern'}</button>
+          <div class="row"><a class="btn btn-soft" href="aufstellung.html">△ Auf dem 3D-Brett stellen →</a><a class="btn" href="reflecting-team.html">◎ Im Reflecting Team vertiefen →</a></div>
+        </div>` : ''}
+    </div>`;
+}
+
+async function runContractMirror() {
+  vtBusy = 'Resonanz-Spiegel betrachtet die 24 Qualitäten und eure Ausgleichs-Waage …'; render();
+  const { diff, moreGiven, moreTaken } = calcBalance();
+  const sys = `Du bist ein einfühlsamer, systemischer Beziehungs-Begleiter im PROTAGONISTAR-System (Du-Form, Schweizer Rechtschreibung ss statt ß).
+Grundgesetz: Jeder Austausch gleicht sich aus (Energieerhaltung). Was nicht offen vereinbart wird, gleicht sich über Schatten-Währungen (Schuld, Abwertung, Abwendung, Schwächung, Rückzug, Verurteilung, Anklage, Verweigerung) oder über bewusste Grosszügigkeit aus.
+AUFTRAG: Schreibe eine warme, sinnliche, niemals buchhalterische oder moralisierende Spiegelung (max. 165 Wörter) in 3 kurzen Absätzen:
+1. Was die Gewichtung der 24 Qualitäten (Geben vs. Bekommen) und die Pol-Konstellation über euren laufenden stillschweigenden Vertrag zeigen.
+2. Wie die gewählten Ausgleichs-Formen (z. B. Rückzug, Schuld, Abwertung oder Grosszügigkeit) die Waage unter dem Strich ausgleichen.
+3. Ein konkreter, herzlicher oder klar abgrenzender Gesprächs-Impuls, um das Stillschweigende auf Augenhöhe zu klären.`;
+  const usr = `Bereich: ${vtState.area} (${vtState.person || 'Bezugsperson'}) | Offen vereinbart: ${vtState.clarity}% | Waage-Differenz: ${diff}\nMehr gegeben: ${moreGiven.join(', ') || 'Ausgeglichen'}\nMehr bekommen: ${moreTaken.join(', ') || 'Ausgeglichen'}\nAusgleichs-Währung der Waage: ${vtState.currencies.join(', ') || 'Keine gewählt'}\nPol-Konstellation: Ich Pol ${vtState.polMe} (${ProtaCore.POLES[vtState.polMe].typ}) vs. Gegenüber Pol ${vtState.polOpp} (${ProtaCore.POLES[vtState.polOpp].typ})`;
+  vtState.reflection = await askVtAI(sys, usr) || 'Jeder Austausch sucht seinen Ausgleich. Wo etwas unausgesprochen bleibt, lohnt sich ein ruhiges Gespräch ohne Vorwurf: Was gebe ich gerne freiwillig – und wo wünsche ich mir klare Worte oder Grenzen?';
+  vtState.saved = false; vtBusy = ''; saveVt(); render();
+}
+
+function saveToRucksack() {
+  if (!vtState.reflection || vtState.saved) return;
+  ProtaCore.addResource(`Pro-Vertrag (${vtState.area}${vtState.person ? ' · '+vtState.person : ''}): ${vtState.reflection.slice(0, 160)}`, 'Pro-Verträge', vtState.polMe);
+  vtState.saved = true; saveVt(); render();
+}
+
+render();
+</script></body></html>
