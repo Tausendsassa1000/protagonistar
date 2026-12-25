@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Gast-Simulator & Psychologisches Qualitäts-Audit · PROTAGONISTAR</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Internes QA- und Simulations-Werkzeug.">
+<script src="prota-core.js"></script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100dvh;background:#bfbfbf;font-family:system-ui,-apple-system,sans-serif;color:#1c1917;line-height:1.45}
+#app{max-width:980px;margin:0 auto;padding:18px 14px 40px;display:flex;flex-direction:column;gap:14px}
+.card{background:#d4d4d4;border:1px solid #8c8c8c;border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.card-hi{background:#e2e2e2;border:1px solid #737373;border-radius:11px;padding:12px 14px}
+.sec-lbl{font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:#44403c}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{appearance:none;border:1px solid #404040;background:#525252;color:#fafafa;padding:8px 13px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:#3f3f46}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-soft{background:#e4e4e4;color:#1c1917;border:1px solid #8c8c8c}
+input[type=text],select,textarea{width:100%;background:#ebebeb;color:#1c1917;border:1px solid #8c8c8c;border-radius:8px;padding:8px 10px;font:inherit;font-size:13.5px}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(max-width:700px){.grid2{grid-template-columns:1fr}}
+.step-log{background:#e2e2e2;border:1px solid #8c8c8c;border-left:5px solid #525252;border-radius:10px;padding:12px}
+.audit-ok{background:#e4e4e4;border:1px solid #737373;border-left:5px solid #16a34a;border-radius:10px;padding:12px;white-space:pre-wrap;font-size:13px}
+.audit-warn{background:#e4e4e4;border:1px solid #737373;border-left:5px solid #dc2626;border-radius:10px;padding:12px;white-space:pre-wrap;font-size:13px}
+</style></head><body>
+<div id="app">
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <div>
+        <span class="sec-lbl">Kompetenzzentrum · Qualitäts- &amp; Resonanz-Labor</span>
+        <h1 style="margin:2px 0 0;font-size:20px">Gast-Simulator &amp; Psychologisches Verlaufs-Audit</h1>
+      </div>
+      <div class="row">
+        <a href="index.html" class="btn btn-soft">← Rezeption</a>
+        <button class="btn btn-soft" onclick="ProtaCore.exportJSON()">↓ Stand sichern</button>
+        <button id="btnClearSim" class="btn btn-soft">↺ Reset</button>
+      </div>
+    </div>
+    <p style="margin:0;font-size:13px;color:#44403c">Scannt den <b>echten HTML-Code</b> deiner Räume (vorhandene Buttons, Eingabefelder, KI-Anbindung, ProtaCore) und prüft unbestechlich ohne Fantasie-Funktionen, wie weit ein Gast heute real kommt und wo noch Lücken bestehen.</p>
+    <div class="grid2">
+      <div>
+        <label style="font-size:12px;font-weight:700;color:#44403c">Szenario-Typ &amp; Fokus-Trakt über das gesamte Zentrum:</label>
+        <select id="scenType">
+          <option value="ueberlastung">Trakt B→C: Akuter Druck, Erschöpfung &amp; Überlastungs-Check</option>
+          <option value="beziehung">Trakt B→C→L: Beziehungs-Konflikt, Pro-Verträge, pro-topia &amp; 4-Ohren</option>
+          <option value="chaos">Trakt B→C→D: Viele Baustellen (Roter Faden → Waage → Reflecting Team)</option>
+          <option value="biografie">Trakt B→C: Standort, Biografie (Pro-Line), Fähigkeiten &amp; Heldenreise</option>
+          <option value="vorsatz">Trakt C→D: Gewohnheitswandel / Lila Elefant (PRO-PLUS → Rampe → Step)</option>
+          <option value="fairpay">Trakt D→C: Projekt / Verein / Fair-Pay-Vorhaben ohne Bankkredit</option>
+          <option value="business">Trakt D→C: KMU-Businessplan mit Budget-, Pausen- &amp; Balance-Check</option>
+          <option value="sinne">Trakt A→B→L: Einstieg über Farbwelt, Klangraum, Ernährung &amp; Protago</option>
+        </select>
+      </div>
+      <div>
+        <label style="font-size:12px;font-weight:700;color:#44403c">Gast-Steckbrief &amp; Ausgangslage (editierbar):</label>
+        <input type="text" id="guestPersona" placeholder="z. B. 48-jährig, will Plattform auf Spendenbasis starten, arbeitet 80 %...">
+      </div>
+    </div>
+    <div class="row">
+      <button id="btnGenScenario" class="btn btn-soft">🎲 1. Neues Gast-Szenario entwerfen</button>
+      <button id="btnRunSim" class="btn">▶ 2. Einzel-Durchlauf simulieren &amp; prüfen</button>
+      <button id="btnFullAudit" class="btn" style="background:#1c1917">🔬 Gesamt-System-Audit (Alle 27 Räume &amp; 10 Therapie-Anliegen)</button>
+      <span id="simStatus" style="font-size:12.5px;color:#44403c"></span>
+    </div>
+  </div>
+  <div id="backlogCard" class="card" style="display:none">
+    <div class="row" style="justify-content:space-between">
+      <b>Systematisches Verbesserungs-Backlog (Priorisierte Empfehlungsliste)</b>
+      <button class="btn btn-soft" onclick="navigator.clipboard.writeText(document.getElementById('backlogOut').textContent)">📋 Checkliste kopieren</button>
+    </div>
+    <div id="techScanOut" class="card-hi" style="font-size:12.5px;white-space:pre-wrap"></div>
+    <div id="backlogOut" class="audit-warn" style="white-space:pre-wrap"></div>
+  </div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <b>Simulierter Gast-Verlauf &amp; Psychologische Einzel-Bewertung</b>
+      <button id="btnLoadIntoStore" class="btn btn-soft" style="display:none">📥 Diesen Gast-Stand in echte Apps laden</button>
+    </div>
+    <div id="timelineBox" style="display:flex;flex-direction:column;gap:10px"></div>
+  </div>
+  <div class="card">
+    <b>Gesamt-Audit: Psychologische Wirkung &amp; System-Qualität</b>
+    <div id="auditBox" class="audit-ok" style="display:none"></div>
+    <label style="font-size:12px;font-weight:700;color:#44403c">Eigene Beobachtung / Supervisions-Notiz zum Verlauf:</label>
+    <textarea id="supervisorNote" rows="2" placeholder="Deine eigene fachliche Beurteilung dieses Durchlaufs..."></textarea>
+  </div>
+  <div id="sessionFooter"></div>
+</div>
+<script>
+ProtaCore.logVisit('pro-qa-simulator.html', 'Gast-Simulator & QA-Audit');
+const WORKER_URL = (() => {
+  const u = localStorage.getItem('prota_ai_url');
+  return (!u || u.indexOf('workers.dev') < 0) ? ['https:/', 'prota-ai.stephan-mayenknecht.workers.dev'].join('/') : u;
+})();
+const QA_KEY = 'prota_qa_sim_v1';
+function cleanCH(s){ return (s||'').replace(/ß/g,'ss'); }
+let sim = JSON.parse(localStorage.getItem(QA_KEY) || '{"type":"fairpay","persona":"","steps":[],"audit":"","ok":true,"note":"","payload":null}');
+
+async function askWorker(sys, msg){
+  const body = JSON.stringify({ system: cleanCH(sys), messages: [{ role: 'user', content: cleanCH(msg) }] });
+  for(let i=1; i<=4; i++){
+    try{
+      const r = await fetch(WORKER_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=UTF-8'}, body });
+      if(!r.ok) throw new Error('HTTP '+r.status);
+      let t = await r.text();
+      try{ const j = JSON.parse(t); if(j.error) throw new Error(j.error.message || 'KI überlastet'); t = j.reply || j.text || j.content || t; }catch(pe){ if(pe.message && pe.message !== 'Unexpected token' && !/JSON/.test(pe.message)) throw pe; }
+      t = cleanCH(t).trim();
+      if(t && !/"error"\s*:/.test(t) && /[.!?}"\]]$/.test(t)) return t;
+    }catch(e){ if(i===4) throw e; await new Promise(res => setTimeout(res, 1200 * i)); }
+  }
+  throw new Error('Antwort unvollständig');
+}
+function saveSim(){
+  sim.type = document.getElementById('scenType').value;
+  sim.persona = cleanCH(document.getElementById('guestPersona').value);
+  sim.note = cleanCH(document.getElementById('supervisorNote').value);
+  localStorage.setItem(QA_KEY, JSON.stringify(sim));
+}
+document.getElementById('btnGenScenario').onclick = async () => {
+  const st = document.getElementById('simStatus'); st.textContent = 'Entwerfe realistisches Gast-Szenario...';
+  try{
+    sim.persona = await askWorker('Systemischer Supervisor (ss statt ß, ohne Grüezi). Beschreibe in 2 prägnanten Sätzen einen konkreten Gast mit Anliegen, Ressourcen und typischer Stolperfalle für die gewählte Kategorie. Ende mit Punkt.', 'Kategorie: ' + document.getElementById('scenType').value);
+    document.getElementById('guestPersona').value = sim.persona; saveSim(); st.textContent = 'Gast-Szenario bereit.';
+  }catch(e){ st.textContent = 'Fehler: '+e.message; }
+};
+async function inspectRoomCode(file){
+  try{
+    const r = await fetch(file);
+    if(!r.ok) return file + ': Datei nicht erreichbar (' + r.status + ')';
+    const html = await r.text();
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const btns = [...doc.querySelectorAll('button, a.btn')].map(b => b.textContent.trim()).filter(Boolean).slice(0,18);
+    const inputs = [...doc.querySelectorAll('input, textarea, select')].map(i => i.placeholder || i.id || i.tagName).filter(Boolean).slice(0,15);
+    const hasAi = /workers\.dev/.test(html);
+    const hasCore = /ProtaCore/.test(html);
+    return file + ' [KI:' + (hasAi?'Ja':'Nein') + ', ProtaCore:' + (hasCore?'Ja':'Nein') + '] | Buttons: ' + btns.join(', ') + ' | Eingabefelder: ' + inputs.join(', ');
+  }catch(e){ return file + ': Code-Scan nicht möglich (' + e.message + ')'; }
+}
+document.getElementById('btnRunSim').onclick = async () => {
+  if(!document.getElementById('guestPersona').value.trim()) await document.getElementById('btnGenScenario').onclick();
+  const st = document.getElementById('simStatus'); st.textContent = '1/2 Wähle passende Räume & scanne deren echten Code...';
+  const roomList = Object.keys(ProtaCore.ROOMS).filter(k => !/^https?:/.test(k)).map(k => k + ' (' + ProtaCore.ROOMS[k].titel + ')').join(', ');
+  try{
+    const routeRaw = await askWorker('Wähle 4 passende bestehende HTML-Dateien aus dieser Liste für den Gast. Antworte NUR als JSON-Array mit Dateinamen: ["datei1.html","datei2.html","datei3.html","datei4.html"]. Liste: ' + roomList, 'Szenario: '+document.getElementById('scenType').value+'\nGast: '+document.getElementById('guestPersona').value);
+    const chosen = JSON.parse(routeRaw.match(/\[[\s\S]*\]/)[0]).filter(f => ProtaCore.ROOMS[f]);
+    const specs = await Promise.all(chosen.map(inspectRoomCode));
+    st.textContent = '2/2 Prüfe echten Funktionsumfang gegen Gast-Bedarf...';
+    const sys = 'Strenger, unbestechlicher QA-Auditor & System-Psychologe (ss statt ß, keine Begrüssung). STRIKTES FANTASIE-VERBOT: Bewerte AUSSCHLIESSLICH anhand der unten gelieferten technischen Code-Scans (Buttons, Felder, KI Ja/Nein)! Erfinde KEINE Funktionen, die dort nicht stehen (z. B. keinen Mehrpersonen-Modus, keine Blickrichtungs-Analyse, keine KI wenn KI:Nein steht). Benenne glasklar: 1) Was funktioniert heute real? 2) Wo fehlen im echten Code Funktionen, Rückfrage-Felder oder Übergaben für diesen Gast? 3) Setze "ok": false und einen realistischen Score (z. B. 5/10), sobald Lücken bestehen. Antworte NUR als JSON: {"ok":false,"audit":"Ehrliches Fazit: Was heute real klappt vs. welche echten Lücken im Code bestehen","titel":"Kurz-Titel","zielBild":"GAS-0 Ziel","ressource":"Ressource","steps":[{"room":"datei.html","title":"Station","guestAction":"Was der Gast in den ECHTEN Feldern tun kann","systemResponse":"Was das Tool laut Code wirklich tut + echte System-Grenze/Lücke","psychScore":"6/10 · Real-Check"}]}';
+    const raw = await askWorker(sys, 'Gast: '+document.getElementById('guestPersona').value+'\nECHTE CODE-SCANS DER RÄUME:\n'+specs.join('\n'));
+    const d = JSON.parse(raw.match(/\{[\s\S]*\}/)[0]);
+    sim.ok = !!d.ok; sim.audit = cleanCH(d.audit||''); sim.steps = Array.isArray(d.steps) ? d.steps : [];
+    sim.payload = {
+      titel: cleanCH(d.titel||'Test-Vorhaben'),
+      zielBild: cleanCH(d.zielBild||''),
+      ressource: cleanCH(d.ressource||''),
+      persona: cleanCH(document.getElementById('guestPersona').value),
+      rooms: sim.steps.map(x => x.room).filter(r => ProtaCore.ROOMS[r])
+    };
+    saveSim(); renderSim(); st.textContent = 'Systemweite Simulation & Audit abgeschlossen.';
+  }catch(e){ st.textContent = 'Fehler: '+e.message; }
+};
+function renderSim(){
+  document.getElementById('scenType').value = sim.type || 'fairpay';
+  document.getElementById('guestPersona').value = sim.persona || '';
+  document.getElementById('supervisorNote').value = sim.note || '';
+  const tb = document.getElementById('timelineBox');
+  tb.innerHTML = (sim.steps||[]).map((s,i) => '<div class="step-log"><div class="row" style="justify-content:space-between"><b>'+(i+1)+'. '+cleanCH(s.title||'')+'</b><div class="row"><span style="font-size:12px;font-weight:700">'+cleanCH(s.psychScore||'')+'</span>'+(s.room?'<a class="btn btn-soft" style="padding:3px 9px;font-size:11.5px" href="'+s.room+'">Raum öffnen →</a>':'')+'</div></div><div style="font-size:12.5px;margin-top:6px"><b>Gast-Eingabe:</b> '+cleanCH(s.guestAction||'')+'</div><div style="font-size:12.5px;margin-top:4px;color:#44403c"><b>System-Führung:</b> '+cleanCH(s.systemResponse||'')+'</div></div>').join('') || '<div style="font-size:13px;color:#44403c">Noch kein Durchlauf gestartet.</div>';
+  const ab = document.getElementById('auditBox');
+  if(sim.audit){ ab.style.display='block'; ab.className = sim.ok ? 'audit-ok' : 'audit-warn'; ab.textContent = sim.audit; } else { ab.style.display='none'; }
+  document.getElementById('btnLoadIntoStore').style.display = sim.payload ? 'inline-flex' : 'none';
+}
+document.getElementById('btnLoadIntoStore').onclick = () => {
+  if(!sim.payload) return;
+  ProtaCore.update(s => {
+    s.projekt = s.projekt || {};
+    s.projekt.titel = sim.payload.titel;
+    s.session.gasStart.anliegen = sim.payload.persona;
+    if(sim.payload.zielBild) s.session.gasStart.zielBild = sim.payload.zielBild;
+    if(Array.isArray(sim.payload.rooms) && sim.payload.rooms.length){
+      s.session.begleitzettel = {
+        titel: sim.payload.titel,
+        desc: 'Simulierter QA-Testlauf über ' + sim.payload.rooms.length + ' Stationen:',
+        cross: '',
+        steps: sim.payload.rooms.map(h => {
+          const r = ProtaCore.ROOMS[h] || { trakt:'A', titel:h, dauer:'10 Min.', zweck:'' };
+          return { href:h, trakt:r.trakt, titel:r.titel, dauer:r.dauer, zweck:r.zweck, done:false };
+        })
+      };
+    }
+  });
+  if(sim.payload.ressource) ProtaCore.addResource(sim.payload.ressource, 'QA-Simulator', 9);
+  alert('Vollständiger Gast-Stand («' + sim.payload.titel + '» inkl. Zielanker & Begleitzettel-Route) wurde in den Reisepass geladen. Du kannst jetzt direkt in jeden der simulierten Räume springen.');
+};
+document.getElementById('btnFullAudit').onclick = async () => {
+  const st = document.getElementById('simStatus');
+  const files = Object.keys(ProtaCore.ROOMS).filter(k => !/^https?:/.test(k));
+  st.textContent = 'Scanne alle ' + files.length + ' Räume auf Code-, Layout- & Schnittstellen-Lücken...';
+  const results = [];
+  for(const f of files){
+    try{
+      const r = await fetch(f);
+      if(!r.ok){ results.push('✗ ' + f + ': Datei fehlt (' + r.status + ')'); continue; }
+      const h = await r.text();
+      const neutral = /#bfbfbf|#d4d4d4/.test(h);
+      const core = /ProtaCore/.test(h);
+      const ai = /workers\.dev/.test(h);
+      const hasInput = /<textarea|<input/i.test(h);
+      results.push((neutral && core ? '✓ ' : '⚠ ') + f + ' (' + ProtaCore.ROOMS[f].trakt + ') | Neutral-25:' + (neutral?'Ja':'NEIN') + ' | Core:' + (core?'Ja':'NEIN') + ' | KI:' + (ai?'Ja':'Nein') + ' | Eingabe:' + (hasInput?'Ja':'Nein'));
+    }catch(e){ results.push('✗ ' + f + ': Blockiert (Browser-Sicherheit bei file:// – bitte über lokalen Server http://localhost oder Online-URL öffnen)'); }
+  }
+  document.getElementById('backlogCard').style.display = 'block';
+  document.getElementById('techScanOut').textContent = 'TECHNISCHER IST-ZUSTAND ALLER ' + files.length + ' RÄUME:\n' + results.join('\n');
+  st.textContent = 'Prüfe 10 klassische Therapie- & Beratungs-Anliegen gegen den echten Code...';
+  const anliegen = '1. Paarkonflikt & Kommunikation, 2. Erschöpfung/Burnout, 3. Selbstwert & Abgrenzung, 4. Sucht-/Gewohnheitsmuster (Lila Elefant), 5. Berufliche Neuorientierung, 6. Entscheidungs-Blockade, 7. Biografie-Bruch/Trauer, 8. Existenz-/Finanzdruck, 9. Familien-/Team-Verträge, 10. Überforderung durch zu viele Baustellen';
+  const sys = 'Strenger System-Architekt & Qualitäts-Auditor für das Protagonistar-Kompetenzzentrum (ss statt ß, keine Begrüssung). Prüfe den echten technischen Ist-Zustand aller 27 Räume gegen die 10 häufigsten Therapie- & Beratungs-Anliegen. Erfinde KEINE Funktionen, die laut Scan fehlen! Erstelle eine konkrete, priorisierte Step-by-Step-Empfehlungsliste (Priorität 1: Kritische Lücken/Brüche & fehlende Dialog-Antworten; Priorität 2: Layout- & Core-Angleichung der mit NEIN markierten Räume; Priorität 3: Datenschutzkonformer Mehrpersonen-Modus via URL-Hash-Link für Beziehungs-/Team-Tools). Formatiere klar mit nummerierten Punkten und konkreten Dateinamen.';
+  try{
+    const backlog = await askWorker(sys, 'TYPISCHE ANLIEGEN:\n' + anliegen + '\n\nECHTER CODE-SCAN ALLER RÄUME:\n' + results.join('\n'));
+    document.getElementById('backlogOut').textContent = backlog;
+    st.textContent = '✓ Gesamt-Audit abgeschlossen – Empfehlungsliste bereit.';
+  }catch(e){ st.textContent = 'Fehler beim Gesamt-Audit: ' + e.message; }
+};
+document.getElementById('supervisorNote').oninput = saveSim;
+document.getElementById('btnClearSim').onclick = () => { localStorage.removeItem(QA_KEY); location.reload(); };
+renderSim(); ProtaCore.renderSessionFooter('sessionFooter', 'Gast-Simulator & QA-Audit');
+</script></body></html>
