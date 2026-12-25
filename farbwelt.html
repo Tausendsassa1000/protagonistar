@@ -4,24 +4,24 @@
 <meta name="description" content="Erkunde 18 Level, 8 Farbbereiche und 13'968 Farbwerte interaktiv im 3D-Sternoktaeder samt CMY/RGB-Werten und exakten Komplementär-Paaren.">
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;padding:0;height:100dvh;background:#64748b;font-family:system-ui,-apple-system,sans-serif;color:#f8fafc;overflow:hidden;user-select:none;-webkit-user-select:none}
-#appRoot{height:100dvh;display:flex;flex-direction:column;padding:8px;gap:7px}
-.topBar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:rgba(15,23,42,0.92);border:1px solid rgba(255,255,255,0.2);border-radius:11px;padding:7px 10px}
-.tbtn{background:#334155;color:#f8fafc;border:1px solid #64748b;border-radius:7px;padding:5px 9px;font-size:12px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
-.tbtn:hover{border-color:#38bdf8;background:#1e293b}
-.tbtn.on{background:#0284c7;border-color:#38bdf8;font-weight:600}
-.tbtn.warn{background:#b45309;border-color:#f59e0b}
+html,body{margin:0;padding:0;height:100dvh;background:#bfbfbf !important;color-scheme:light;font-family:system-ui,-apple-system,sans-serif;color:#0f172a;overflow:hidden;user-select:none;-webkit-user-select:none}
+#appRoot{height:100dvh;display:flex;flex-direction:column;padding:8px;gap:7px;background:#bfbfbf}
+.topBar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:#d4d4d4;border:1px solid #94a3b8;border-radius:11px;padding:7px 10px;color:#0f172a}
+.tbtn{background:#e2e8f0;color:#0f172a;border:1px solid #94a3b8;border-radius:7px;padding:5px 9px;font-size:12px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+.tbtn:hover{border-color:#0284c7;background:#f1f5f9}
+.tbtn.on{background:#0284c7;color:#ffffff;border-color:#0369a1;font-weight:600}
+.tbtn.warn{background:#b45309;color:#ffffff;border-color:#92400e}
 #stage{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1.45fr;gap:9px;overflow:hidden}
 @media(max-width:860px){#stage{grid-template-columns:1fr;grid-template-rows:1.1fr 1fr}}
-#cvBox{position:relative;overflow:hidden;border-radius:10px;min-height:0;background:rgb(128,128,128)}
+#cvBox{position:relative;overflow:hidden;border-radius:10px;min-height:0;background:rgb(128,128,128);border:1px solid #94a3b8}
 canvas{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
 #hud{position:absolute;bottom:8px;left:8px;right:8px;display:flex;gap:5px;flex-wrap:wrap;pointer-events:none}
 #hud>*{pointer-events:auto}
-#side{background:#334155;border:1px solid #64748b;border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px;overflow:hidden;font-size:12px;min-height:0}
+#side{background:#d4d4d4;border:1px solid #94a3b8;border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px;overflow:hidden;font-size:12px;min-height:0;color:#0f172a}
 .topGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-select{width:100%;background:#0f172a;color:#f8fafc;border:1px solid #475569;border-radius:6px;padding:5px 6px;font-size:13px}
-#catInfo{background:#0f172a;border:1px solid #475569;border-radius:8px;padding:7px;display:flex;flex-direction:column;gap:4px;font-size:11.5px}
-#catGrid{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:5px;align-items:center;background:#1e293b;border-radius:8px;padding:8px}
+select{width:100%;background:#f8fafc;color:#0f172a;border:1px solid #94a3b8;border-radius:6px;padding:5px 6px;font-size:13px}
+#catInfo{background:#e2e8f0;color:#0f172a;border:1px solid #94a3b8;border-radius:8px;padding:7px;display:flex;flex-direction:column;gap:4px;font-size:11.5px}
+#catGrid{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:5px;align-items:center;background:#cbd5e1;border:1px solid #94a3b8;border-radius:8px;padding:8px}
 .triRow{display:flex;gap:3px;justify-content:center;flex-wrap:nowrap}
 .swCard{width:52px;flex-shrink:0;background:#0f172a;border:1.5px solid #475569;border-radius:6px;padding:3px;cursor:pointer;display:flex;flex-direction:column;gap:2px}
 .swCard.sel{border-color:#38bdf8;box-shadow:0 0 0 1px #38bdf8}
