@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Step by Step – Etappen, Themen-Spuren & Realitäts-Check · PROTAGONISTAR</title>
+<meta name="description" content="Plane dein Vorhaben in realistischen Etappen mit Themen-Zuordnung, Parallel-Spuren, Fortschritts-Kriterien und Protagonista-Energie.">
+<script src="prota-core.js"></script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100dvh;background:#bfbfbf;font-family:system-ui,-apple-system,sans-serif;color:#1c1917;line-height:1.45}
+#app{max-width:960px;margin:0 auto;padding:18px 14px 40px;display:flex;flex-direction:column;gap:14px}
+.card{background:#d4d4d4;border:1px solid #8c8c8c;border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.card-hi{background:#e2e2e2;border:1px solid #737373;border-radius:11px;padding:12px 14px}
+.sec-lbl{font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:#44403c}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{appearance:none;border:1px solid #404040;background:#525252;color:#fafafa;padding:8px 13px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:#3f3f46}
+.btn-soft{background:#e4e4e4;color:#1c1917;border:1px solid #8c8c8c}
+.btn-soft.active{background:#1c1917;color:#fafafa;border-color:#1c1917}
+input[type=text],select,textarea{width:100%;background:#ebebeb;color:#1c1917;border:1px solid #8c8c8c;border-radius:8px;padding:8px 10px;font:inherit;font-size:13.5px}
+textarea{min-height:68px;resize:vertical}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(max-width:680px){.grid2{grid-template-columns:1fr}}
+.step-card{background:#e2e2e2;border:1px solid #8c8c8c;border-left:6px solid #737373;border-radius:12px;padding:13px;display:flex;flex-direction:column;gap:8px}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:#d4d4d4;border:1px solid #8c8c8c}
+.warn-pill{background:#e4e4e4;border:1px solid #8c8c8c;border-left:4px solid #dc2626;border-radius:8px;padding:7px 10px;font-size:12px;color:#1c1917}
+.visual-wrap{background:#e2e2e2;border:1px solid #8c8c8c;border-radius:11px;padding:10px}
+.visual-wrap svg{width:100%;height:auto;max-height:210px;display:block;border-radius:8px;background:#d4d4d4}
+</style></head><body>
+<div id="app">
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <div>
+        <span class="sec-lbl">Trakt D · Projekt-Werkstatt &amp; Umsetzung</span>
+        <h1 style="margin:2px 0 0;font-size:20px">Step by Step · Themen-Etappen &amp; Realitäts-Check</h1>
+      </div>
+      <div class="row">
+        <a href="index.html" class="btn btn-soft">← Rezeption</a>
+        <a href="https://protagonistar.ch" target="_blank" rel="noopener" class="btn btn-soft">ⓘ Grundlagen ↗</a>
+        <button class="btn btn-soft" onclick="ProtaCore.exportJSON()">↓ Stand sichern</button>
+        <button id="btnReset" class="btn btn-soft">↺ Zurücksetzen</button>
+      </div>
+    </div>
+
+    <div id="contextAnchorBox" class="card-hi" style="display:none;font-size:12.5px"></div>
+
+    <div class="grid2">
+      <div>
+        <label style="font-size:12px;font-weight:700;color:#44403c">Vorhaben / Leit-Thema:</label>
+        <input type="text" id="goalInput" placeholder="Titel des Vorhabens...">
+      </div>
+      <div>
+        <label style="font-size:12px;font-weight:700;color:#44403c">Bestehende Spitzenbelastung / Sperrzeit im Alltag:</label>
+        <input type="text" id="loadInput" placeholder="z. B. Januar-Inventur, Prüfungen, Familienferien...">
+      </div>
+    </div>
+
+    <div class="row">
+      <button type="button" id="btnStepAsk" class="btn">🧭 1. KI-Fragen zu Reihenfolge &amp; Engpässen</button>
+      <button type="button" id="btnStepFill" class="btn btn-soft">✨ 2. Realistischen Etappenplan vorschlagen</button>
+      <span id="stepAiSt" style="font-size:12px;color:#44403c"></span>
+    </div>
+    <div id="stepInqBox" class="card-hi" style="display:none;border-left:5px solid #2563eb">
+      <div id="stepInqTxt" style="font-size:13px;white-space:pre-wrap;margin-bottom:6px"></div>
+      <textarea id="stepInqAns" rows="2" placeholder="Deine kurzen Antworten (danach auf «2. Realistischen Etappenplan vorschlagen» klicken)..."></textarea>
+    </div>
+
+    <div class="row" style="justify-content:space-between">
+      <div class="row" id="spurFilterRow">
+        <button class="btn btn-soft active" data-spur="alle" onclick="setSpurFilter('alle')">Alle Spuren</button>
+        <button class="btn btn-soft" data-spur="Hauptspur" onclick="setSpurFilter('Hauptspur')">Hauptspur (Aufbau)</button>
+        <button class="btn btn-soft" data-spur="Parallelspur A" onclick="setSpurFilter('Parallelspur A')">Parallelspur A</button>
+        <button class="btn btn-soft" data-spur="Parallelspur B" onclick="setSpurFilter('Parallelspur B')">Parallelspur B (Alltag/Schutz)</button>
+      </div>
+      <button id="btnAddStep" class="btn">+ Kleine Etappe hinzufügen</button>
+    </div>
+
+    <div class="visual-wrap">
+      <svg id="roadSvg" viewBox="0 0 800 220" role="img" aria-label="Etappen-Pfad"></svg>
+    </div>
+  </div>
+
+  <main id="stepsContainer" style="display:flex;flex-direction:column;gap:12px"></main>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <b>Gesamter Etappenplan &amp; Übergabe</b>
+      <span id="saveStatus" style="font-size:12px;color:#44403c">Lokal gespeichert</span>
+    </div>
+    <pre id="summaryPreview" style="white-space:pre-wrap;font-family:inherit;font-size:12.5px;line-height:1.45;background:#e4e4e4;border:1px solid #8c8c8c;padding:10px 12px;border-radius:9px;margin:0"></pre>
+    <div class="row">
+      <button id="btnCopy" class="btn btn-soft">📋 Etappenplan kopieren</button>
+      <a href="pro-business-plan.html" class="btn">Weiter zum Business Plan &amp; Stresstest →</a>
+      <a href="reflecting-team.html" class="btn btn-soft">◎ Reflecting Team</a>
+      <a href="aufstellung.html" class="btn btn-soft">❖ 3D-Aufstellung</a>
+      <a href="pro-vertraege.html" class="btn btn-soft">🤝 Pro-Verträge</a>
+    </div>
+  </div>
+  <div id="sessionFooter"></div>
+</div>
+<script>
+ProtaCore.logVisit('pro-step-by-step.html', 'Step by Step Etappenplan');
+const POLES = [
+  { id: 4, name: '4 Schwarz · Bewahrer', color: '#1e1b18', focus: 'Rahmen, Regeln, Absicherung & Bestehendes schützen.' },
+  { id: 1, name: '1 Rot · Geniesser', color: '#dc2626', focus: 'Energie-Haushalt, Versorgung, Regeneration & Wohlbefinden.' },
+  { id: 8, name: '8 Cyan · Leader', color: '#0891b2', focus: 'Klare Entscheidung, Priorität & Verantwortung übernehmen.' },
+  { id: 6, name: '6 Grün · Mitstreiter', color: '#16a34a', focus: 'Umfeld/Team abholen, Absprachen treffen & gemeinsam tragen.' },
+  { id: 7, name: '7 Gelb · Kreativer', color: '#eab308', focus: 'Ideen sammeln, Varianten testen & Spielraum öffnen.' },
+  { id: 3, name: '3 Magenta · Inszenierer', color: '#db2777', focus: 'Sichtbar machen, präsentieren & Mut zum eigenen Weg.' },
+  { id: 2, name: '2 Blau · Spezialist', color: '#2563eb', focus: 'Facharbeit, Zahlen, Analyse & ruhige Vertiefung.' },
+  { id: 5, name: '5 Weiss · Optimierer', color: '#f8fafc', focus: 'Ablauf vereinfachen, prüfen & unnötigen Ballast streichen.' }
+];
+const THEMEN = ['Klärung & Rahmen', 'Finanzen & Ressourcen', 'Organisation & Ablauf', 'Angebot & Facharbeit', 'Kommunikation & Umfeld', 'Gesundheit & Regeneration'];
+const SPUREN = ['Hauptspur', 'Parallelspur A', 'Parallelspur B'];
+const STATUS_LIST = ['Offen', 'Aktiv', 'Stop/Go-Check', 'Erreicht'];
+function cleanCH(s){ return (s||'').replace(/ß/g,'ss'); }
+
+let spurFilter = 'alle';
+let state = {
+  goal: '', load: '',
+  steps: [
+    { id: 1, spur: 'Hauptspur', thema: 'Klärung & Rahmen', title: '', poleId: 4, status: 'Aktiv', kriterium: '', zeit: '', desc: '' },
+    { id: 2, spur: 'Parallelspur B', thema: 'Gesundheit & Regeneration', title: '', poleId: 1, status: 'Aktiv', kriterium: '', zeit: '', desc: '' }
+  ]
+};
+
+try { const sv = JSON.parse(localStorage.getItem('prota_step_v1')); if(sv && Array.isArray(sv.steps) && sv.steps.length) state = Object.assign(state, sv); } catch(e){}
+const stCore = ProtaCore.getState();
+const pData = stCore.projekt || {};
+if(!state.goal && pData.titel) state.goal = cleanCH(pData.titel);
+if(!state.load && pData.swotCram && pData.swotCram.notes && pData.swotCram.notes.C) state.load = cleanCH(pData.swotCram.notes.C.split('\n')[0]);
+
+const anchors = [];
+if(pData.roterFaden && pData.roterFaden.leitThema) anchors.push('<b>Roter Faden:</b> ' + cleanCH(pData.roterFaden.leitThema));
+if(pData.plusReframing && pData.plusReframing.mehrwertZiel) anchors.push('<b>PRO-PLUS Aufbau-Ziel:</b> ' + cleanCH(pData.plusReframing.mehrwertZiel));
+if(pData.plusReframing && pData.plusReframing.krisenAnker) anchors.push('<b>Krisen-Anker:</b> ' + cleanCH(pData.plusReframing.krisenAnker));
+if(pData.swotCram && pData.swotCram.notes && pData.swotCram.notes.M) anchors.push('<b>CRAM Verzicht/Abgrenzung:</b> ' + cleanCH(pData.swotCram.notes.M));
+if(anchors.length){ const box = document.getElementById('contextAnchorBox'); box.style.display = 'block'; box.innerHTML = anchors.join(' · '); }
+function checkStepReality(st){
+  const warns = [];
+  if((st.title||'').length > 65 || /\b(alles|komplett|sofort|immer|perfekt|gesamtes)\b/i.test(st.title||'')) warns.push('Schritt wirkt sehr gross – teile ihn besser in 2 überschaubare Teil-Etappen auf.');
+  if(!(st.kriterium||'').trim()) warns.push('Fortschritts-Kriterium fehlt: Woran erkennst du konkret, dass diese Etappe geschafft ist?');
+  if(state.load && st.spur === 'Hauptspur' && /sofort|januar|inventur|hochbetrieb/i.test(state.load + ' ' + (st.zeit||''))) warns.push('Mögliche Kollision mit deiner Spitzenbelastung («' + state.load + '») – Reihenfolge prüfen!');
+  return warns;
+}
+function setSpurFilter(sp){
+  spurFilter = sp;
+  document.querySelectorAll('#spurFilterRow button').forEach(b => b.classList.toggle('active', b.dataset.spur === sp));
+  render();
+}
+function renderSvg(){
+  const svg = document.getElementById('roadSvg'), n = state.steps.length;
+  let html = '<path d="M 40 190 Q 350 70 760 45" fill="none" stroke="#8c8c8c" stroke-width="18" stroke-linecap="round" opacity="0.35"/>';
+  state.steps.forEach((st, i) => {
+    const t = n <= 1 ? 0.5 : i / (n - 1), x = 80 + t * 650, y = 175 - Math.sin(t * Math.PI * 0.5) * 120;
+    const pole = POLES.find(p => p.id === st.poleId) || POLES[0];
+    html += '<g style="cursor:pointer" onclick="document.getElementById(\'sc-'+i+'\').scrollIntoView({behavior:\'smooth\'})"><circle cx="'+x+'" cy="'+y+'" r="13" fill="'+pole.color+'" stroke="#1c1917" stroke-width="2"/><text x="'+x+'" y="'+(y+4)+'" text-anchor="middle" fill="'+(pole.id===5?'#1c1917':'#fff')+'" font-size="11" font-weight="bold">'+(i+1)+'</text></g>';
+  });
+  svg.innerHTML = html;
+}
+function buildSummary(){
+  const lines = ['STEP BY STEP' + (state.goal ? ': ' + state.goal : '') + (state.load ? ' [Belastungs-Check: ' + state.load + ']' : '')];
+  state.steps.forEach((s, i) => {
+    const pole = POLES.find(p => p.id === s.poleId) || POLES[0];
+    lines.push((i+1) + '. [' + s.spur + ' · ' + s.thema + '] ' + (s.title||'Etappe') + ' (' + pole.name.split(' · ')[1] + ' · ' + s.status + ') | Kriterium: ' + (s.kriterium||'-') + ' | Timing: ' + (s.zeit||'-'));
+  });
+  return lines.join('\n');
+}
+function save(){
+  state.goal = cleanCH(document.getElementById('goalInput').value);
+  state.load = cleanCH(document.getElementById('loadInput').value);
+  localStorage.setItem('prota_step_v1', JSON.stringify(state));
+  const sum = buildSummary();
+  localStorage.setItem('prota_step_export', sum);
+  ProtaCore.update(s => { s.projekt = s.projekt || {}; if(state.goal) s.projekt.titel = state.goal; s.projekt.stepByStep = state.steps; s.projekt.stepSummary = sum; });
+  document.getElementById('summaryPreview').textContent = sum;
+  renderSvg();
+}
+function render(){
+  const sc = document.getElementById('stepsContainer'); sc.innerHTML = '';
+  state.steps.forEach((st, idx) => {
+    if(spurFilter !== 'alle' && st.spur !== spurFilter) return;
+    const pole = POLES.find(p => p.id === st.poleId) || POLES[0];
+    const warns = checkStepReality(st);
+    const div = document.createElement('div'); div.className = 'step-card'; div.id = 'sc-' + idx; div.style.borderLeftColor = pole.color;
+    div.innerHTML = '<div class="row" style="justify-content:space-between"><div class="row"><span class="badge">Etappe '+(idx+1)+'</span><select data-spur="'+idx+'" style="width:auto;padding:4px 8px">'+SPUREN.map(x=>'<option'+(x===st.spur?' selected':'')+'>'+x+'</option>').join('')+'</select><select data-thema="'+idx+'" style="width:auto;padding:4px 8px">'+THEMEN.map(x=>'<option'+(x===st.thema?' selected':'')+'>'+x+'</option>').join('')+'</select></div><div class="row"><select data-pole="'+idx+'" style="width:auto;padding:4px 8px">'+POLES.map(p=>'<option value="'+p.id+'"'+(p.id===st.poleId?' selected':'')+'>'+p.name+'</option>').join('')+'</select><select data-status="'+idx+'" style="width:auto;padding:4px 8px">'+STATUS_LIST.map(x=>'<option'+(x===st.status?' selected':'')+'>'+x+'</option>').join('')+'</select>'+(state.steps.length>1?'<button class="btn btn-soft" style="padding:4px 8px" data-del="'+idx+'">✕</button>':'')+'</div></div>' +
+      '<input type="text" data-title="'+idx+'" value="'+cleanCH(st.title)+'" placeholder="Konkrete, überschaubare Aufgabe für genau diesen Protagonisten...">' +
+      '<div class="grid2"><input type="text" data-krit="'+idx+'" value="'+cleanCH(st.kriterium||'')+'" placeholder="Fortschritts-Kriterium (Woran erkenne ich: erledigt?)"><input type="text" data-zeit="'+idx+'" value="'+cleanCH(st.zeit||'')+'" placeholder="Realistisches Zeitfenster / Reihenfolge..."></div>' +
+      '<div style="font-size:12px;color:#44403c"><b>Fokus '+pole.name+':</b> '+pole.focus+'</div>' +
+      (warns.length ? '<div class="warn-pill"><b>Realitäts-Check:</b> '+warns.join(' · ')+'</div>' : '');
+    sc.appendChild(div);
+  });
+  sc.querySelectorAll('[data-spur]').forEach(el => el.onchange = e => { state.steps[+e.target.dataset.spur].spur = e.target.value; render(); });
+  sc.querySelectorAll('[data-thema]').forEach(el => el.onchange = e => { state.steps[+e.target.dataset.thema].thema = e.target.value; save(); });
+  sc.querySelectorAll('[data-pole]').forEach(el => el.onchange = e => { state.steps[+e.target.dataset.pole].poleId = +e.target.value; render(); });
+  sc.querySelectorAll('[data-status]').forEach(el => el.onchange = e => { state.steps[+e.target.dataset.status].status = e.target.value; save(); });
+  sc.querySelectorAll('[data-title]').forEach(el => el.oninput = e => { state.steps[+e.target.dataset.title].title = cleanCH(e.target.value); save(); });
+  sc.querySelectorAll('[data-krit]').forEach(el => el.oninput = e => { state.steps[+e.target.dataset.krit].kriterium = cleanCH(e.target.value); save(); });
+  sc.querySelectorAll('[data-zeit]').forEach(el => el.oninput = e => { state.steps[+e.target.dataset.zeit].zeit = cleanCH(e.target.value); save(); });
+  sc.querySelectorAll('[data-del]').forEach(el => el.onclick = e => { state.steps.splice(+e.target.dataset.del, 1); render(); });
+  save();
+}
+document.getElementById('goalInput').value = state.goal;
+document.getElementById('loadInput').value = state.load;
+document.getElementById('goalInput').oninput = save;
+document.getElementById('loadInput').oninput = save;
+document.getElementById('btnAddStep').onclick = () => { const p = POLES[state.steps.length % POLES.length].id; state.steps.push({ id:Date.now(), spur:'Hauptspur', thema:THEMEN[state.steps.length%THEMEN.length], title:'', poleId:p, status:'Offen', kriterium:'', zeit:'', desc:'' }); render(); };
+const W_URL=['https:/','prota-ai.stephan-mayenknecht.workers.dev'].join('/');
+async function askStepAi(sys,msg){
+  const body=JSON.stringify({system:cleanCH(sys),messages:[{role:'user',content:cleanCH(msg)}]});
+  for(let i=1;i<=4;i++){try{const r=await fetch(W_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body});if(!r.ok)throw new Error('HTTP '+r.status);let t=await r.text();try{const j=JSON.parse(t);t=j.reply||j.text||t;}catch(_){}t=cleanCH(t).trim();if(t&&/[.!?}"\]]$/.test(t))return t;}catch(e){if(i===4)throw e;}}
+}
+document.getElementById('btnStepAsk').onclick=async()=>{
+  if(!state.goal.trim())return alert('Bitte gib zuerst oben dein Vorhaben ein.');
+  const st=document.getElementById('stepAiSt');st.textContent='Prüfe Reihenfolge & Engpässe...';
+  try{
+    const q=await askStepAi('Systemischer Etappen-Planer (ss statt ß, Du-Form, VERBOTEN: Begrüssung wie Grüezi/Hallo oder Bezug auf ein Zentrum). Stelle 3 prägnante Fragen zu: 1) Was muss zwingend ZUERST geklärt sein, 2) Wo drohen Kollisionen mit Beruf/Alltag/Pausen, 3) Was ist der kleinstmögliche erste Testschritt? Mit • aufzählen, mit Punkt enden.','Vorhaben: '+state.goal+'\nBelastung: '+state.load);
+    document.getElementById('stepInqBox').style.display='block';document.getElementById('stepInqTxt').textContent=q;st.textContent='Fragen bereit – beantworte sie im blauen Kasten.';
+  }catch(e){st.textContent='Fehler: '+e.message;}
+};
+document.getElementById('btnStepFill').onclick=async()=>{
+  if(!state.goal.trim())return alert('Bitte gib zuerst oben dein Vorhaben ein.');
+  const st=document.getElementById('stepAiSt');st.textContent='Erstelle überschaubaren Etappenplan...';
+  try{
+    const raw=await askStepAi('Etappen-Planer (ss statt ß, Du-Form, keine Begrüssung). Erstelle 4-5 kleine, realistische Etappen (je 1 Thema, 1 Pol-Energie 1..8) und nutze Parallelspur B für Regeneration/Alltagsschutz. Antworte NUR als JSON: {"steps":[{"spur":"Hauptspur","thema":"Klärung & Rahmen","title":"Kurzer Schritt","poleId":4,"status":"Aktiv","kriterium":"Messbares Zeichen","zeit":"Zeitfenster"}]} (spur: Hauptspur|Parallelspur A|Parallelspur B; poleId: 1..8).','Vorhaben: '+state.goal+'\nBelastung: '+state.load+'\nAntworten: '+(document.getElementById('stepInqAns').value||''));
+    const d=JSON.parse(raw.match(/\{[\s\S]*\}/)[0]);
+    if(Array.isArray(d.steps)&&d.steps.length){state.steps=d.steps.map((x,i)=>({id:Date.now()+i,spur:x.spur||'Hauptspur',thema:x.thema||'Klärung & Rahmen',title:cleanCH(x.title||''),poleId:+x.poleId||4,status:x.status||'Offen',kriterium:cleanCH(x.kriterium||''),zeit:cleanCH(x.zeit||''),desc:''}));render();}
+    st.textContent='✓ Etappenplan erstellt. Prüfe unten die Schritte und wechsle bei Bedarf ins Gesamt-Dossier.';
+  }catch(e){st.textContent='Fehler: '+e.message;}
+};
+document.getElementById('btnCopy').onclick = () => { navigator.clipboard.writeText(buildSummary()); document.getElementById('btnCopy').textContent='✓ Kopiert'; };
+document.getElementById('btnReset').onclick = () => { if(confirm('Alle Etappen zurücksetzen?')){ localStorage.removeItem('prota_step_v1'); location.reload(); } };
+render(); ProtaCore.renderSessionFooter('sessionFooter', 'Step by Step Etappenplan');
+</script></body></html>
+
