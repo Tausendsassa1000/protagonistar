@@ -2,37 +2,36 @@
 <html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>Pro Line – Biografie-Timeline & Ressourcen-Rucksack · PROTAGONISTAR</title>
 <meta name="description" content="Begehe prägende Lebensstationen auf einer parallelen Timeline, birg deine gewonnenen Stärken und packe sie fest in deinen Ressourcen-Rucksack.">
+<script src="prota-core.js"></script>
 <style>
-  :root {
-    --bg: #0f1117; --card: #181b24; --border: #2a2f3d; --text: #f1f5f9; --muted: #94a3b8;
-  }
+  :root { --bg: #bfbfbf; --card: #d4d4d4; --border: #8c8c8c; --text: #1c1917; --muted: #44403c; }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
   body { background: var(--bg); color: var(--text); line-height: 1.5; padding: 16px; max-width: 1120px; margin: 0 auto; }
   header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 16px; }
   h1 { font-size: 1.32rem; letter-spacing: 0.03em; }
   .sub { color: var(--muted); font-size: 0.88rem; }
   .toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
-  button, select, input[type="text"], input[type="number"] { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-size: 0.88rem; }
-  button { cursor: pointer; transition: 0.15s; }
-  button:hover { border-color: #64748b; }
-  button.primary { background: #10b981; border-color: #059669; color: #052e16; font-weight: 700; }
-  button.accent { background: #2563eb; border-color: #3b82f6; color: #fff; font-weight: 600; }
+  button, select, input[type="text"], input[type="number"] { background: #ebebeb; color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-size: 0.88rem; }
+  button { cursor: pointer; background: #525252; color: #fafafa; border-color: #404040; font-weight: 600; transition: 0.15s; }
+  button:hover { background: #3f3f46; }
+  button.primary { background: #1c1917; border-color: #1c1917; color: #fafafa; font-weight: 700; }
+  button.accent { background: #44403c; border-color: #292524; color: #fff; font-weight: 600; }
   .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 18px; }
-  .svg-wrap { background: #12151e; border: 1px solid var(--border); border-radius: 10px; padding: 10px; overflow-x: auto; }
-  .svg-wrap svg { width: 100%; min-width: 680px; height: auto; display: block; }
+  .svg-wrap { background: #e4e4e4; border: 1px solid var(--border); border-radius: 10px; padding: 12px; overflow-x: auto; }
+  .svg-wrap svg { width: 100%; min-width: 720px; height: auto; display: block; }
   .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 10px; }
-  textarea { width: 100%; min-height: 68px; background: #11131a; color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 9px; font-size: 0.9rem; resize: vertical; }
+  textarea { width: 100%; min-height: 68px; background: #f5f5f4; color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 9px; font-size: 0.9rem; resize: vertical; }
   .station-list { display: flex; flex-direction: column; gap: 14px; }
-  .station-card { background: #12151e; border: 1px solid var(--border); border-left: 5px solid #64748b; border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
-  .st-pos { border-left-color: #10b981; }
-  .st-neg { border-left-color: #f43f5e; }
-  .st-mix { border-left-color: #3b82f6; }
+  .station-card { background: #e2e2e2; border: 1px solid var(--border); border-left: 5px solid #525252; border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .st-pos { border-left-color: #16a34a; }
+  .st-neg { border-left-color: #dc2626; }
+  .st-mix { border-left-color: #2563eb; }
   .st-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
-  .ritual-box { background: #181b24; border: 1px dashed #475569; border-radius: 8px; padding: 10px; font-size: 0.85rem; display: flex; flex-direction: column; gap: 6px; }
-  .ritual-check { display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; color: #e2e8f0; }
+  .ritual-box { background: #d4d4d4; border: 1px dashed #737373; border-radius: 8px; padding: 10px; font-size: 0.85rem; display: flex; flex-direction: column; gap: 6px; }
+  .ritual-check { display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; color: #1c1917; }
   .rucksack-grid { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
-  .rucksack-tag { background: #064e3b; color: #a7f3d0; border: 1px solid #10b981; padding: 6px 12px; border-radius: 99px; font-size: 0.86rem; font-weight: 600; }
-  .summary-out { background: #11131a; padding: 12px; border-radius: 8px; margin: 10px 0; font-size: 0.88rem; white-space: pre-wrap; border-left: 3px solid #10b981; }
+  .rucksack-tag { background: #e5e5e5; color: #1c1917; border: 1px solid #525252; padding: 6px 12px; border-radius: 99px; font-size: 0.86rem; font-weight: 600; }
+  .summary-out { background: #e2e2e2; color: #1c1917; padding: 12px; border-radius: 8px; margin: 10px 0; font-size: 0.88rem; white-space: pre-wrap; border-left: 4px solid #525252; }
   @media print {
     body { background: #fff; color: #000; padding: 0; }
     .no-print, button, select { display: none !important; }
@@ -61,7 +60,7 @@
     <div class="sub">Aktuelles Alter (für Zukunfts-Horizont): <input type="number" id="currentAge" min="10" max="110" value="40" style="width:65px; text-align:center;" /> Jahre</div>
   </div>
   <div class="svg-wrap">
-    <svg id="timelineSvg" viewBox="0 0 920 250" role="img" aria-label="Pro Line Lebenslinie und parallele Ressourcen-Linie"></svg>
+    <svg id="timelineSvg" viewBox="0 0 940 295" role="img" aria-label="Pro Line Lebenslinie und parallele Ressourcen-Linie"></svg>
   </div>
   <p class="sub" style="margin-top:8px; font-size:0.82rem;">Oben: Deine markanten Lebensstationen (Grün = stärkend, Rot = belastend, Blau = Wendepunkt). Unten: Deine daraus gewonnenen Fähigkeiten auf der Ressourcen-Linie.</p>
 </section>
@@ -111,10 +110,12 @@
   <div id="rucksackContainer" class="rucksack-grid"></div>
   <div id="summaryPreview" class="summary-out"></div>
   <div class="toolbar no-print">
-    <button id="btnCopy">Rucksack & Linie kopieren</button>
-    <button id="btnToRT" class="primary">Ans Reflecting Team übergeben →</button>
+    <button id="btnSaveNow" class="accent">✓ Stand &amp; Rucksack sichern</button>
+    <button id="btnCopy">Rucksack &amp; Linie kopieren</button>
+    <button id="btnToRT" class="primary">Sofort im Reflecting Team weiterfahren →</button>
   </div>
 </section>
+<div id="sessionFooter"></div>
 <script>
 const STORAGE_KEY = 'prota_proline_v1';
 const EXPORT_KEY = 'prota_proline_export';
@@ -155,47 +156,55 @@ let state = {
   ]
 };
 
+function wrapWords(str, maxLen) {
+  const words = cleanCH(str || '').split(/\s+/).filter(Boolean);
+  const out = new Array(); let cur = '';
+  words.forEach(w => {
+    if ((cur + ' ' + w).trim().length > maxLen && cur) { out.push(cur); cur = w; }
+    else { cur = (cur + ' ' + w).trim(); }
+  });
+  if (cur) out.push(cur);
+  return out.slice(0, 3);
+}
 function renderTimelineSvg() {
   const svg = document.getElementById('timelineSvg');
-  const sorted = [...state.stations].sort((a, b) => a.sortVal - b.sortVal);
-  const startX = 75, endX = 855, lifeY = 75, resY = 175;
+  const sorted = state.stations.slice().sort((a, b) => a.sortVal - b.sortVal);
+  const startX = 75, endX = 855, lifeY = 82, resY = 185;
   let html = '';
 
-  // Obere Linie: Lebenslinie (Geburt bis weit in die Zukunft)
-  html += `<line x1="${startX}" y1="${lifeY}" x2="${endX + 35}" y2="${lifeY}" stroke="#64748b" stroke-width="3"/>`;
-  html += `<polygon points="${endX + 45},${lifeY} ${endX + 30},${lifeY - 6} ${endX + 30},${lifeY + 6}" fill="#64748b"/>`;
-  html += `<circle cx="${startX}" cy="${lifeY}" r="8" fill="#f8fafc"/>`;
-  html += `<text x="${startX}" y="${lifeY - 16}" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="700">GEBURT</text>`;
-  html += `<text x="${endX + 35}" y="${lifeY - 16}" text-anchor="end" fill="#94a3b8" font-size="11" font-weight="600">WEIT IN DIE ZUKUNFT →</text>`;
+  html += `<line x1="${startX}" y1="${lifeY}" x2="${endX + 45}" y2="${lifeY}" stroke="#525252" stroke-width="3"/>`;
+  html += `<polygon points="${endX + 55},${lifeY} ${endX + 40},${lifeY - 6} ${endX + 40},${lifeY + 6}" fill="#525252"/>`;
+  html += `<circle cx="${startX}" cy="${lifeY}" r="8" fill="#1c1917"/>`;
+  html += `<text x="${startX}" y="${lifeY - 18}" text-anchor="middle" fill="#1c1917" font-size="11" font-weight="800">GEBURT</text>`;
+  html += `<text x="${endX + 45}" y="${lifeY - 18}" text-anchor="end" fill="#44403c" font-size="11" font-weight="700">WEIT IN DIE ZUKUNFT →</text>`;
 
-  // Untere Linie: Parallele Ressourcen-Linie & Rucksack am Ende
-  html += `<line x1="${startX}" y1="${resY}" x2="${endX}" y2="${resY}" stroke="#10b981" stroke-width="3" stroke-dasharray="6,4"/>`;
-  html += `<text x="${startX}" y="${resY + 24}" text-anchor="start" fill="#10b981" font-size="11" font-weight="700">PARALLELE RESSOURCEN-LINIE</text>`;
+  html += `<line x1="${startX}" y1="${resY}" x2="${endX}" y2="${resY}" stroke="#44403c" stroke-width="3" stroke-dasharray="6,4"/>`;
+  html += `<text x="${startX}" y="${resY - 14}" text-anchor="start" fill="#44403c" font-size="10.5" font-weight="800">PARALLELE RESSOURCEN-LINIE</text>`;
 
-  // Rucksack-Symbol rechts
-  html += `<rect x="${endX}" y="${resY - 18}" width="54" height="36" rx="8" fill="#064e3b" stroke="#10b981" stroke-width="2"/>`;
-  html += `<text x="${endX + 27}" y="${resY + 4}" text-anchor="middle" fill="#a7f3d0" font-size="10" font-weight="800">RUCKSACK</text>`;
+  html += `<rect x="${endX}" y="${resY - 19}" width="66" height="38" rx="8" fill="#525252" stroke="#1c1917" stroke-width="1.5"/>`;
+  html += `<text x="${endX + 33}" y="${resY + 4}" text-anchor="middle" fill="#fafafa" font-size="10" font-weight="800">RUCKSACK</text>`;
 
-  // Heute-Markierung (ca. bei 68 % der Achse, damit viel Zukunft rechts bleibt)
-  const todayX = 630;
-  html += `<line x1="${todayX}" y1="35" x2="${todayX}" y2="210" stroke="#3b82f6" stroke-width="1.5" stroke-dasharray="3,3"/>`;
-  html += `<text x="${todayX}" y="26" text-anchor="middle" fill="#60a5fa" font-size="10" font-weight="700">HEUTE (${state.currentAge} J.)</text>`;
+  const todayX = 650;
+  html += `<line x1="${todayX}" y1="32" x2="${todayX}" y2="235" stroke="#525252" stroke-width="1.5" stroke-dasharray="3,3"/>`;
+  html += `<text x="${todayX}" y="23" text-anchor="middle" fill="#1c1917" font-size="10.5" font-weight="800">HEUTE (${state.currentAge} J.)</text>`;
 
-  // Stationen & Verbindungen zur Ressourcen-Linie
-  const usableWidth = todayX - startX - 45;
+  const usableWidth = todayX - startX - 60;
   sorted.forEach((st, idx) => {
-    const ratio = sorted.length === 1 ? 0.5 : (idx + 0.5) / sorted.length;
-    const x = startX + 30 + ratio * usableWidth;
-    const evColor = st.type === 'pos' ? '#10b981' : st.type === 'neg' ? '#f43f5e' : '#3b82f6';
+    const ratio = sorted.length === 1 ? 0.45 : (idx + 0.5) / sorted.length;
+    const x = startX + 35 + ratio * usableWidth;
+    const evColor = st.type === 'pos' ? '#16a34a' : st.type === 'neg' ? '#dc2626' : '#2563eb';
     const pole = POLES.find(p => p.id === st.poleId) || POLES[0];
+    const rowShift = (idx % 2) * 16;
 
-    html += `<line x1="${x}" y1="${lifeY}" x2="${x}" y2="${resY}" stroke="${st.integrated ? '#10b981' : '#475569'}" stroke-width="1.8"/>`;
-    html += `<circle cx="${x}" cy="${lifeY}" r="8" fill="${evColor}" stroke="#0f1117" stroke-width="2"/>`;
-    html += `<text x="${x}" y="${lifeY - 14}" text-anchor="middle" fill="#e2e8f0" font-size="10" font-weight="600">${cleanCH(st.timeLabel || st.sortVal)}</text>`;
+    html += `<line x1="${x}" y1="${lifeY}" x2="${x}" y2="${resY}" stroke="${st.integrated ? '#1c1917' : '#737373'}" stroke-width="1.8"/>`;
+    html += `<circle cx="${x}" cy="${lifeY}" r="8" fill="${evColor}" stroke="#e4e4e4" stroke-width="2"/>`;
+    html += `<text x="${x}" y="${lifeY - 16 - rowShift}" text-anchor="middle" fill="#1c1917" font-size="10.5" font-weight="700">${cleanCH(st.timeLabel || st.sortVal)}</text>`;
 
-    html += `<circle cx="${x}" cy="${resY}" r="8" fill="${pole.color}" stroke="${st.integrated ? '#fff' : '#0f1117'}" stroke-width="2"/>`;
-    const shortRes = cleanCH(st.resource || 'Kraft').slice(0, 18);
-    html += `<text x="${x}" y="${resY + 22}" text-anchor="middle" fill="#cbd5e1" font-size="9.5">${shortRes}</text>`;
+    html += `<circle cx="${x}" cy="${resY}" r="8" fill="${pole.color}" stroke="#1c1917" stroke-width="1.5"/>`;
+    const lines = wrapWords(st.resource || 'Kraft', 22);
+    lines.forEach((ln, li) => {
+      html += `<text x="${x}" y="${resY + 22 + rowShift + (li * 13)}" text-anchor="middle" fill="#1c1917" font-size="10" font-weight="600">${ln}</text>`;
+    });
   });
 
   svg.innerHTML = html;
@@ -304,8 +313,19 @@ function save() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   const summary = buildSummary();
   localStorage.setItem(EXPORT_KEY, summary);
+  if (window.ProtaCore) {
+    ProtaCore.update(st => {
+      st.apps.proLineSummary = summary;
+      state.stations.filter(s => s.integrated && s.resource.trim()).forEach(s => {
+        const clean = cleanCH(s.resource).trim();
+        if (!st.rucksack.some(r => r.text === clean)) {
+          st.rucksack.push({ text: clean, source: 'Pro-Line (' + cleanCH(s.timeLabel) + ')', pole: s.poleId || 9, at: new Date().toISOString() });
+        }
+      });
+    });
+  }
   document.getElementById('summaryPreview').textContent = summary;
-  document.getElementById('saveStatus').textContent = 'Gespeichert · ' + new Date().toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' });
+  document.getElementById('saveStatus').textContent = 'Gespeichert im Rucksack-Pool · ' + new Date().toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' });
   renderTimelineSvg();
   renderRucksack();
 }
@@ -381,6 +401,11 @@ document.getElementById('btnToRT').onclick = () => {
   window.location.href = 'reflecting-team.html?' + rtParams.toString();
 };
 
+document.getElementById('btnSaveNow').onclick = () => { save(); alert('Alle Stationen und dein Ressourcen-Rucksack wurden im zentralen Speicher gesichert.'); };
+if (window.ProtaCore) {
+  ProtaCore.logVisit('pro-line', 'Pro-Line & Ressourcen-Rucksack');
+  ProtaCore.renderSessionFooter('sessionFooter', 'Pro-Line & Ressourcen-Rucksack');
+}
 init();
 </script>
 </body>
