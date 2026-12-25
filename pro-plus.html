@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>PRO-PLUS · Vom Verzicht zum Mehrwert (Lila Elefant) · PROTAGONISTAR</title>
+<meta name="description" content="Wandle Verzicht-Vorsätze nach dem Prinzip Lila Elefant in positive, attraktive Aufbau-Ziele mit Krisen-Anker und Mehrwert um.">
+<script src="prota-core.js"></script>
+<style>
+  :root { --bg:#bfbfbf; --card:#d4d4d4; --hi:#e2e2e2; --border:#8c8c8c; --text:#1c1917; --muted:#44403c; }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
+  body{background:var(--bg);color:var(--text);line-height:1.48;padding:18px 14px 40px;max-width:1040px;margin:0 auto}
+  header,.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 18px;margin-bottom:16px}
+  header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+  .sec-lbl{font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:5px}
+  h1{font-size:1.3rem;font-weight:800} h2{font-size:1.05rem;font-weight:700;margin-bottom:6px}
+  .sub{color:var(--muted);font-size:0.87rem}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;align-items:stretch}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-items:stretch}
+  .grid2 > div,.grid3 > div{display:flex;flex-direction:column;justify-content:space-between}
+  .grid2 > .box-hi{justify-content:flex-start;height:100%}
+  @media(max-width:760px){.grid2,.grid3{grid-template-columns:1fr}}
+  button,select,input[type="text"],.nav-btn{appearance:none;background:#e4e4e4;color:var(--text);border:1px solid var(--border);border-radius:9px;padding:8px 13px;font-size:0.86rem;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+  button:hover,.nav-btn:hover{background:#efefef}
+  button.primary{background:#525252;border-color:#404040;color:#fafafa}
+  button.primary:hover{background:#3f3f46}
+  input[type="text"],textarea,select{width:100%;background:#ebebeb;color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font:inherit;font-size:0.88rem}
+  textarea{min-height:66px;resize:vertical}
+  .box-hi{background:var(--hi);border:1px solid #737373;border-radius:11px;padding:13px 15px;margin-top:8px}
+  .chip-wrap{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+  .chip{background:#d4d4d4;color:var(--text);border:1px solid #8c8c8c;border-radius:999px;padding:4px 10px;font-size:0.8rem;font-weight:600;cursor:pointer}
+  .chip.on{background:#404040;color:#fafafa;border-color:#1c1917}
+  .tabu-pill{display:inline-flex;align-items:center;gap:6px;background:#e4e4e4;border:1px solid #737373;border-radius:999px;padding:3px 10px;font-size:0.8rem;font-weight:700}
+  .goal-opt{background:var(--hi);border:1px solid #737373;border-left:5px solid #525252;border-radius:10px;padding:12px 14px;margin-top:10px;cursor:pointer}
+  .goal-opt.picked{background:#dcdcdc;border-color:#1c1917;box-shadow:0 0 0 2px #525252}
+</style></head><body>
+<header>
+  <div>
+    <span class="sec-lbl">Trakt C · Transformation &amp; Reframing (Prinzip Lila Elefant)</span>
+    <h1>PRO-PLUS · Vom Verzicht zum Mehrwert</h1>
+    <div class="sub">Vermeide «Dürre-Vorsätze»: Übersetze Weglassen in attraktiven Aufbau &amp; krisenfeste Schritte</div>
+  </div>
+  <div class="row">
+    <a href="index.html" class="nav-btn">← Rezeption</a>
+    <button onclick="ProtaCore.exportJSON()">↓ Stand sichern</button>
+    <button onclick="resetAll()">Zurücksetzen</button>
+  </div>
+</header>
+
+<section class="card">
+  <span class="sec-lbl">Schritt 1 · Dein ursprünglicher Vorsatz &amp; die Tabu-Wörter</span>
+  <p class="sub" style="margin-bottom:10px">Schreibe deinen bisherigen «Nicht-» oder «Weniger-Vorsatz» genau so auf, wie er dir im Kopf herumgeht. Wir filtern daraus die Wörter, die dein Gehirn unnötig ans Alte binden.</p>
+  <div class="grid2">
+    <div>
+      <label class="sub" style="font-weight:700">Mein bisheriger Haupt-Vorsatz (z. B. «Weniger Zucker», «Nicht mehr rauchen»):</label>
+      <input type="text" id="rawGoal" placeholder="Was möchtest du bisher weglassen oder reduzieren?" oninput="onRawGoalInput()">
+    </div>
+    <div>
+      <label class="sub" style="font-weight:700">Betroffene Ebene (9 Ebenen):</label>
+      <select id="ebeneSel" onchange="save()"></select>
+    </div>
+  </div>
+  <div id="extraGoalsBox" style="margin-top:8px"></div>
+  <div class="row" style="margin-top:8px">
+    <button style="padding:5px 11px;font-size:12px" onclick="addExtraGoal()">+ Weiteren Vorsatz / weiteres Ziel hinzufügen</button>
+    <span class="sub" id="multiGoalHint" style="font-size:12px"></span>
+  </div>
+  <div class="box-hi">
+    <div class="row" style="justify-content:space-between">
+      <span class="sub" style="font-weight:700">Tabu-Wörter im neuen Ziel (Lila Elefant – kommen im neuen Ziel NICHT mehr vor):</span>
+      <div class="row">
+        <input type="text" id="newTabu" placeholder="Eigenes Tabu-Wort..." style="width:165px;padding:4px 8px;font-size:12px">
+        <button style="padding:4px 9px;font-size:12px" onclick="addTabu()">+ Hinzufügen</button>
+      </div>
+    </div>
+    <div id="tabuList" class="chip-wrap" style="margin-top:8px"></div>
+  </div>
+</section>
+
+<section class="card">
+  <span class="sec-lbl">Schritt 2 · Die 3 systemischen Fragen (Funktion &amp; Antrieb)</span>
+  <p class="sub" style="margin-bottom:10px">Jedes bisherige Verhalten war auch ein treuer Helfer. Erst wenn sein guter Zweck gewürdigt ist, lässt es sich durch etwas Besseres ersetzen:</p>
+  <div class="grid3">
+    <div>
+      <label class="sub" style="font-weight:700">1. Was hat das Bisherige Gutes erfüllt?</label>
+      <textarea id="qFunction" placeholder="Welche positive Funktion hatte es (z. B. kurze Pause im Stress, Belohnung, Trost, Zugehörigkeit)?" oninput="save()"></textarea>
+    </div>
+    <div>
+      <label class="sub" style="font-weight:700">2. Was hat dich bisher abgehalten?</label>
+      <textarea id="qBarrier" placeholder="Warum war der Wechsel bisher schwierig (z. B. fehlender Ersatz in Krisen, Gewohnheit, Umfeld)?" oninput="save()"></textarea>
+    </div>
+    <div>
+      <label class="sub" style="font-weight:700">3. Was hat jetzt den Schritt ausgelöst?</label>
+      <textarea id="qTrigger" placeholder="Eigener Wunsch nach Freiheit/Kraft – oder Druck von aussen (Arzt, Partner, Umfeld)?" oninput="save()"></textarea>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <span class="sec-lbl">Schritt 3 · Gleichwertiger oder höherer Mehrwert (+)</span>
+  <p class="sub" style="margin-bottom:10px">Statt deinem Gehirn ein «Dürre-Jahr» anzukündigen, wählen wir einen gleichwertigen oder höheren Gewinn auf derselben Ebene:</p>
+  <div class="grid2">
+    <div class="box-hi">
+      <b>Bisheriger Nutzen-Anker (Was gab dir das Alte?)</b>
+      <div id="oldChips" class="chip-wrap"></div>
+    </div>
+    <div class="box-hi">
+      <b>Neuer Mehrwert + (Was gewinnst du stattdessen?)</b>
+      <div id="plusChips" class="chip-wrap"></div>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <span class="sec-lbl">Schritt 4 · Krisen-Anker &amp; Kriterien-Prinzip (Vorbereitung für Step-by-Step)</span>
+  <p class="sub" style="margin-bottom:10px">Ein Vorsatz um 00:01 Uhr ist noch kein Projekt. Entscheidend ist, dass dein erster Schritt auch in stressigen Krisen-Wochen (z. B. Inventur, Termindruck) durchhaltbar bleibt:</p>
+  <div class="grid2">
+    <div>
+      <label class="sub" style="font-weight:700">Mein Krisen-Anker (Stress-Level 1 – auch bei höchstem Druck machbar):</label>
+      <textarea id="crisisAnchor" placeholder="Was ist mein verlässlicher Ersatz-Anker in akuten Stress-Momenten, ohne mich zu überfordern?" oninput="save()"></textarea>
+    </div>
+    <div>
+      <label class="sub" style="font-weight:700">Fortschritts-Kriterium (Wann folgt Step 2?):</label>
+      <textarea id="stepCriterion" placeholder="Woran erkenne ich, dass Stufe 1 stabil sitzt und ich bereit für die nächste Steigerung bin (statt starrem Datum)?" oninput="save()"></textarea>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <span class="sec-lbl">Schritt 5 · Positives Aufbau-Ziel formulieren (R.A.M.P.E.-tauglich)</span>
+  <p class="sub" style="margin-bottom:10px">Die KI formuliert 3 positive Ziel-Vorschläge ohne jedes Tabu-Wort – klar, attraktiv und als erreichbarer Zustand definiert. Klicke auf deinen Favoriten zur Weiterverarbeitung:</p>
+  <div class="row">
+    <button class="primary" id="btnTransform" onclick="generatePlusGoals()">✨ Positive Aufbau-Ziele (+) generieren</button>
+    <span class="sub" id="aiStatus"></span>
+  </div>
+  <div id="goalsOut"></div>
+  <div id="mergeBar" style="display:none;margin-top:10px" class="box-hi">
+    <div class="sub" style="font-weight:700;margin-bottom:6px">Vorschläge verbinden oder nach deinem Wunsch verfeinern:</div>
+    <div class="row" style="margin-bottom:8px">
+      <button style="padding:5px 10px;font-size:12px" onclick="mergeProposals(0,1)">🔗 Vorschlag 1 + 2 zusammenlegen</button>
+      <button style="padding:5px 10px;font-size:12px" onclick="mergeProposals(1,2)">🔗 Vorschlag 2 + 3 zusammenlegen</button>
+      <button style="padding:5px 10px;font-size:12px" onclick="mergeProposals(0,2)">🔗 Vorschlag 1 + 3 zusammenlegen</button>
+    </div>
+    <div class="row">
+      <input type="text" id="refineWish" placeholder="Eigener Korrektur- oder Verbindungswunsch an die KI..." style="flex:1;min-width:220px">
+      <button onclick="refineWithWish()">✨ Mit Wunsch anpassen</button>
+    </div>
+  </div>
+  <div id="handoffBar" style="display:none;margin-top:12px" class="box-hi">
+    <label class="sub" style="font-weight:700">Gewähltes Aufbau-Ziel (jederzeit direkt im Textfeld bearbeitbar):</label>
+    <input type="text" id="chosenGoalInput" style="margin:6px 0 10px" oninput="updateChosenGoal(this.value)">
+    <div class="row">
+      <button class="primary" onclick="handoffTo('pro-rampe.html')">◢ In Ziel-Rampe (R.A.M.P.E.) schärfen →</button>
+      <button onclick="handoffTo('pro-step-by-step.html')">↗ In Step-by-Step mit Alltag abstimmen →</button>
+      <button onclick="handoffTo('pro-business-plan.html')">▤ Im Businessplan auf Krisenfestigkeit prüfen →</button>
+    </div>
+  </div>
+</section>
+<div id="sessionFooter"></div>
+
+<script>
+const STORAGE_KEY = 'prota_pro_plus_v1';
+const WORKER_URL = (() => {
+  const u = localStorage.getItem('prota_ai_url');
+  return (!u || u.indexOf('workers.dev') < 0) ? ['https:/', 'prota-ai.stephan-mayenknecht.workers.dev'].join('/') : u;
+})();
+
+const EBENEN = [
+  'Körper, Gesundheit & Energiehaushalt',
+  'Freiheit, Freizeit & Wahlmöglichkeit',
+  'Wirksamkeit, Einfluss & Bedeutung',
+  'Beziehung, Partnerschaft & Familie',
+  'Umfeld & Wohnort (Region, Kultur, Arbeitsplatz)',
+  'Fähigkeiten, Alltag & Zeitmanagement',
+  'Werte, Tradition & Verpflichtungen',
+  'Rolle, Sichtbarkeit & Identität',
+  'Sinn, Zukunft & Neuausrichtung'
+];
+
+const OLD_NEEDS = [
+  { t: 'Kurze Auszeit im Stress', p: 1 }, { t: 'Sofortige Belohnung', p: 1 }, { t: 'Trost & Beruhigung', p: 1 },
+  { t: 'Tiefe Versenkung / Abschalten', p: 2 }, { t: 'Schmerz betäuben', p: 2 }, { t: 'Rückzug vom Druck', p: 2 },
+  { t: 'Besonderes Gefühl / Kick', p: 3 }, { t: 'Abgrenzung gegen Regeln', p: 3 },
+  { t: 'Verlässliches Ritual / Halt', p: 4 }, { t: 'Gewohnte Sicherheit', p: 4 },
+  { t: 'Kopf abschalten / Pause vom Grübeln', p: 5 }, { t: 'Schnelle Leistungs-Steigerung', p: 5 },
+  { t: 'Dazugehören / Mitmachen', p: 6 }, { t: 'Konflikte vermeiden', p: 6 },
+  { t: 'Abwechslung & Vergnügen', p: 7 }, { t: 'Spontane Freiheit', p: 7 },
+  { t: 'Gefühl von Kontrolle & Stärke', p: 8 }, { t: 'Dampf ablassen', p: 8 }
+];
+
+const PLUS_GAINS = [
+  { t: 'Genuss ohne Reue', p: 1 }, { t: 'Tiefe körperliche Erholung', p: 1 }, { t: 'Sichere innere Ruhe', p: 1 },
+  { t: 'Echte Konzentration & Tiefe', p: 2 }, { t: 'Achtsame Verbundenheit', p: 2 }, { t: 'Sinnvolle Hingabe', p: 2 },
+  { t: 'Stolze Selbstbestimmung', p: 3 }, { t: 'Lebendige Präsenz & Ausstrahlung', p: 3 }, { t: 'Mut zum eigenen Weg', p: 3 },
+  { t: 'Stärkendes neues Ritual', p: 4 }, { t: 'Stabile Bodenhaftung', p: 4 }, { t: 'Verlässlicher Rhythmus', p: 4 },
+  { t: 'Geistige Klarheit & Weitblick', p: 5 }, { t: 'Freies Durchatmen & Leichtigkeit', p: 5 }, { t: 'Souveräne Übersicht', p: 5 },
+  { t: 'Wohlwollende Gemeinschaft', p: 6 }, { t: 'Resonanz auf Augenhöhe', p: 6 }, { t: 'Ehrlicher Austausch', p: 6 },
+  { t: 'Unbeschwerte Lebensfreude', p: 7 }, { t: 'Neue Wahlmöglichkeiten', p: 7 }, { t: 'Kreative Energie & Neugier', p: 7 },
+  { t: 'Volle Wirkungskraft & Führung', p: 8 }, { t: 'Verantwortung für die eigene Kraft', p: 8 }, { t: 'Krisenfeste Selbstwirksamkeit', p: 8 }
+];
+
+const STOP_WORDS = new Set(['ich','möchte','will','werde','ab','im','in','am','zu','zum','zur','den','die','das','der','dem','des','ein','eine','einen','mehr','nicht','kein','keine','keinen','weniger','aufhören','verzichten','reduzieren','abgewöhnen','jahr','neuen','kommen','kommenden','und','oder','mit','ohne','für','auf','aus','von','bei','nach','vor','über','unter','als','wie','so','sehr','viel','viele','mal','noch','schon','bald','jetzt','heute','morgen','januar','1']);
+
+let state = {
+  rawGoal: '', extraGoals: [], ebene: EBENEN[0], tabuWords: [],
+  qFunction: '', qBarrier: '', qTrigger: '',
+  oldNeeds: [], plusGains: [],
+  crisisAnchor: '', stepCriterion: '',
+  goals: [], chosenGoal: ''
+};
+
+function addExtraGoal() {
+  state.extraGoals = state.extraGoals || [];
+  state.extraGoals.push('');
+  renderExtraGoals();
+  save();
+}
+
+function updateExtraGoal(idx, val) {
+  state.extraGoals[idx] = cleanCH(val);
+  const allTxt = [state.rawGoal].concat(state.extraGoals).join(' ');
+  state.tabuWords = extractTabu(allTxt);
+  renderTabus();
+  updateMultiHint();
+  save();
+}
+
+function removeExtraGoal(idx) {
+  state.extraGoals.splice(idx, 1);
+  const allTxt = [state.rawGoal].concat(state.extraGoals).join(' ');
+  state.tabuWords = extractTabu(allTxt);
+  renderExtraGoals();
+  renderTabus();
+  save();
+}
+
+function updateMultiHint() {
+  const filledExtra = (state.extraGoals || []).filter(x => x.trim()).length;
+  const el = document.getElementById('multiGoalHint');
+  if (!el) return;
+  el.textContent = filledExtra > 0
+    ? '🎿 Ski-Rennfahrer-Prinzip: Im Rennen zählt ein klares Hauptziel – Tor für Tor (Step by Step). Wir verbinden deine ' + (filledExtra + 1) + ' Vorsätze über ihren gemeinsamen Roten Faden.'
+    : '';
+}
+
+function renderExtraGoals() {
+  const box = document.getElementById('extraGoalsBox');
+  if (!box) return;
+  state.extraGoals = state.extraGoals || [];
+  box.innerHTML = state.extraGoals.map((g, i) => `
+    <div class="row" style="margin-top:6px">
+      <input type="text" value="${g.replace(/"/g, '&quot;')}" placeholder="Weiterer Vorsatz ${i + 2}..." style="flex:1" oninput="updateExtraGoal(${i}, this.value)">
+      <button style="padding:6px 10px;font-size:12px" onclick="removeExtraGoal(${i})">✕</button>
+    </div>
+  `).join('');
+  updateMultiHint();
+}
+
+function cleanCH(s) { return (s || '').replace(/ß/g, 'ss'); }
+
+function extractTabu(text) {
+  const words = cleanCH(text).replace(/[.,!?;:()"'«»0-9]/g, ' ').split(/\s+/).filter(Boolean);
+  const found = [];
+  words.forEach(w => {
+    const low = w.toLowerCase();
+    if (low.length >= 3 && !STOP_WORDS.has(low) && !found.some(x => x.toLowerCase() === low)) {
+      found.push(w);
+    }
+  });
+  return found;
+}
+
+function onRawGoalInput() {
+  state.rawGoal = cleanCH(document.getElementById('rawGoal').value);
+  const allTxt = [state.rawGoal].concat(state.extraGoals || []).join(' ');
+  state.tabuWords = extractTabu(allTxt);
+  renderTabus();
+  updateMultiHint();
+  save();
+}
+
+function addTabu() {
+  const inp = document.getElementById('newTabu');
+  const v = cleanCH(inp.value).trim();
+  if (v && !state.tabuWords.some(x => x.toLowerCase() === v.toLowerCase())) {
+    state.tabuWords.push(v);
+    inp.value = '';
+    renderTabus();
+    save();
+  }
+}
+
+function removeTabu(idx) {
+  state.tabuWords.splice(idx, 1);
+  renderTabus();
+  save();
+}
+
+function toggleList(arrName, val) {
+  const arr = state[arrName];
+  const idx = arr.indexOf(val);
+  if (idx >= 0) arr.splice(idx, 1); else arr.push(val);
+  renderChips();
+  save();
+}
+
+function renderTabus() {
+  const el = document.getElementById('tabuList');
+  if (!state.tabuWords.length) {
+    el.innerHTML = '<span class="sub">Noch keine Tabu-Wörter erkannt – gib oben deinen Vorsatz ein.</span>';
+    return;
+  }
+  el.innerHTML = state.tabuWords.map((w, i) => `<span class="tabu-pill">🚫 ${w} <button style="padding:0 5px;border:none;background:transparent" onclick="removeTabu(${i})">✕</button></span>`).join('');
+}
+
+function renderChips() {
+  document.getElementById('oldChips').innerHTML = OLD_NEEDS.map(x => `<span class="chip ${state.oldNeeds.includes(x.t) ? 'on' : ''}" onclick="toggleList('oldNeeds','${x.t}')">${x.t}</span>`).join('');
+  document.getElementById('plusChips').innerHTML = PLUS_GAINS.map(x => `<span class="chip ${state.plusGains.includes(x.t) ? 'on' : ''}" onclick="toggleList('plusGains','${x.t}')">+ ${x.t}</span>`).join('');
+}
+
+function save() {
+  state.rawGoal = cleanCH(document.getElementById('rawGoal').value);
+  state.ebene = document.getElementById('ebeneSel').value;
+  state.qFunction = cleanCH(document.getElementById('qFunction').value);
+  state.qBarrier = cleanCH(document.getElementById('qBarrier').value);
+  state.qTrigger = cleanCH(document.getElementById('qTrigger').value);
+  state.crisisAnchor = cleanCH(document.getElementById('crisisAnchor').value);
+  state.stepCriterion = cleanCH(document.getElementById('stepCriterion').value);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  if (window.ProtaCore && ProtaCore.update) {
+    ProtaCore.update(s => { s.apps.proPlus = state; });
+  }
+}
+
+async function generatePlusGoals() {
+  save();
+  if (!state.rawGoal.trim()) return alert('Bitte gib zuerst oben deinen ursprünglichen Vorsatz ein.');
+  const btn = document.getElementById('btnTransform');
+  const stEl = document.getElementById('aiStatus');
+  btn.disabled = true;
+  stEl.textContent = 'Übersetze Vorsatz in positives Aufbau-Ziel...';
+
+  const core = (window.ProtaCore && ProtaCore.getState()) || {};
+  const tabuStr = state.tabuWords.join(', ');
+  const sys = `Du bist Spezialist für systemisches Reframing (Prinzip Lila Elefant) im Kompetenzzentrum Protagonistar. Schweizer Hochdeutsch (ss statt ß), wertschätzende Du-Form.
+AUFGABE: Wandle einen negativ/verzichtend formulierten Vorsatz in 3 attraktive, positiv formulierte Aufbau-Ziele um, die den R.A.M.P.E.-Kriterien gerecht werden (positiv, attraktiv, konkret, überprüfbar/abgeschlossen, ethisch).
+STRIKTE REGELN:
+1. KEINES der Tabu-Wörter (${tabuStr || 'keine'}) und keine Verneinungen («nicht», «kein», «weniger», «ohne», «verzichten», «aufhören») dürfen in den 3 Zielen vorkommen! Beschreibe ausschliesslich, WAS der Mensch tut, erlebt und gewinnt.
+2. Biete auf derselben Ebene einen gleichwertigen oder höheren Mehrwert für die bisherige Funktion.
+3. Antworte NUR als JSON-Array ohne Backticks: [{"titel":"Kurzer Ziel-Name","ziel":"Konkretes positiv formuliertes Ziel mit Abschluss-Bild","mehrwert":"Warum das Gehirn diesen Zustand als Gewinn erlebt"}]`;
+
+  const extraFilled = (state.extraGoals || []).filter(x => x.trim());
+  const multiNote = extraFilled.length
+    ? `\nWEITERE VORSÄTZE DES GASTES: ${extraFilled.join(' | ')}. WICHTIG: Verbinde alle Vorsätze über ihren gemeinsamen Roten Faden zu einem stimmigen Hauptziel (Ski-Rennfahrer-Metapher: ein Ziel vor Augen, Tor für Tor statt alles gleichzeitig).`
+    : '';
+  const prompt = `Ursprünglicher Haupt-Vorsatz: "${state.rawGoal}"${multiNote}
+Tabu-Wörter (STRIKT VERMEIDEN): ${tabuStr || 'keine'}
+Betroffene Ebene: ${state.ebene}
+Bisherige positive Funktion: ${state.qFunction || '-'}
+Bisherige Hürde: ${state.qBarrier || '-'}
+Auslöser: ${state.qTrigger || '-'}
+Bisheriger Nutzen-Anker: ${state.oldNeeds.join(', ') || '-'}
+Gewünschter Mehrwert (+): ${state.plusGains.join(', ') || '-'}
+Krisen-Anker (Stress-Level 1): ${state.crisisAnchor || '-'}
+Fortschritts-Kriterium: ${state.stepCriterion || '-'}
+Kompass-Pole: ${core.poles ? JSON.stringify(core.poles) : '-'}`;
+
+  for (let a = 1; a <= 4; a++) {
+    const ctrl = new AbortController();
+    const tid = setTimeout(() => ctrl.abort(), 26000);
+    try {
+      const res = await fetch(WORKER_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify({ system: sys, messages: [{ role: 'user', content: prompt }] }), signal: ctrl.signal });
+      clearTimeout(tid);
+      const d = await res.json().catch(() => ({}));
+      const raw = cleanCH(d.reply || '');
+      const m = raw.match(/\[[\s\S]*\]/);
+      if (m) {
+        const arr = JSON.parse(m[0]);
+        if (Array.isArray(arr) && arr.length) {
+          state.goals = arr.map(g => ({ titel: cleanCH(g.titel || 'Aufbau-Ziel'), ziel: cleanCH(g.ziel || ''), mehrwert: cleanCH(g.mehrwert || '') }));
+          state.chosenGoal = state.goals[0].ziel;
+          save();
+          renderGoals();
+          stEl.textContent = '3 Aufbau-Ziele bereit – wähle deinen Favoriten!';
+          btn.disabled = false;
+          return;
+        }
+      }
+    } catch (e) { clearTimeout(tid); }
+  }
+  btn.disabled = false;
+  stEl.textContent = 'KI gerade nicht erreichbar – bitte erneut versuchen.';
+}
+
+function renderGoals() {
+  const out = document.getElementById('goalsOut');
+  const bar = document.getElementById('handoffBar');
+  const mBar = document.getElementById('mergeBar');
+  if (!state.goals || !state.goals.length) { out.innerHTML = ''; bar.style.display = 'none'; if (mBar) mBar.style.display = 'none'; return; }
+  const extraCount = (state.extraGoals || []).filter(x => x.trim()).length;
+  const skiNote = extraCount > 0
+    ? '<div class="box-hi" style="margin-top:8px;font-size:0.84rem"><b>🎿 Empfehlung für deinen weiteren Weg:</b> Du hast mehrere grosse Vorsätze eingebracht. Wie ein Ski-Rennfahrer, der nur <b>ein Ziel</b> vor Augen hat und <b>Tor für Tor</b> fährt, bündeln diese Vorschläge deine Themen über ihren gemeinsamen Roten Faden – in <b>Step-by-Step</b> ordnen wir die Etappen danach nacheinander.</div>'
+    : '';
+  out.innerHTML = skiNote + state.goals.map((g, i) => `
+    <div class="goal-opt ${state.chosenGoal === g.ziel ? 'picked' : ''}" onclick="pickGoal(${i})">
+      <div style="font-size:12px;font-weight:800;color:#44403c">Vorschlag ${i + 1} · ${g.titel}</div>
+      <div style="font-size:0.95rem;font-weight:700;margin:3px 0">${g.ziel}</div>
+      <div class="sub" style="font-size:0.83rem"><b>Mehrwert (+):</b> ${g.mehrwert}</div>
+    </div>
+  `).join('');
+  if (mBar) mBar.style.display = 'block';
+  bar.style.display = 'block';
+  document.getElementById('chosenGoalInput').value = state.chosenGoal || state.goals[0].ziel;
+}
+
+async function combineOrRefine(instruction) {
+  const stEl = document.getElementById('aiStatus');
+  stEl.textContent = 'Verbinde & verfeinere Ziel-Formulierung...';
+  const tabuStr = (state.tabuWords || []).join(', ');
+  const sys = `Du bist Spezialist für systemisches Reframing im Kompetenzzentrum Protagonistar. Schweizer Hochdeutsch (ss statt ß), Du-Form. Formuliere EIN einziges, rundes, positiv formuliertes Aufbau-Ziel ohne jedes Tabu-Wort (${tabuStr || 'keine'}) und ohne Verneinungen. Antworte NUR mit dem fertigen Ziel-Satz (1–2 klare Sätze, ohne Aufzählungszeichen).`;
+  for (let a = 1; a <= 4; a++) {
+    const ctrl = new AbortController();
+    const tid = setTimeout(() => ctrl.abort(), 22000);
+    try {
+      const res = await fetch(WORKER_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify({ system: sys, messages: [{ role: 'user', content: instruction }] }), signal: ctrl.signal });
+      clearTimeout(tid);
+      const d = await res.json().catch(() => ({}));
+      const reply = cleanCH(d.reply || '').replace(/^["'«»]+|["'«»]+$/g, '').trim();
+      if (reply && /[.!?]$/.test(reply)) {
+        state.chosenGoal = reply;
+        document.getElementById('chosenGoalInput').value = reply;
+        save();
+        stEl.textContent = 'Neues kombiniertes Ziel übernommen!';
+        return;
+      }
+    } catch (e) { clearTimeout(tid); }
+  }
+  stEl.textContent = 'KI gerade nicht erreichbar – du kannst das Ziel direkt im Feld unten anpassen.';
+}
+
+function mergeProposals(i1, i2) {
+  const g1 = state.goals[i1], g2 = state.goals[i2];
+  if (!g1 || !g2) return;
+  combineOrRefine(`Verbinde diese beiden positiven Aufbau-Ziele zu einem einzigen harmonischen Gesamtziel:\n- Vorschlag ${i1 + 1}: "${g1.ziel}"\n- Vorschlag ${i2 + 1}: "${g2.ziel}"`);
+}
+
+function refineWithWish() {
+  const wish = cleanCH(document.getElementById('refineWish').value).trim();
+  const base = document.getElementById('chosenGoalInput').value || state.chosenGoal;
+  if (!wish) return alert('Bitte gib zuerst deinen Korrektur- oder Verbindungswunsch ein.');
+  combineOrRefine(`Aktuelles Aufbau-Ziel: "${base}"\nKorrektur-/Verbindungswunsch des Gastes: "${wish}"\nAlle 3 bisherigen Vorschläge zur Orientierung: ${state.goals.map((g, i) => (i + 1) + '. ' + g.ziel).join(' | ')}`);
+}
+
+function pickGoal(idx) {
+  if (!state.goals[idx]) return;
+  state.chosenGoal = state.goals[idx].ziel;
+  save();
+  renderGoals();
+}
+
+function updateChosenGoal(val) {
+  state.chosenGoal = cleanCH(val);
+  save();
+}
+
+function handoffTo(targetHref) {
+  save();
+  const goalTxt = state.chosenGoal || state.rawGoal;
+  if (window.ProtaCore && ProtaCore.update) {
+    ProtaCore.update(s => {
+      s.projekt = s.projekt || {};
+      s.projekt.titel = goalTxt;
+      s.projekt.plusReframing = {
+        ziel: goalTxt,
+        ebene: state.ebene,
+        mehrwert: state.plusGains,
+        krisenAnker: state.crisisAnchor,
+        fortschrittsKriterium: state.stepCriterion
+      };
+      if (s.session && s.session.gasStart && !s.session.gasStart.zielBild) {
+        s.session.gasStart.zielBild = goalTxt;
+      }
+    });
+  }
+  window.location.href = targetHref;
+}
+
+function resetAll() {
+  if (!confirm('Alle Eingaben in PRO-PLUS wirklich zurücksetzen?')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  location.reload();
+}
+
+(function init() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (raw) state = { ...state, ...raw };
+  } catch (e) {}
+  const sel = document.getElementById('ebeneSel');
+  sel.innerHTML = EBENEN.map(eb => `<option value="${eb}" ${eb === state.ebene ? 'selected' : ''}>${eb}</option>`).join('');
+  document.getElementById('rawGoal').value = state.rawGoal || '';
+  document.getElementById('qFunction').value = state.qFunction || '';
+  document.getElementById('qBarrier').value = state.qBarrier || '';
+  document.getElementById('qTrigger').value = state.qTrigger || '';
+  document.getElementById('crisisAnchor').value = state.crisisAnchor || '';
+  document.getElementById('stepCriterion').value = state.stepCriterion || '';
+  if (window.ProtaCore) {
+    ProtaCore.logVisit('pro-plus.html', 'PRO-PLUS (Verzicht zu Mehrwert)');
+    ProtaCore.renderSessionFooter('sessionFooter', 'PRO-PLUS · Vom Verzicht zum Mehrwert');
+  }
+  renderExtraGoals();
+  renderTabus();
+  renderChips();
+  renderGoals();
+})();
+</script>
+</body></html>
+
