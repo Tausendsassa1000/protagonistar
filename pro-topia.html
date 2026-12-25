@@ -1,35 +1,36 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>pro-topia – Ethischer Kompass & Konsens-Brücke · PROTAGONISTAR</title>
+<script src="prota-core.js"></script>
 <meta name="description" content="Prüfe Handlungen nach dem Gesetz der Mitte, finde faire Konsens-Brücken zwischen zwei Sichtweisen und kläre schützende Grenzen ohne Eskalation.">
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;padding:0;min-height:100dvh;background:#64748b;font-family:system-ui,-apple-system,sans-serif;color:#f8fafc;line-height:1.45}
-#appRoot{max-width:880px;margin:0 auto;padding:12px;display:flex;flex-direction:column;gap:10px}
-.topBar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:rgba(15,23,42,0.92);border:1px solid rgba(255,255,255,0.2);border-radius:12px;padding:10px 14px}
-.tbtn{background:#334155;color:#f8fafc;border:1px solid #64748b;border-radius:8px;padding:6px 11px;font-size:12.5px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:5px;transition:.15s}
-.tbtn:hover{border-color:#38bdf8;background:#1e293b}
-.tbtn.on{background:#0284c7;border-color:#38bdf8;font-weight:600}
-.tbtn.primary{background:#10b981;border-color:#059669;color:#052e16;font-weight:700}
-.tbtn.warn{background:#b45309;border-color:#f59e0b}
-.pkCard{background:rgba(30,41,59,0.94);border:1px solid rgba(255,255,255,0.2);border-radius:14px;padding:15px;display:flex;flex-direction:column;gap:11px}
-.stepBadge{display:inline-block;background:#0f172a;border:1px solid #38bdf8;color:#38bdf8;border-radius:99px;padding:2px 10px;font-size:11px;font-weight:700}
+html,body{margin:0;padding:0;min-height:100dvh;background:#bfbfbf;font-family:system-ui,-apple-system,sans-serif;color:#1c1917;line-height:1.45}
+#appRoot{max-width:920px;margin:0 auto;padding:16px 14px 40px;display:flex;flex-direction:column;gap:12px}
+.topBar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#d4d4d4;border:1px solid #8c8c8c;border-radius:14px;padding:11px 15px}
+.tbtn{background:#e4e4e4;color:#1c1917;border:1px solid #8c8c8c;border-radius:9px;padding:6px 12px;font-size:12.5px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:5px;transition:.15s}
+.tbtn:hover{border-color:#525252;background:#efefef}
+.tbtn.on,.tbtn.primary{background:#525252;border-color:#404040;color:#fafafa;font-weight:700}
+.tbtn.on:hover,.tbtn.primary:hover{background:#3f3f46}
+.tbtn.warn{background:#dcdcdc;border-color:#dc2626;color:#991b1b}
+.pkCard{background:#d4d4d4;border:1px solid #8c8c8c;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:11px}
+.stepBadge{display:inline-block;background:#e4e4e4;border:1px solid #737373;color:#1c1917;border-radius:99px;padding:2px 10px;font-size:11px;font-weight:700}
 .tabBar{display:flex;gap:8px;flex-wrap:wrap}
-select,input[type=text],input[type=number],textarea{width:100%;background:#0f172a;color:#f8fafc;border:1px solid #475569;border-radius:8px;padding:8px 10px;font-size:13.5px;font-family:inherit}
+select,input[type=text],input[type=number],textarea{width:100%;background:#ebebeb;color:#1c1917;border:1px solid #8c8c8c;border-radius:8px;padding:8px 10px;font-size:13.5px;font-family:inherit}
 textarea{resize:vertical}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media(max-width:720px){.grid2{grid-template-columns:1fr}}
-.subBox{background:#0f172a;border:1px solid #334155;border-radius:10px;padding:11px;display:flex;flex-direction:column;gap:7px}
-.poleGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:7px}
-.poleBtn{background:#0f172a;border:1.5px solid #334155;border-radius:9px;padding:8px 9px;color:#f8fafc;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px;font-size:12px}
-.poleBtn:hover{border-color:#38bdf8}
-.poleBtn.sel{border-color:#38bdf8;background:#1e3a5f}
-.outBox{background:#0f172a;border-left:4px solid #10b981;border-radius:8px;padding:11px 13px;font-size:13.5px;white-space:pre-wrap;line-height:1.5}
-.axisRow{background:#0f172a;border:1px solid #334155;border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:4px}
+.subBox{background:#e2e2e2;border:1px solid #737373;border-radius:11px;padding:12px;display:flex;flex-direction:column;gap:7px}
+.poleGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:7px}
+.poleBtn{background:#e4e4e4;border:1.5px solid #8c8c8c;border-radius:9px;padding:8px 9px;color:#1c1917;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px;font-size:12px}
+.poleBtn:hover{border-color:#404040;background:#efefef}
+.poleBtn.sel{border-color:#1c1917;background:#d6d6d6;box-shadow:inset 0 0 0 1px #1c1917}
+.outBox{background:#ebebeb;border:1px solid #737373;border-left:5px solid #525252;border-radius:9px;padding:12px 14px;font-size:13.5px;white-space:pre-wrap;line-height:1.52}
+.axisRow{background:#e4e4e4;border:1px solid #8c8c8c;border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:4px}
 .axisHead{display:flex;justify-content:space-between;font-size:12px;font-weight:600}
-input[type=range]{width:100%;accent-color:#38bdf8;cursor:pointer}
-details.guardBox{background:#0f172a;border:1px solid #475569;border-radius:10px;padding:10px 12px}
-details.guardBox summary{cursor:pointer;font-weight:700;font-size:13px;color:#fbbf24}
+input[type=range]{width:100%;accent-color:#525252;cursor:pointer}
+details.guardBox{background:#e2e2e2;border:1px solid #737373;border-radius:10px;padding:10px 12px}
+details.guardBox summary{cursor:pointer;font-weight:700;font-size:13px;color:#1c1917}
 </style>
 </head>
 <body>
@@ -37,11 +38,12 @@ details.guardBox summary{cursor:pointer;font-weight:700;font-size:13px;color:#fb
   <div class="topBar">
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
       <a id="backMainB" href="index.html" class="tbtn">⌂ Hauptmenü</a>
-      <a href="https://protagonistar.ch" target="_blank" rel="noopener" class="tbtn" title="Grundlagen auf protagonistar.ch">ⓘ Grundlagen ↗</a>
-      <b style="font-size:14.5px;color:#38bdf8">⚖ PROTAGONISTAR · pro-topia</b>
+      <b style="font-size:15px;color:#1c1917">⚖ pro-topia · Ethischer Kompass</b>
     </div>
     <div style="display:flex;gap:6px;flex-wrap:wrap">
       <button id="toggleAxiomsB" class="tbtn">◈ Gesetz der Mitte</button>
+      <button class="tbtn" onclick="if(window.ProtaCore)ProtaCore.exportJSON()">↓ Stand sichern</button>
+      <a class="tbtn on" href="reflecting-team.html">◎ Sofort im Reflecting Team weiterfahren →</a>
       <button id="btnReset" class="tbtn warn">↺ Zurücksetzen</button>
     </div>
   </div>
@@ -55,7 +57,12 @@ details.guardBox summary{cursor:pointer;font-weight:700;font-size:13px;color:#fb
   </div>
 
   <main id="mainBody"></main>
+  <div id="sessionFooter"></div>
 </div><script>
+if (window.ProtaCore) {
+  ProtaCore.logVisit('pro-topia', 'pro-topia (Ethischer Kompass)');
+  ProtaCore.renderSessionFooter('sessionFooter', 'pro-topia (Ethischer Kompass)');
+}
 const STORAGE_KEY = 'prota_topia_v1';
 const EXPORT_KEY = 'prota_topia_export';
 
@@ -158,6 +165,12 @@ function loadState() {
 function saveState(summaryText) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   if (summaryText) localStorage.setItem(EXPORT_KEY, summaryText);
+  if (window.ProtaCore) {
+    ProtaCore.update(st => {
+      st.apps['pro-topia'] = { ...state, lastSummary: summaryText || (st.apps['pro-topia'] && st.apps['pro-topia'].lastSummary) || '' };
+      if (summaryText && !st.session.gasStart.zielBild) st.session.gasStart.zielBild = summaryText.slice(0, 260);
+    });
+  }
 }
 
 function buildNavQuery(goalText) {
@@ -172,9 +185,9 @@ function buildNavQuery(goalText) {
 function renderAxioms() {
   const dr = document.getElementById('axiomsDrawer');
   if (!state.showAxioms) { dr.innerHTML = ''; return; }
-  dr.innerHTML = `<div class="pkCard" style="border:1.5px solid #38bdf8;background:#0f172a">
+  dr.innerHTML = `<div class="pkCard" style="border:1.5px solid #525252;background:#e2e2e2">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-      <b style="color:#38bdf8">◈ Grundgesetz von pro-topia · Das Gesetz der Mitte</b>
+      <b style="color:#1c1917">◈ Grundgesetz von pro-topia · Das Gesetz der Mitte</b>
       <button id="closeAxB" class="tbtn" style="padding:3px 9px">✕ Schliessen</button>
     </div>
     <div class="grid2" style="font-size:12.5px">
@@ -210,9 +223,9 @@ function renderStep1(body) {
   const poleCards = topiaPoles.slice(1).map(p => {
     const isMain = state.s1MainPol === p.pol, val = state.s1PolVals.at(p.pol);
     return `<div class="poleBtn ${isMain ? 'sel' : ''}" style="border-left:5px solid ${poleCols.at(p.pol)};cursor:default">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:4px"><b>${p.pol} · ${p.name}</b><label style="display:flex;align-items:center;gap:4px;font-size:11px;cursor:pointer;color:${isMain ? '#38bdf8' : '#cbd5e1'}"><input type="radio" name="s1MainRad" class="s1MainRad" value="${p.pol}" ${isMain ? 'checked' : ''}/><span>${isMain ? '★ Haupt-Pol' : 'Haupt-Pol'}</span></label></div>
-      <span style="color:#86efac;font-size:11px">+ ${p.light.split(',')[0]}</span><span style="color:#fca5a5;font-size:11px">− ${p.shadow.split(',')[0]}</span>
-      <div style="display:flex;align-items:center;gap:6px;margin-top:3px"><span style="font-size:10.5px;color:#94a3b8">1</span><input type="range" class="s1PolRng" data-pol="${p.pol}" min="1" max="9" step="1" value="${val}"/><b id="s1Pv${p.pol}" style="font-size:11.5px;min-width:2.3em;text-align:right">${val}/9</b></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:4px"><b>${p.pol} · ${p.name}</b><label style="display:flex;align-items:center;gap:4px;font-size:11px;cursor:pointer;color:#1c1917;font-weight:${isMain?'700':'400'}"><input type="radio" name="s1MainRad" class="s1MainRad" value="${p.pol}" ${isMain ? 'checked' : ''}/><span>${isMain ? '★ Haupt-Pol' : 'Haupt-Pol'}</span></label></div>
+      <span style="color:#166534;font-size:11px">+ ${p.light.split(',')[0]}</span><span style="color:#991b1b;font-size:11px">− ${p.shadow.split(',')[0]}</span>
+      <div style="display:flex;align-items:center;gap:6px;margin-top:3px"><span style="font-size:10.5px;color:#44403c">1</span><input type="range" class="s1PolRng" data-pol="${p.pol}" min="1" max="9" step="1" value="${val}"/><b id="s1Pv${p.pol}" style="font-size:11.5px;min-width:2.3em;text-align:right">${val}/9</b></div>
     </div>`;
   }).join('');
 
@@ -237,7 +250,7 @@ function renderStep1(body) {
     <div class="subBox">
       <b style="font-size:12.5px">3. Betroffene Wirkungs-Ebene:</b>
       <select id="s1LvlSel">${impactLevels.map(l => `<option value="${l.key}" ${l.key === state.s1Level ? 'selected' : ''}>${l.label}</option>`).join('')}</select>
-      <span style="font-size:12px;color:#bae6fd">${curLv.rule}</span>
+      <span style="font-size:12px;color:#44403c">${curLv.rule}</span>
       ${matCalcHtml}
     </div>
     <div style="display:flex;justify-content:flex-end"><button id="s1EvalB" class="tbtn primary">⚖ Bilanz &amp; Ausgleich berechnen</button></div>
@@ -280,10 +293,10 @@ function renderStep2(body) {
   );
   body.innerHTML = `<div class="pkCard">
     <div><span class="stepBadge">Stufe 2 · Zwei-Perspektiven-Abgleich</span></div>
-    <h2 style="margin:2px 0;color:#38bdf8">Unterschiedliche Sichtweisen verbinden</h2>
+    <h2 style="margin:2px 0;color:#1c1917">Unterschiedliche Sichtweisen verbinden</h2>
     <div class="grid2">
-      <div class="subBox"><b style="font-size:12.5px;color:#38bdf8">Perspektive A:</b><textarea id="s2AInp" rows="3" placeholder="Was ist Seite A wichtig?">${state.s2SideA}</textarea></div>
-      <div class="subBox"><b style="font-size:12.5px;color:#fbbf24">Perspektive B:</b><textarea id="s2BInp" rows="3" placeholder="Was ist Seite B wichtig?">${state.s2SideB}</textarea></div>
+      <div class="subBox"><b style="font-size:12.5px;color:#1c1917">Perspektive A:</b><textarea id="s2AInp" rows="3" placeholder="Was ist Seite A wichtig?">${state.s2SideA}</textarea></div>
+      <div class="subBox"><b style="font-size:12.5px;color:#1c1917">Perspektive B:</b><textarea id="s2BInp" rows="3" placeholder="Was ist Seite B wichtig?">${state.s2SideB}</textarea></div>
     </div>
     <div class="subBox">
       <b style="font-size:12.5px">Bedürfnis-Schwerpunkt (4 Achsen):</b>
@@ -322,13 +335,13 @@ function renderStep3(body) {
   const defBtns = topiaPoles.slice(1).map(p => `
     <button class="poleBtn ${state.s3DefensePol === p.pol ? 'sel' : ''}" data-dpol="${p.pol}" style="border-left:5px solid ${poleCols.at(p.pol)}">
       <b>${p.pol} · ${p.name}</b>
-      <span style="color:#cbd5e1">${p.defense}</span>
+      <span style="color:#44403c">${p.defense}</span>
     </button>`).join('');
 
   body.innerHTML = `<div class="pkCard">
     <div><span class="stepBadge">Stufe 3 · Schutz- &amp; Grenz-Kompass</span></div>
-    <h2 style="margin:2px 0;color:#38bdf8">Selbstschutz mit geringstem Schadenspotenzial</h2>
-    <p style="font-size:13px;color:#cbd5e1;margin:0">Wenn eine Gegenseite den Ausgleich verweigert oder Grenzen verletzt, gehört Selbstfürsorge zum System: Wähle die Antwort mit dem <b>geringstmöglichen Schadenspotenzial</b> für Gegenwart und Zukunft.</p>
+    <h2 style="margin:2px 0;color:#1c1917">Selbstschutz mit geringstem Schadenspotenzial</h2>
+    <p style="font-size:13px;color:#44403c;margin:0">Wenn eine Gegenseite den Ausgleich verweigert oder Grenzen verletzt, gehört Selbstfürsorge zum System: Wähle die Antwort mit dem <b>geringstmöglichen Schadenspotenzial</b> für Gegenwart und Zukunft.</p>
     <details class="guardBox" open>
       <summary>Abwägung der 8 Schutz- &amp; Handlungsrichtungen öffnen</summary>
       <div style="display:flex;flex-direction:column;gap:9px;margin-top:9px">
@@ -340,16 +353,16 @@ function renderStep3(body) {
           <b style="font-size:12.5px">Welche der 8 Richtungen erzeugt insgesamt den geringsten Schaden?</b>
           <div class="poleGrid" style="margin-top:5px">${defBtns}</div>
         </div>
-        <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer;background:#1e293b;padding:8px 10px;border-radius:8px">
+        <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer;background:#e4e4e4;border:1px solid #8c8c8c;padding:8px 10px;border-radius:8px">
           <input type="checkbox" id="s3TomChk" ${state.s3TomorrowOk ? 'checked' : ''}/>
           <span><b>Zukunfts-Check:</b> Ich kann mit dieser Entscheidung auch morgen noch im Einklang mit meinen Werten leben.</span>
         </label>
         <div style="display:flex;justify-content:flex-end"><button id="s3EvalB" class="tbtn primary">🛡 Schutz-Strategie prüfen</button></div>
       </div>
     </details>
-    ${busyMsg ? `<div style="font-size:12.5px;color:#fbbf24">${busyMsg}</div>` : ''}
-    ${state.s3Result ? `<div class="outBox">${state.s3Result}</div><div style="display:flex;gap:8px;flex-wrap:wrap"><a href="resilienz-wuerfel.html${buildNavQuery(state.s3Result)}" class="tbtn on">❖ Im Resilienz-Würfel stärken →</a><a href="aufstellung.html${buildNavQuery(state.s3Result)}" class="tbtn">△ Grenz-Gespräch trainieren →</a></div>` : ''}
-    <div style="font-size:11.5px;color:#cbd5e1;background:rgba(180,83,9,0.22);border:1px solid #f59e0b;border-radius:8px;padding:8px 10px">
+    ${busyMsg ? `<div style="font-size:12.5px;color:#92400e;font-weight:600">${busyMsg}</div>` : ''}
+    ${state.s3Result ? `<div class="outBox">${state.s3Result}</div><div style="display:flex;gap:8px;flex-wrap:wrap"><a href="reflecting-team.html${buildNavQuery(state.s3Result)}" class="tbtn on">◎ Sofort im Reflecting Team weiterfahren →</a><a href="resilienz-wuerfel.html${buildNavQuery(state.s3Result)}" class="tbtn">❖ Im Resilienz-Würfel stärken →</a><a href="aufstellung.html${buildNavQuery(state.s3Result)}" class="tbtn">△ Grenz-Gespräch trainieren →</a></div>` : ''}
+    <div style="font-size:11.5px;color:#1c1917;background:#dcdcdc;border:1px solid #b45309;border-radius:8px;padding:8px 10px">
       <b>Hinweis bei akuter Gefährdung:</b> Bei körperlicher Gewalt oder akuter Notlage hat unmittelbarer Schutz Vorrang – wende dich sofort an <b>Notruf 112 / 144</b> oder <b>Tel. 143</b>.
     </div>
   </div>`;
