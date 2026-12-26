@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Schutzraum &amp; Ebenen-Verlagerung – Sicherung &amp; Ausgleich · PROTAGONISTAR</title>
+<meta name="description" content="Bei Mobbing, Diffamierung oder Übergriffen aus der Schusslinie treten, Sicherheit herstellen und den erlittenen Verlust durch gleichwertige Ressourcen ausgleichen.">
+<script src="prota-core.js"></script>
+<style>
+  :root {
+    --bg: #bfbfbf; --card: #d4d4d4; --card-hi: #e2e2e2; --border: #8c8c8c;
+    --text: #1c1917; --muted: #44403c; --accent: #0f766e;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; min-height: 100dvh; background: var(--bg) !important; color-scheme: light; font-family: system-ui, -apple-system, sans-serif; color: var(--text); line-height: 1.5; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 16px 14px 48px; display: flex; flex-direction: column; gap: 14px; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; }
+  .btn { appearance: none; border: 1px solid #404040; background: #525252; color: #fafafa; padding: 8px 14px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+  .btn:hover { background: #3f3f46; }
+  .btn-soft { background: #e4e4e4; color: var(--text); border: 1px solid var(--border); }
+  .btn-soft:hover { background: #efefef; }
+  .btn-teal { background: #0f766e; border-color: #115e59; color: #ffffff; }
+  .btn-teal:hover { background: #115e59; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; }
+  .card-hi { background: var(--card-hi); border: 1px solid #737373; border-radius: 11px; padding: 13px 15px; }
+  .sec-lbl { font-size: 11px; font-weight: 800; letter-spacing: .7px; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: 6px; }
+  h1 { margin: 0 0 6px; font-size: 20px; }
+  h2 { margin: 0 0 8px; font-size: 16.5px; }
+  .muted { color: var(--muted); font-size: 13.5px; }
+  textarea, input[type="text"], select { width: 100%; background: #f4f4f5; color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; font: inherit; font-size: 13.5px; }
+  textarea { min-height: 76px; resize: vertical; }
+  .q-block { background: var(--card-hi); border: 1px solid var(--border); border-left: 4px solid #525252; border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; }
+  .q-block.done { border-left-color: #0f766e; }
+  .ai-reply { margin-top: 10px; padding: 10px 12px; background: #ebebeb; border-left: 4px solid #0f766e; border-radius: 8px; font-size: 13.5px; }
+  .falle-box { background: #e7e5e4; border: 1px solid #78716c; border-left: 5px solid #b45309; border-radius: 10px; padding: 13px 15px; margin-top: 12px; }
+  .notfall-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
+  @media (max-width: 680px) { .notfall-grid { grid-template-columns: 1fr; } }
+  .notfall-item { background: #ececec; border: 1px solid #a8a29e; border-radius: 8px; padding: 8px 10px; font-size: 12.5px; }
+  .pill-grid { display: flex; flex-wrap: wrap; gap: 7px; margin: 8px 0; }
+  .pill { border: 1px solid #737373; background: #e4e4e4; color: var(--text); border-radius: 999px; padding: 5px 11px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+  .pill.active { background: #1c1917; color: #fafafa; border-color: #1c1917; }
+  .stage-gate { opacity: .55; pointer-events: none; }
+  .stage-gate.open { opacity: 1; pointer-events: auto; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .compare-table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
+  .compare-table th, .compare-table td { border: 1px solid var(--border); padding: 7px 9px; text-align: left; }
+  .compare-table th { background: #c8c8c8; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="row">
+      <a class="btn btn-soft" href="index.html">⌂ Rezeption</a>
+      <a class="btn btn-soft" href="pro-topia.html">⚖ Abgrenzung zu pro-topia</a>
+      <a class="btn btn-soft" href="https://protagonistar.ch" target="_blank" rel="noopener">ⓘ Grundlagen ↗</a>
+    </div>
+    <button class="btn btn-soft" onclick="ProtaCore.openEmergencyModal()">⛑ Sofort-Hilfe (CH · FL · A · D)</button>
+  </div>
+
+  <div class="card">
+    <span class="sec-lbl">Trakt C · Schutz, Würdigung &amp; Systemischer Ausgleich</span>
+    <h1>Schutzraum &amp; Ebenen-Verlagerung</h1>
+    <p class="muted" style="margin:0">
+      Wenn Übergriffe, Mobbing, Diffamierung oder anhaltende Abwertung stattfinden, verlässt dieser Raum bewusst den Kampf auf gleicher Ebene. In <strong>Etappe 1</strong> sichern wir dich ab und schliessen das Geschehen geordnet ab. In <strong>Etappe 2</strong> ersetzen wir das, was dir genommen wurde, durch gleichwertige, nährende Quellen.
+    </p>
+    <details style="margin-top:10px;font-size:13px;color:var(--muted)">
+      <summary style="cursor:pointer;font-weight:700">Wann «Schutzraum» und wann «pro-topia»?</summary>
+      <table class="compare-table">
+        <tr><th>Merkmal</th><th>pro-topia (Ethischer Kompass)</th><th>pro-schutzraum (Dieser Raum)</th></tr>
+        <tr><td>Ausgangslage</td><td>Unterschiedliche Sichtweisen, aber grundsätzliche Gesprächsbereitschaft.</td><td>Einseitige Übergriffe, Mobbing, Diffamierung, Bedrohung oder strukturelle Ausgrenzung.</td></tr>
+        <tr><td>Strategie</td><td>Konsens-Brücke bauen, Gesetz der Mitte prüfen, auf Augenhöhe klären.</td><td>Aus der Schusslinie treten, Belege sichern, Gegenseite verlassen &amp; Verlust anderweitig ausgleichen.</td></tr>
+      </table>
+    </details>
+  </div>
+  <div class="card" id="etappe1Card">
+    <span class="sec-lbl">Etappe 1 · Situation erfassen, Terrain-Falle erkennen &amp; Sicherheit herstellen</span>
+    <h2>Schritt 1: Kurz schildern (3 einzelne Fragen – jede wird direkt beantwortet)</h2>
+
+    <div class="q-block" id="qb1">
+      <label for="ans1" style="font-weight:700;display:block;margin-bottom:6px">1. Was geschieht konkret – und wie lange belastet dich diese Situation schon?</label>
+      <textarea id="ans1" placeholder="Beschreibe sachlich in wenigen Sätzen, was passiert (z. B. Ausgrenzung im Team, üble Nachrede, wiederholte Abwertung)..."></textarea>
+      <div class="row" style="margin-top:8px">
+        <button class="btn btn-teal" onclick="submitQ1()">Antwort 1 absenden →</button>
+      </div>
+      <div id="rep1" class="ai-reply" style="display:none"></div>
+    </div>
+
+    <div class="q-block" id="qb2">
+      <label for="ans2" style="font-weight:700;display:block;margin-bottom:6px">2. Was hast du bisher bereits unternommen, um dich zu schützen oder die Lage zu klären?</label>
+      <textarea id="ans2" placeholder="z. B. Gespräche gesucht, geschwiegen, Vorgesetzte informiert, versucht es auszuhalten..."></textarea>
+      <div class="row" style="margin-top:8px">
+        <button class="btn btn-teal" onclick="submitQ2()">Antwort 2 absenden →</button>
+      </div>
+      <div id="rep2" class="ai-reply" style="display:none"></div>
+    </div>
+
+    <div class="q-block" id="qb3">
+      <label for="ans3" style="font-weight:700;display:block;margin-bottom:6px">3. Ist dein aktuelles Umfeld (Arbeitsplatz, Gruppe, Wohnort) noch sicher – oder ist das System als Ganzes vergiftet (z. B. durch strukturelle Ausgrenzung, Rassismus oder Bedrohung)?</label>
+      <textarea id="ans3" placeholder="Schätze ein: Geht es um einzelne Personen in einem sonst tragfähigen Umfeld – oder ist ein Weggehen / Ortswechsel nötig?"></textarea>
+      <div class="row" style="margin-top:8px">
+        <button class="btn btn-teal" onclick="submitQ3()">Antwort 3 absenden &amp; Schutz-Check öffnen →</button>
+      </div>
+      <div id="rep3" class="ai-reply" style="display:none"></div>
+    </div>
+
+    <div id="safetyBlock" style="display:none;margin-top:14px">
+      <div class="falle-box">
+        <strong>Systemischer Exkurs · Warum «Gleiches mit Gleichem» eine Falle ist:</strong>
+        <p style="margin:6px 0;font-size:13.5px">
+          Wenn man auf Beleidigungen, Intrigen oder Druck mit Gegenschlag, Rache oder endloser Rechtfertigung antwortet, betritt man das Spielfeld der Gegenseite. Dort gelten deren Regeln – und um zu «gewinnen», müsste man deren destruktives Verhalten sogar noch übersteigern. Das kostet deine Lebensenergie und verändert dich selbst in eine Richtung, die du nicht willst. Darum verlagern wir die Ebene.
+        </p>
+      </div>
+
+      <div class="card-hi" style="margin-top:12px">
+        <strong>Sicherheit &amp; Entscheidungs-Hoheit (Du bist nicht in der Pflicht):</strong>
+        <p class="muted" style="margin:5px 0 8px">
+          Als betroffene Person trägst du keine Pflicht, andere zu «heilen» oder einen heldenhaften Kampf zu führen. Du allein entscheidest über Tempo und Schritte:
+        </p>
+        <ul style="margin:0 0 10px;padding-left:20px;font-size:13.5px">
+          <li><strong>Belege sichern (Pol 4 · Sachlichkeit):</strong> Vorfälle mit Datum, Uhrzeit, Wortlaut und möglichen Zeugen ruhig notieren (Screenshots, Mails sichern) – ohne Emotion, rein als Fakten-Tresor.</li>
+          <li><strong>Vertrauensperson oder Fachstelle beiziehen:</strong> Eine neutrale Aussenperson (Vertrauensperson, Ombudsstelle, Rechtsberatung, Arzt oder Behörde) ins Boot holen, wenn es für dich stimmig ist.</li>
+          <li><strong>Vergiftetes Umfeld verlassen (Wirk-Ebene Umwelt):</strong> Wenn das Gesamtsystem von Ausgrenzung, Rassismus oder Bedrohung geprägt ist, ist Gehen kein Scheitern, sondern kluger Selbstschutz.</li>
+        </ul>
+
+        <div style="font-weight:700;font-size:13px;margin-top:8px">Direkte Anlaufstellen &amp; Notfall-Nummern (CH · FL · A · D):</div>
+        <div class="notfall-grid">
+          <div class="notfall-item"><strong>Schweiz (CH):</strong> Tel. <b>143</b> (Dargebotene Hand 24/7) · Notruf <b>144</b> / Polizei <b>117</b> · Opferhilfe: opferhilfe-schweiz.ch</div>
+          <div class="notfall-item"><strong>Liechtenstein (FL):</strong> Tel. <b>143</b> (Dargebotene Hand) · Notruf <b>144</b> / Polizei <b>117</b> · Opferhilfe FL: <b>+423 236 76 96</b></div>
+          <div class="notfall-item"><strong>Österreich (AT):</strong> Tel. <b>142</b> (TelefonSeelsorge 24/7) · Notruf <b>144</b> / Polizei <b>133</b> · Frauenhelpline <b>0800 222 555</b></div>
+          <div class="notfall-item"><strong>Deutschland (DE):</strong> Tel. <b>0800 111 0 111</b> (TelefonSeelsorge) · Notruf <b>112</b> / Polizei <b>110</b> · Hilfetelefon <b>116 016</b></div>
+        </div>
+
+        <div class="row" style="margin-top:12px">
+          <button class="btn btn-teal" onclick="unlockEtappe2()">✓ Sicherheit geklärt – Problem jetzt bewusst verlassen &amp; zu Etappe 2 wechseln →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card stage-gate" id="etappe2Card">
+    <span class="sec-lbl">Etappe 2 · Problem verlassen, Akzeptanz &amp; Gleichwertiger Ausgleich</span>
+    <h2>Schritt 2: Den Blick von der Gegenseite lösen &amp; deine Reserven neu füllen</h2>
+    <p class="muted" style="margin-top:0">
+      Wiederholtes Kreisen um die Tat verletzt ein zweites Mal. Wir würdigen deine bisherige Widerstandskraft, schliessen das Kapitel für heute ab und richten die gesamte Aufmerksamkeit auf deinen Ausgleich.
+    </p>
+
+    <div class="q-block" id="qbAcc">
+      <label for="ansAcc" style="font-weight:700;display:block;margin-bottom:6px">
+        Zwischenschritt · Radikale Akzeptanz (ohne Gutheissen): Kannst du für diesen Moment anerkennen, dass du das Verhalten dieser Person(en) nicht steuern kannst – und deine Kraft ab jetzt wieder ganz für dich einsetzt?
+      </label>
+      <input type="text" id="ansAcc" placeholder="z. B. Ja, ich lasse deren Verhalten bei ihnen und hole meine Energie zu mir zurück..." />
+      <div class="row" style="margin-top:8px">
+        <button class="btn btn-teal" onclick="submitAcceptance()">Schlussstrich bestätigen →</button>
+      </div>
+      <div id="repAcc" class="ai-reply" style="display:none"></div>
+    </div>
+
+    <div class="card-hi" style="margin-top:12px">
+      <strong>1. Welcher Bereich wurde durch den Übergriff geschmälert («Raub»-Diagnose)?</strong>
+      <p class="muted" style="margin:4px 0 8px">
+        Wähle das betroffene Grundbedürfnis, die Wirkungs-Ebene (Dilts-Pyramide) und den zugehörigen Pol – damit wir genau diese Energie an einem gesunden Ort wieder auffüllen:
+      </p>
+
+      <label style="font-weight:700;font-size:13px">Betroffenes Grundbedürfnis (Bedürfnis-Oktaeder):</label>
+      <div class="pill-grid" id="needPills"></div>
+
+      <label style="font-weight:700;font-size:13px;display:block;margin-top:8px">Betroffene Wirkungs-Ebene (9er-Pyramide nach Dilts):</label>
+      <div class="pill-grid" id="diltsPills"></div>
+
+      <label style="font-weight:700;font-size:13px;display:block;margin-top:8px">Geschwächter Protagonistar-Pol (1–8):</label>
+      <div class="pill-grid" id="polePills"></div>
+
+      <div id="compensationBox" class="ai-reply" style="margin-top:10px"></div>
+    </div>
+
+    <div class="q-block" id="qbFill" style="margin-top:12px">
+      <label for="ansFill" style="font-weight:700;display:block;margin-bottom:6px">
+        2. Dein neuer Ausgleichs-Ort: Wo oder bei wem kannst du genau diese Energie (Würde, Wertschätzung, Zugehörigkeit, Sinn) ab dieser Woche neu erleben?
+      </label>
+      <textarea id="ansFill" placeholder="z. B. Engagement im Verein, neue Peergroup, Fachkreis, Bewerbung in wertschätzendem Umfeld, Freundeskreis stärken..."></textarea>
+      <div class="row" style="margin-top:8px">
+        <button class="btn btn-teal" onclick="submitCompensation()">Ausgleich in Ressourcen-Rucksack speichern →</button>
+      </div>
+      <div id="repFill" class="ai-reply" style="display:none"></div>
+    </div>
+
+    <div id="nextRoomsBox" class="card-hi" style="display:none;margin-top:12px">
+      <strong>Empfohlene nächste Räume für deinen Aufbau (max. 2 Räume):</strong>
+      <div id="nextRoomsList" style="margin-top:8px;display:flex;flex-direction:column;gap:8px"></div>
+    </div>
+  </div>
+
+  <div id="protaFooter"></div>
+</div>
+<script>
+const NEEDS = [
+  { id: 'wuerde', label: 'Würde & Selbstwert', pole: 3, hint: 'Wähle Orte, an denen deine Individualität und Leistung ohne Neid anerkannt werden (z. B. Kulturprojekt, Fachkreis, Mentoring).' },
+  { id: 'wertschaetzung', label: 'Wertschätzung & Zugehörigkeit', pole: 6, hint: 'Suche bewusst eine neue, wohlwollende Peergroup oder ein Ehrenamt, in dem Miteinander gelebt wird.' },
+  { id: 'sicherheit', label: 'Sicherheit & Verlässlichkeit', pole: 4, hint: 'Stärke klare Strukturen, verlässliche Menschen und finanzielle/rechtliche Absicherung.' },
+  { id: 'wirksamkeit', label: 'Selbstwirksamkeit & Schutz', pole: 8, hint: 'Übernimm wieder das Steuer in deinem eigenen Wirkungsfeld – dort, wo deine Entscheidungen direkt greifen.' },
+  { id: 'geborgenheit', label: 'Ruhe & Geborgenheit', pole: 1, hint: 'Gönne deinem Nervensystem bewusste Schonräume, Natur, Schlaf und Menschen, bei denen du nichts beweisen musst.' },
+  { id: 'sinn', label: 'Sinn & Klarheit', pole: 5, hint: 'Richte deinen Blick auf ein sinnvolles Vorhaben, das über den aktuellen Konflikt hinausweist.' }
+];
+
+const DILTS = [
+  '1 · Umfeld & Ort', '2 · Verhalten & Handlung', '3 · Fähigkeiten & Ressourcen',
+  '4 · Werte & Überzeugungen', '5 · Identität & Würde', '6 · Zugehörigkeit & System', '7 · Sinn & Ausrichtung'
+];
+
+const STATE_KEY = 'prota_schutzraum_v1';
+let st = { a1: '', a2: '', a3: '', acc: '', fill: '', need: 'wuerde', dilts: '5 · Identität & Würde', pole: 3, etappe2: false };
+
+function load() {
+  try {
+    const raw = localStorage.getItem(STATE_KEY);
+    if (raw) st = Object.assign(st, JSON.parse(raw));
+  } catch (e) {}
+  document.getElementById('ans1').value = st.a1 || '';
+  document.getElementById('ans2').value = st.a2 || '';
+  document.getElementById('ans3').value = st.a3 || '';
+  document.getElementById('ansAcc').value = st.acc || '';
+  document.getElementById('ansFill').value = st.fill || '';
+  if (st.a1) showReply('rep1', 'qb1', buildReply1(st.a1));
+  if (st.a2) showReply('rep2', 'qb2', buildReply2(st.a2));
+  if (st.a3) { showReply('rep3', 'qb3', buildReply3(st.a3)); document.getElementById('safetyBlock').style.display = 'block'; }
+  if (st.etappe2) document.getElementById('etappe2Card').classList.add('open');
+  if (st.acc) showReply('repAcc', 'qbAcc', 'Dein Schlussstrich ist gesetzt. Die Aufmerksamkeit gehört ab jetzt nicht mehr der Gegenseite, sondern deiner eigenen Regeneration.');
+  if (st.fill) { showReply('repFill', 'qbFill', 'Im Ressourcen-Rucksack gesichert: «' + st.fill + '». Du füllst den verlorenen Bereich aktiv an einem gesunden Ort neu auf.'); showNextRooms(); }
+  renderPills();
+}
+
+function save() {
+  try { localStorage.setItem(STATE_KEY, JSON.stringify(st)); } catch (e) {}
+}
+
+function showReply(repId, boxId, text) {
+  const el = document.getElementById(repId);
+  el.style.display = 'block';
+  el.textContent = text;
+  document.getElementById(boxId).classList.add('done');
+}
+
+function buildReply1() {
+  return 'Danke für deine Offenheit. Was du schilderst, kostet enorm viel Kraft – es ist völlig verständlich, dass dich das belastet. Wir halten das hier fest, ohne es endlos zu zerreden, und wechseln sofort in deinen Schutz.';
+}
+function buildReply2() {
+  return 'Deine bisherigen Schritte zeigen, dass du bereits viel investiert hast. Wenn Gespräche auf gleicher Ebene ins Leere laufen oder gegen dich verwendet werden, liegt das nicht an deinem Bemühen – sondern daran, dass die Gegenseite kein faires Spielfeld anbietet.';
+}
+function buildReply3(txt) {
+  const toxic = /rassism|droh|gewalt|alle|system|chef|firma|team|umfeld|weg/i.test(txt);
+  return toxic
+    ? 'Wichtiger Hinweis: Wenn das Umfeld als Ganzes vergiftet oder bedrohlich ist, hat ein Verlassen dieses Umfelds (Wirkungs-Ebene Umwelt) Vorrang vor jedem Klärungsversuch. Prüfe unten die Schutz-Schritte in deinem eigenen Tempo.'
+    : 'Gut, dass du die Lage realistisch einschätzt. Auch wenn nur einzelne Personen übergriffig handeln, schützt dich jetzt ein klarer Ebenenwechsel statt weiterer Rechtfertigung.';
+}
+
+function submitQ1() {
+  const v = document.getElementById('ans1').value.trim();
+  if (!v) return;
+  st.a1 = v; save();
+  showReply('rep1', 'qb1', buildReply1(v));
+}
+function submitQ2() {
+  const v = document.getElementById('ans2').value.trim();
+  if (!v) return;
+  st.a2 = v; save();
+  showReply('rep2', 'qb2', buildReply2(v));
+}
+function submitQ3() {
+  const v = document.getElementById('ans3').value.trim();
+  if (!v) return;
+  st.a3 = v; save();
+  showReply('rep3', 'qb3', buildReply3(v));
+  document.getElementById('safetyBlock').style.display = 'block';
+}
+
+function unlockEtappe2() {
+  st.etappe2 = true; save();
+  const c2 = document.getElementById('etappe2Card');
+  c2.classList.add('open');
+  c2.scrollIntoView({ behavior: 'smooth' });
+}
+
+function submitAcceptance() {
+  const v = document.getElementById('ansAcc').value.trim();
+  if (!v) return;
+  st.acc = v; save();
+  showReply('repAcc', 'qbAcc', 'Dein Schlussstrich ist gesetzt: «' + v + '». Ab jetzt richten wir den Blick konsequent nach vorne auf deinen Ausgleich.');
+}
+
+function renderPills() {
+  document.getElementById('needPills').innerHTML = NEEDS.map(function (n) {
+    return '<button type="button" class="pill ' + (st.need === n.id ? 'active' : '') + '" onclick="selectNeed(\'' + n.id + '\')">' + n.label + '</button>';
+  }).join('');
+  document.getElementById('diltsPills').innerHTML = DILTS.map(function (d) {
+    return '<button type="button" class="pill ' + (st.dilts === d ? 'active' : '') + '" onclick="selectDilts(\'' + d + '\')">' + d + '</button>';
+  }).join('');
+  const poles = window.ProtaCore ? ProtaCore.POLES : {};
+  document.getElementById('polePills').innerHTML = Array.of(1, 2, 3, 4, 5, 6, 7, 8).map(function (p) {
+    const lbl = poles[p] ? (p + ' · ' + poles[p].typ) : ('Pol ' + p);
+    return '<button type="button" class="pill ' + (st.pole === p ? 'active' : '') + '" onclick="selectPole(' + p + ')">' + lbl + '</button>';
+  }).join('');
+  updateCompensationHint();
+}
+
+function selectNeed(id) {
+  st.need = id;
+  const found = NEEDS.find(function (x) { return x.id === id; });
+  if (found) st.pole = found.pole;
+  save(); renderPills();
+}
+function selectDilts(d) { st.dilts = d; save(); renderPills(); }
+function selectPole(p) { st.pole = p; save(); renderPills(); }
+
+function updateCompensationHint() {
+  const found = NEEDS.find(function (x) { return x.id === st.need; }) || NEEDS[0];
+  const poleObj = (window.ProtaCore && ProtaCore.POLES[st.pole]) || { typ: 'Pol ' + st.pole };
+  document.getElementById('compensationBox').innerHTML =
+    '<strong>Systemischer Ausgleichs-Impuls (' + found.label + ' · Ebene ' + st.dilts + ' · ' + poleObj.typ + '):</strong><br>' + found.hint;
+}
+
+function submitCompensation() {
+  const v = document.getElementById('ansFill').value.trim();
+  if (!v) return;
+  st.fill = v; save();
+  if (window.ProtaCore) {
+    ProtaCore.addResource('Schutzraum-Ausgleich (' + st.dilts + '): ' + v, 'Schutzraum', st.pole);
+  }
+  showReply('repFill', 'qbFill', 'Im Ressourcen-Rucksack gesichert: «' + v + '». Du ersetzt den erlittenen Verlust aktiv durch eine nährende Quelle.');
+  showNextRooms();
+}
+
+function showNextRooms() {
+  const box = document.getElementById('nextRoomsBox');
+  box.style.display = 'block';
+  const goalTxt = encodeURIComponent('Ausgleich nach Übergriff (' + st.dilts + '): ' + (st.fill || st.need));
+  const recs = [
+    { href: 'pro-waage.html?goal=' + goalTxt, titel: 'Wechsel-Waage', grund: 'Wenn du prüfst, ob du das bisherige Umfeld (Stelle/Gruppe) verlässt und welche Bedingungen im Neuen stimmen müssen.' },
+    { href: 'reflecting-team.html?goal=' + goalTxt, titel: 'Reflecting Team (ORT)', grund: 'Spiegelt dein neues Aufbau-Ziel wohlwollend aus allen 8 Blickwinkeln, ohne in der Vergangenheit zu wühlen.' }
+  ];
+  if (st.need === 'sicherheit' || st.need === 'wertschaetzung') {
+    recs[0] = { href: 'pro-vertraege.html?goal=' + goalTxt, titel: 'Pro-Verträge (Beziehungs- & Team-Bilanz)', grund: 'Hilft dir, für künftige Kooperationen oder Gruppen von Anfang an glasklare, faire Regeln festzulegen.' };
+  }
+  document.getElementById('nextRoomsList').innerHTML = recs.map(function (r, i) {
+    return '<div style="padding:10px;background:#ececec;border:1px solid #8c8c8c;border-radius:9px">' +
+      '<b>' + (i + 1) + '. ' + r.titel + '</b><div class="muted" style="margin:3px 0 8px">' + r.grund + '</div>' +
+      '<div class="row">' +
+      '<a class="btn btn-teal" href="' + r.href + '">Übernehmen &amp; Raum öffnen →</a>' +
+      '<button type="button" class="btn btn-soft" onclick="this.parentElement.parentElement.style.opacity=\'.55\'">War ich schon</button>' +
+      '<a class="btn btn-soft" href="index.html#termin">Habe noch eine Frage (1:1)</a>' +
+      '</div></div>';
+  }).join('');
+}
+
+if (window.ProtaCore) {
+  ProtaCore.logVisit('pro-schutzraum.html', 'Schutzraum & Ebenen-Verlagerung');
+  ProtaCore.renderSessionFooter('protaFooter', 'Schutzraum & Ebenen-Verlagerung');
+}
+load();
+</script>
+</body>
+</html>
