@@ -2,6 +2,7 @@
 <html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>Überlastungs-Check – 4-Punkte-Sicherung & Burnout-Schutz · PROTAGONISTAR</title>
 <meta name="description" content="Prüfe deine 4-Punkte-Sicherung im Alltag, erkenne einseitige Dauerbelastung frühzeitig und schütze deine Regeneration mit einem 3-Minuten-Check.">
+<script src="prota-core.js"></script>
 <style>
   :root {
     --bg: #bfbfbf; --card: #d4d4d4; --border: #94a3b8; --text: #0f172a; --muted: #334155;
@@ -105,6 +106,7 @@
     <button id="btnToRT" class="primary">Ans Reflecting Team übergeben →</button>
   </div>
 </section>
+<div id="protaFooter"></div>
 <script>
 const STORAGE_KEY = 'prota_ueberlastung_v1';
 const EXPORT_KEY = 'prota_ueberlastung_export';
@@ -343,6 +345,10 @@ document.getElementById('btnToRT').onclick = () => {
   window.location.href = 'reflecting-team.html?' + rtParams.toString();
 };
 
+if (window.ProtaCore) {
+  ProtaCore.logVisit('pro-ueberlastung.html', 'Überlastungs-Check');
+  ProtaCore.renderSessionFooter('protaFooter', 'Überlastungs-Check');
+}
 init();
 </script>
 </body>
