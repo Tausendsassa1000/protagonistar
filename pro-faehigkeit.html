@@ -2,6 +2,7 @@
 <html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>Fähigkeit & Anforderung – Kompetenz-Abgleich · PROTAGONISTAR</title>
 <meta name="description" content="Vergleiche deine Kompetenzen im Fächer-Diagramm mit konkreten Berufs-Anforderungen und erkenne Überforderung oder Reserven früh.">
+<script src="prota-core.js"></script>
 <style>
   :root {
     --bg: #bfbfbf; --card: #d4d4d4; --border: #94a3b8; --text: #0f172a; --muted: #334155;
@@ -96,6 +97,7 @@
     <button id="btnToRT" class="primary">Ans Reflecting Team übergeben →</button>
   </div>
 </section>
+<div id="protaFooter"></div>
 <script>
 const STORAGE_KEY = 'prota_faehigkeit_v1';
 const EXPORT_KEY = 'prota_faehigkeit_export';
@@ -308,6 +310,10 @@ document.getElementById('btnToRT').onclick = () => {
   window.location.href = 'reflecting-team.html?' + rtParams.toString();
 };
 
+if (window.ProtaCore) {
+  ProtaCore.logVisit('pro-faehigkeit.html', 'Fähigkeit & Anforderung');
+  ProtaCore.renderSessionFooter('protaFooter', 'Fähigkeit & Anforderung');
+}
 init();
 </script>
 </body>
