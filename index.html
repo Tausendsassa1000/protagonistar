@@ -111,8 +111,11 @@ textarea{min-height:64px;resize:vertical}
     </div>
   </div>
   <div class="card">
-    <span class="sec-lbl">Raumplan nach Trakten · Alle 27 Räume im Überblick</span>
-    <p class="muted" style="margin:0 0 10px">Wenn du ohne Begleitzettel direkt einen bestimmten Raum aufsuchen möchtest, öffne einfach den gewünschten Trakt:</p>
+    <div class="row" style="justify-content:space-between;margin-bottom:6px">
+      <span class="sec-lbl" style="margin:0">Raumplan nach Trakten · Alle Räume &amp; Türspion-Vorschau</span>
+      <a class="btn btn-soft" style="padding:5px 10px;font-size:12px" href="offene-tueren.html">▶ Tag der offenen Türen (5-Min.-Trailer)</a>
+    </div>
+    <p class="muted" style="margin:0 0 10px">Klicke auf eine Raum-Kachel für die Türspion-Vorschau (Nutzen, Direkt-Start oder auf den Begleitzettel merken):</p>
     <div id="traktDirectory"></div>
 
     <div class="card-hi" style="margin-top:14px">
@@ -253,6 +256,7 @@ const TRIAGE = {
       chaos: { label: 'Viele Baustellen / Roten Faden finden', desc: 'Unübersichtliche Themen, Gefühle & Wirkungs-Ebenen zu einem Leit-Thema sortieren:', cross: 'Hinweis: Sobald das übergeordnete Leit-Thema gefunden ist, kannst du es direkt an Step-by-Step (Trakt D) oder das Reflecting Team (Trakt C) übergeben.', kurz: ['pro-roter-faden.html','pro-step-by-step.html'], regulaer: ['pro-roter-faden.html','pro-waage.html','reflecting-team.html','pro-step-by-step.html'], intensiv: ['pro-roter-faden.html','kompass.html','aufstellung.html','protago.html','reflecting-team.html','pro-step-by-step.html'] },
       kommunikation: { label: 'Kommunikation & Missverständnis', desc: 'Botschaften klären, Grenzen prüfen & Perspektiven wechseln:', cross: '', kurz: ['pro-topia.html','pro-4-ohren.html'], regulaer: ['pro-topia.html','pro-4-ohren.html','reflecting-team.html'], intensiv: ['pro-topia.html','pro-4-ohren.html','pro-vertraege.html','reflecting-team.html','aufstellung.html'] },
       beziehung: { label: 'Beziehung & Verträge', desc: 'Offene & stillschweigende Vereinbarungen spüren und ausgleichen:', cross: '', kurz: ['pro-vertraege.html','pro-topia.html'], regulaer: ['pro-vertraege.html','pro-topia.html','pro-4-ohren.html','reflecting-team.html'], intensiv: ['pro-vertraege.html','pro-topia.html','aufstellung.html','pro-4-ohren.html','reflecting-team.html'] },
+      uebergriff: { label: 'Übergriff, Mobbing & Diffamierung', desc: 'Aus der Schusslinie treten, Belege sichern & Ebene wechseln:', cross: 'Hinweis: Bei äusseren Angriffen versagt Kommunikation auf gleicher Ebene. Der Schutzraum hilft bei Erdung, Dokumentation und Ebenenwechsel.', kurz: ['pro-schutzraum.html','pro-topia.html'], regulaer: ['pro-schutzraum.html','pro-topia.html','resilienz-wuerfel.html'], intensiv: ['pro-schutzraum.html','pro-topia.html','resilienz-wuerfel.html','pro-line.html','reflecting-team.html'] },
       entscheidung: { label: 'Entscheidung & Aufstellung', desc: 'Inneres Team stellen & abwägen, was hält und was zieht:', cross: '', kurz: ['pro-waage.html','aufstellung.html'], regulaer: ['pro-waage.html','aufstellung.html','protago.html','reflecting-team.html'], intensiv: ['kompass.html','pro-waage.html','aufstellung.html','protago.html','reflecting-team.html','pro-heldenreise.html'] }
     }
   },
@@ -375,8 +379,7 @@ function renderUI(){
       '<summary><span>' + tr.name + ' <span class="muted" style="font-weight:400">– ' + tr.desc + '</span></span><span class="badge">' + items.length + ' Räume</span></summary>' +
       '<div class="grid3" style="margin-top:10px">' + items.map(h => {
         const r = ProtaCore.ROOMS[h];
-        const ext = /^https?:/.test(h) ? ' target="_blank" rel="noopener"' : '';
-        return '<a class="tile" href="' + h + '"' + ext + '><b>' + r.titel + ' <span class="muted">(' + r.dauer + ')</span></b><span>' + r.zweck + '</span></a>';
+        return '<a class="tile" href="' + h + '" onclick="openTuerspion(event,\'' + h + '\')"><b>' + r.titel + ' <span class="muted">(' + r.dauer + ')</span></b><span>' + r.zweck + '</span></a>';
       }).join('') + '</div></details>';
   }).join('');
   document.getElementById('gasAnliegen').value = st.session.gasStart.anliegen || '';
@@ -418,6 +421,34 @@ function downloadICS(){
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], {type:'text/calendar'}));
   a.download = 'protagonistar-termin.ics'; a.click();
 }
+function openTuerspion(ev, href){
+  if(ev) ev.preventDefault();
+  const r = ProtaCore.ROOMS[href];
+  if(!r){ window.location.href = href; return; }
+  ProtaCore.injectSharedStyles();
+  let m = document.getElementById('protaTuerspionModal');
+  if(!m){ m = document.createElement('div'); m.id = 'protaTuerspionModal'; m.className = 'prota-modal-bg'; m.onclick = function(e){ if(e.target === m) m.classList.remove('open'); }; document.body.appendChild(m); }
+  const tr = ProtaCore.TRAKTE[r.trakt] || { name: 'Raum', color: '#525252' };
+  const ext = /^https?:/.test(href) ? ' target="_blank" rel="noopener"' : '';
+  m.innerHTML = '<div class="prota-modal" style="border-top:5px solid ' + tr.color + '">' +
+    '<div class="row" style="justify-content:space-between"><span class="badge">' + tr.name + ' · ' + r.dauer + '</span>' +
+    '<button class="btn btn-soft" style="padding:5px 10px" onclick="document.getElementById(\'protaTuerspionModal\').classList.remove(\'open\')">Schliessen</button></div>' +
+    '<h2 style="margin:10px 0 6px">' + r.titel + '</h2><p style="margin:0 0 8px;font-size:14px"><b>Dein Nutzen:</b> ' + (r.nutzen || r.zweck) + '</p><p class="muted" style="margin:0 0 14px">' + r.zweck + '</p>' +
+    '<div class="row"><a class="btn" href="' + href + '"' + ext + '>🚪 Raum direkt betreten →</a><button class="btn btn-soft" onclick="merkeImBegleitzettel(\'' + href + '\')">+ Auf Begleitzettel merken</button></div></div>';
+  m.classList.add('open');
+}
+function merkeImBegleitzettel(href){
+  const r = ProtaCore.ROOMS[href]; if(!r) return;
+  ProtaCore.addToBasket(href);
+  ProtaCore.update(function(s){
+    const bz = s.session.begleitzettel || buildPlanFromState(s);
+    if(!bz.steps.some(function(x){ return x.href === href; })) bz.steps.push({ href: href, trakt: r.trakt, titel: r.titel, dauer: r.dauer, zweck: r.zweck, done: false });
+    s.session.begleitzettel = bz;
+  });
+  const m = document.getElementById('protaTuerspionModal'); if(m) m.classList.remove('open');
+  renderUI();
+}
+if(window.location.hash === '#korb') ProtaCore.applyBasketToBegleitzettel();
 renderUI(); renderMethods();
 </script></body></html>
 
