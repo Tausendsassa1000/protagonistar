@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Tag der offenen Türen – 5-Minuten-Rundgang &amp; Anwendungs-Korb · PROTAGONISTAR</title>
+<meta name="description" content="Entdecke alle Räume des Protagonistar Kompetenzzentrums im 5-Minuten-Trailer und merke dir deine Favoriten direkt im Anwendungs-Korb.">
+<script src="prota-core.js"></script>
+<style>
+  :root {
+    --bg: #bfbfbf; --card: #d4d4d4; --card-hi: #e2e2e2; --border: #8c8c8c;
+    --text: #1c1917; --muted: #44403c;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; min-height: 100dvh; background: var(--bg) !important; color-scheme: light; font-family: system-ui, -apple-system, sans-serif; color: var(--text); line-height: 1.45; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 16px 14px 48px; display: flex; flex-direction: column; gap: 14px; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; }
+  .btn { appearance: none; border: 1px solid #404040; background: #525252; color: #fafafa; padding: 8px 14px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+  .btn:hover { background: #3f3f46; }
+  .btn-soft { background: #e4e4e4; color: var(--text); border: 1px solid var(--border); }
+  .btn-soft:hover { background: #efefef; }
+  .btn-go { background: #0f766e; border-color: #115e59; color: #ffffff; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; }
+  .stage { background: var(--card-hi); border: 1px solid #737373; border-left: 8px solid #525252; border-radius: 14px; padding: 18px; display: grid; grid-template-columns: 160px 1fr; gap: 18px; align-items: center; }
+  @media (max-width: 680px) { .stage { grid-template-columns: 1fr; } }
+  .anim-box { width: 150px; height: 150px; margin: 0 auto; border-radius: 50%; background: #d4d4d4; border: 2px solid #737373; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+  .orbit { width: 110px; height: 110px; border-radius: 50%; border: 2px dashed #525252; position: relative; animation: spin 10s linear infinite; }
+  .orbit-dot { width: 18px; height: 18px; border-radius: 50%; position: absolute; top: -9px; left: 46px; border: 2px solid #fff; }
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  .progress-bar { width: 100%; height: 8px; background: #c4c4c4; border-radius: 999px; overflow: hidden; margin: 10px 0; }
+  .progress-fill { height: 100%; background: #1c1917; width: 0%; transition: width .25s linear; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: #c8c8c8; border: 1px solid #8c8c8c; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  @media (max-width: 760px) { .grid3 { grid-template-columns: 1fr; } }
+  .mini-card { background: var(--card-hi); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+  .mini-card.in-korb { border-color: #0f766e; background: #dcebe9; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="row">
+      <a class="btn btn-soft" href="index.html">⌂ Rezeption</a>
+      <b style="font-size:15px">Tag der offenen Türen · 5-Minuten-Rundgang</b>
+    </div>
+    <div class="row">
+      <span class="badge" id="korbBadge">Anwendungs-Korb: 0 Räume</span>
+      <a class="btn btn-go" href="index.html#korb" onclick="applyAndGo()">📋 Als Begleitzettel übernehmen →</a>
+    </div>
+  </div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <div>
+        <span style="font-size:11px;font-weight:800;text-transform:uppercase;color:var(--muted)">Geführter Kurz-Trailer (ca. 10 Sek. pro Raum)</span>
+        <h1 style="margin:2px 0 0;font-size:19px">Alle Räume kennenlernen &amp; Favoriten merken</h1>
+      </div>
+      <div class="row">
+        <button class="btn" id="playPauseBtn" onclick="togglePlay()">▶ Trailer starten</button>
+        <button class="btn btn-soft" onclick="prevSlide()">← Zurück</button>
+        <button class="btn btn-soft" onclick="nextSlide()">Weiter →</button>
+      </div>
+    </div>
+
+    <div class="progress-bar"><div class="progress-fill" id="progFill"></div></div>
+
+    <div class="stage" id="stageBox">
+      <div class="anim-box">
+        <div class="orbit"><div class="orbit-dot" id="orbitDot" style="background:#0f766e"></div></div>
+        <span id="stageNum" style="position:absolute;font-weight:800;font-size:18px">1</span>
+      </div>
+      <div>
+        <div class="row" style="justify-content:space-between">
+          <span class="badge" id="stageTrakt">Trakt A</span>
+          <span class="muted" id="stageCounter">Raum 1 von 28</span>
+        </div>
+        <h2 id="stageTitle" style="margin:8px 0 6px;font-size:18px">–</h2>
+        <p id="stageNutzen" style="margin:0 0 6px;font-size:14.5px;font-weight:600">–</p>
+        <p id="stageZweck" class="muted" style="margin:0 0 12px;font-size:13px">–</p>
+        <div class="row">
+          <button class="btn btn-go" id="stageMerkenBtn" onclick="toggleCurrentKorb()">+ Tür merken (Anwendungs-Korb)</button>
+          <a class="btn btn-soft" id="stageOpenLink" href="index.html">🚪 Raum direkt betreten →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <strong>Alle Türen im Schnellüberblick (anklicken zum Merken oder Direkt-Start)</strong>
+      <select id="traktFilter" onchange="renderGrid()" style="width:auto;padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:#ebebeb">
+        <option value="ALLE">Alle Trakte anzeigen</option>
+        <option value="A">Trakt A · Information &amp; Sinne</option>
+        <option value="B">Trakt B · Diagnostik &amp; Bilanzen</option>
+        <option value="C">Trakt C · Klärung, Schutz &amp; Dialog</option>
+        <option value="D">Trakt D · Projekt-Werkstatt</option>
+        <option value="L">Pausen-Lounge &amp; Spiele</option>
+      </select>
+    </div>
+    <div class="grid3" id="allDoorsGrid"></div>
+  </div>
+
+  <div id="protaFooter"></div>
+</div>
+<script>
+const ROOM_KEYS = window.ProtaCore ? Object.keys(ProtaCore.ROOMS) : new Array();
+let curIdx = 0;
+let playing = false;
+let tickMs = 0;
+const SLIDE_MS = 10000;
+
+function getKorb() {
+  if (!window.ProtaCore) return new Array();
+  const st = ProtaCore.getState();
+  return st.session.korb || new Array();
+}
+
+function updateKorbBadge() {
+  const k = getKorb();
+  document.getElementById('korbBadge').textContent = 'Anwendungs-Korb: ' + k.length + (k.length === 1 ? ' Raum' : ' Räume');
+}
+
+function renderStage() {
+  if (!ROOM_KEYS.length) return;
+  const href = ROOM_KEYS[curIdx];
+  const r = ProtaCore.ROOMS[href];
+  const tr = ProtaCore.TRAKTE[r.trakt] || { name: 'Trakt', color: '#525252' };
+  const inKorb = getKorb().indexOf(href) >= 0;
+
+  document.getElementById('stageBox').style.borderLeftColor = tr.color;
+  document.getElementById('orbitDot').style.background = tr.color;
+  document.getElementById('stageNum').textContent = String(curIdx + 1);
+  document.getElementById('stageTrakt').textContent = tr.name + ' · ' + r.dauer;
+  document.getElementById('stageCounter').textContent = 'Raum ' + (curIdx + 1) + ' von ' + ROOM_KEYS.length;
+  document.getElementById('stageTitle').textContent = r.titel;
+  document.getElementById('stageNutzen').textContent = r.nutzen || r.zweck;
+  document.getElementById('stageZweck').textContent = r.zweck;
+
+  const openL = document.getElementById('stageOpenLink');
+  openL.href = href;
+  if (/^https?:/.test(href)) { openL.target = '_blank'; openL.rel = 'noopener'; } else { openL.removeAttribute('target'); }
+
+  const mBtn = document.getElementById('stageMerkenBtn');
+  mBtn.textContent = inKorb ? '✓ Im Anwendungs-Korb (Entfernen)' : '+ Tür merken (Anwendungs-Korb)';
+  mBtn.className = inKorb ? 'btn btn-soft' : 'btn btn-go';
+  updateKorbBadge();
+}
+
+function toggleKorbFor(href) {
+  if (!window.ProtaCore) return;
+  const inKorb = getKorb().indexOf(href) >= 0;
+  if (inKorb) ProtaCore.removeFromBasket(href);
+  else ProtaCore.addToBasket(href);
+  renderStage();
+  renderGrid();
+}
+
+function toggleCurrentKorb() {
+  if (!ROOM_KEYS.length) return;
+  toggleKorbFor(ROOM_KEYS[curIdx]);
+}
+
+function nextSlide() {
+  curIdx = (curIdx + 1) % ROOM_KEYS.length;
+  tickMs = 0;
+  renderStage();
+}
+
+function prevSlide() {
+  curIdx = (curIdx - 1 + ROOM_KEYS.length) % ROOM_KEYS.length;
+  tickMs = 0;
+  renderStage();
+}
+
+function togglePlay() {
+  playing = !playing;
+  document.getElementById('playPauseBtn').textContent = playing ? '⏸ Pause' : '▶ Trailer fortsetzen';
+}
+
+setInterval(function () {
+  if (!playing || !ROOM_KEYS.length) return;
+  tickMs += 250;
+  document.getElementById('progFill').style.width = Math.min(100, (tickMs / SLIDE_MS) * 100) + '%';
+  if (tickMs >= SLIDE_MS) nextSlide();
+}, 250);
+
+function renderGrid() {
+  const filter = document.getElementById('traktFilter').value;
+  const korb = getKorb();
+  const list = ROOM_KEYS.filter(function (h) { return filter === 'ALLE' || ProtaCore.ROOMS[h].trakt === filter; });
+  document.getElementById('allDoorsGrid').innerHTML = list.map(function (h) {
+    const r = ProtaCore.ROOMS[h];
+    const tr = ProtaCore.TRAKTE[r.trakt] || { color: '#525252' };
+    const inKorb = korb.indexOf(h) >= 0;
+    const ext = /^https?:/.test(h) ? ' target="_blank" rel="noopener"' : '';
+    return '<div class="mini-card ' + (inKorb ? 'in-korb' : '') + '" style="border-left:4px solid ' + tr.color + '">' +
+      '<div><div style="font-size:11px;font-weight:700;color:#44403c">Trakt ' + r.trakt + ' · ' + r.dauer + '</div>' +
+      '<b>' + r.titel + '</b><div class="muted" style="font-size:12.5px;margin-top:3px">' + (r.nutzen || r.zweck) + '</div></div>' +
+      '<div class="row">' +
+      '<button type="button" class="btn ' + (inKorb ? 'btn-soft' : 'btn-go') + '" style="padding:5px 9px;font-size:12px" onclick="toggleKorbFor(\'' + h + '\')">' + (inKorb ? '✓ Gemerkt' : '+ Tür merken') + '</button>' +
+      '<a class="btn btn-soft" style="padding:5px 9px;font-size:12px" href="' + h + '"' + ext + '>Öffnen →</a>' +
+      '</div></div>';
+  }).join('');
+}
+
+function applyAndGo() {
+  if (window.ProtaCore && getKorb().length > 0) {
+    ProtaCore.applyBasketToBegleitzettel();
+  }
+}
+
+if (window.ProtaCore) {
+  ProtaCore.logVisit('offene-tueren.html', 'Tag der offenen Türen');
+  ProtaCore.renderSessionFooter('protaFooter', 'Tag der offenen Türen');
+}
+renderStage();
+renderGrid();
+</script>
+</body>
+</html>
