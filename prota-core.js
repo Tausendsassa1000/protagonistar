@@ -71,35 +71,36 @@
   };
 
   const ROOMS = {
-    'praesentation.html': { trakt: 'A', titel: 'Protagonistar Einführung', dauer: '5 Min.', zweck: 'Audiovisuelle Übersicht in das gesamte System.' },
-    'farbwelt.html': { trakt: 'A', titel: 'Farbwelt (3D-Sternoktaeder)', dauer: '10 Min.', zweck: '18 Level, 8 Farbbereiche & Komplementär-Paare erkunden.' },
-    'raum.html': { trakt: 'A', titel: 'Virtueller Farbraum (360°)', dauer: '10 Min.', zweck: 'Wandfarben & Level-Nachbarn räumlich erleben.' },
-    'foto.html': { trakt: 'A', titel: 'Kamera-Farbabgleich', dauer: '5 Min.', zweck: 'Alltagsfarben kalibrieren und einem Pol zuordnen.' },
-    'klangraum.html': { trakt: 'A', titel: '3D-Klangraum & Ambient', dauer: '10 Min.', zweck: 'Die 8 Grundtöne & Tritonus-Achsen hörend erfahren.' },
-    'pro-ernaehrung.html': { trakt: 'A', titel: '8-Pol-Ernährung & Mitte 9', dauer: '10 Min.', zweck: 'Geschmackstypen & körperlichen Ausgleich zur Mitte prüfen.' },
-    'kompass.html': { trakt: 'B', titel: 'PRO-Kompass', dauer: '10 Min.', zweck: 'Selbst- & Fremdeinschätzung der 8 Pole erheben.' },
-    'resilienz-wuerfel.html': { trakt: 'B', titel: 'Resilienz-Würfel (3D)', dauer: '10 Min.', zweck: 'Kern 9 & äussere Belastbarkeit von 1–9 skalieren.' },
-    'pro-bilanzen.html': { trakt: 'B', titel: 'Energie-, Bedürfnis- & Zeit-Bilanz', dauer: '15 Min.', zweck: 'Wachzeit, Bedürfnisse & Wirkungs-Ebenen abgleichen.' },
-    'pro-ueberlastung.html': { trakt: 'B', titel: 'Überlastungs-Check', dauer: '10 Min.', zweck: '4-Punkte-Sicherung & Regeneration im Alltag prüfen.' },
-    'pro-vertraege.html': { trakt: 'B', titel: 'Pro-Verträge (Beziehungs-Bilanz)', dauer: '15 Min.', zweck: 'Offene & stillschweigende Vereinbarungen sichtbar machen.' },
-    'pro-roter-faden.html': { trakt: 'B', titel: 'Der Rote Faden (Baustellen ordnen)', dauer: '15 Min.', zweck: 'Viele Probleme, Gefühle & Wirkungs-Ebenen zu einem Leit-Thema verdichten.' },
-    'pro-line.html': { trakt: 'B', titel: 'Pro-Line (Biografie & Ressourcen)', dauer: '15 Min.', zweck: 'Lebensstationen begehen & Stärken in den Rucksack packen.' },
-    'pro-faehigkeit.html': { trakt: 'B', titel: 'Fähigkeit & Anforderung', dauer: '15 Min.', zweck: 'Eigene Kompetenzen mit konkreten Anforderungen abgleichen.' },
-    'pro-topia.html': { trakt: 'C', titel: 'pro-topia (Ethischer Kompass)', dauer: '10 Min.', zweck: 'Gesetz der Mitte, Grenzen & Konsens-Brücken klären.' },
-    'reflecting-team.html': { trakt: 'C', titel: 'Reflecting Team (ORT)', dauer: '20 Min.', zweck: 'Konstruktive Spiegelung aus allen 8 Blickwinkeln.' },
-    'aufstellung.html': { trakt: 'C', titel: '3D-Aufstellung & Sparring', dauer: '20 Min.', zweck: 'Inneres Team oder Konflikte auf dem Systembrett stellen.' },
-    'pro-waage.html': { trakt: 'C', titel: 'Wechsel-Waage', dauer: '15 Min.', zweck: 'Abwägen, was im Bisherigen hält und was ins Neue zieht.' },
-    'pro-plus.html': { trakt: 'C', titel: 'PRO-PLUS (Verzicht zu Mehrwert)', dauer: '15 Min.', zweck: 'Vorsätze & Gewohnheiten nach dem Prinzip Lila Elefant in Aufbau-Ziele wandeln.' },
-    'pro-heldenreise.html': { trakt: 'C', titel: 'Kleine Heldenreise', dauer: '10 Min.', zweck: 'Ungewohnte Gegenpol-Erfahrungen planen & im Tagebuch sichern.' },
-    'pro-rampe.html': { trakt: 'D', titel: 'Ziel-Rampe (R-A-M-P-E)', dauer: '15 Min.', zweck: 'Vorhaben positiv auf allen 8 Polen schärfen.' },
-    'pro-swot-cram.html': { trakt: 'D', titel: 'SWOT & CRAM Analyse', dauer: '15 Min.', zweck: 'Potenziale, Risiken, Einsatz & Verzicht im Alltag prüfen.' },
-    'pro-step-by-step.html': { trakt: 'D', titel: 'Step by Step', dauer: '15 Min.', zweck: 'Meilensteine & Etappen mit Pol-Energien planen.' },
-    'pro-business-plan.html': { trakt: 'D', titel: 'Business Plan & Projekt-Check', dauer: '25 Min.', zweck: 'Finanzen, Pitch & Gesamt-Dossier zusammenführen.' },
-    'pro-4-ohren.html': { trakt: 'L', titel: '4-Ohren-Prisma', dauer: '10 Min.', zweck: 'Kommunikations-Missverständnisse humorvoll durch 8 Brillen spiegeln.' },
-    'https://tausendsassa1000.github.io/oktatonik/SEQ36.38.html?back=prota77': { trakt: 'L', titel: 'Oktatonik SEQ-36', dauer: '10 Min.', zweck: 'Spielerischer Mehrstimm-Sequenzer auf Basis der 8 Pole.' },
-    'protago.html': { trakt: 'L', titel: 'Protago (Drehender Stern)', dauer: '5 Min.', zweck: 'Farb-Spektakel & Verschmelzung ins neutrale Grau.' },
-    'puzzle.html': { trakt: 'L', titel: '3D-Stern-Puzzle', dauer: '15 Min.', zweck: '4689 Elementarkörper entspannt Stockwerk für Stockwerk bauen.' },
-    'https://ka-2.art': { trakt: 'L', titel: 'KA-2 Spiele-Welt', dauer: '10 Min.', zweck: 'Spiele zu Geschicklichkeit, Wissen & Kommunikation.' }
+    'praesentation.html': { trakt: 'A', titel: 'Protagonistar Einführung', dauer: '5 Min.', zweck: 'Audiovisuelle Übersicht in das gesamte System.', nutzen: 'In 5 Minuten das ganze Universum von Farbe, Klang und Verhalten erleben.' },
+    'farbwelt.html': { trakt: 'A', titel: 'Farbwelt (3D-Sternoktaeder)', dauer: '10 Min.', zweck: '18 Level, 8 Farbbereiche & Komplementär-Paare erkunden.', nutzen: '13\'968 Farben im 3D-Stern erkunden und exakte Gegenpol-Paare entdecken.' },
+    'raum.html': { trakt: 'A', titel: 'Virtueller Farbraum (360°)', dauer: '10 Min.', zweck: 'Wandfarben & Level-Nachbarn räumlich erleben.', nutzen: 'Wandfarben und harmonische Nachbar-Töne live im 360°-Raum testen.' },
+    'foto.html': { trakt: 'A', titel: 'Kamera-Farbabgleich', dauer: '5 Min.', zweck: 'Alltagsfarben kalibrieren und einem Pol zuordnen.', nutzen: 'Alltagsfarben fotografieren, Weissabgleich kalibrieren und den Stern-Pol finden.' },
+    'klangraum.html': { trakt: 'A', titel: '3D-Klangraum & Ambient', dauer: '10 Min.', zweck: 'Die 8 Grundtöne & Tritonus-Achsen hörend erfahren.', nutzen: 'Die 8 Pole als Klang-Architektur spielen oder in schwebende Ambient-Loops eintauchen.' },
+    'pro-ernaehrung.html': { trakt: 'A', titel: '8-Pol-Ernährung & Mitte 9', dauer: '10 Min.', zweck: 'Geschmackstypen & körperlichen Ausgleich zur Mitte prüfen.', nutzen: 'Einseitige Ess-Impulse erkennen und über kleine Schritte zur ruhenden Mitte 9 ausgleichen.' },
+    'kompass.html': { trakt: 'B', titel: 'PRO-Kompass', dauer: '10 Min.', zweck: 'Selbst- & Fremdeinschätzung der 8 Pole erheben.', nutzen: 'In 19 Fragen dein persönliches Pol-Profil als Balken- und Netzdiagramm sichtbar machen.' },
+    'resilienz-wuerfel.html': { trakt: 'B', titel: 'Resilienz-Würfel (3D)', dauer: '10 Min.', zweck: 'Kern 9 & äussere Belastbarkeit von 1–9 skalieren.', nutzen: 'Äussere Spitzen und inneren Ruhe-Kern (1–9) im 3D-Würfel ausbalancieren.' },
+    'pro-bilanzen.html': { trakt: 'B', titel: 'Energie-, Bedürfnis- & Zeit-Bilanz', dauer: '15 Min.', zweck: 'Wachzeit, Bedürfnisse & Wirkungs-Ebenen abgleichen.', nutzen: 'Wachzeit, Grundbedürfnisse und Energie-Achsen sauber aufeinander abstimmen.' },
+    'pro-ueberlastung.html': { trakt: 'B', titel: 'Überlastungs-Check', dauer: '10 Min.', zweck: '4-Punkte-Sicherung & Regeneration im Alltag prüfen.', nutzen: 'Deine 4-Punkte-Sicherung im Alltag prüfen und einseitige Dauerlast frühzeitig stoppen.' },
+    'pro-vertraege.html': { trakt: 'B', titel: 'Pro-Verträge (Beziehungs-Bilanz)', dauer: '15 Min.', zweck: 'Offene & stillschweigende Vereinbarungen sichtbar machen.', nutzen: 'Unausgesprochene Erwartungen in Beziehung oder Team sichtbar machen und fair neu regeln.' },
+    'pro-roter-faden.html': { trakt: 'B', titel: 'Der Rote Faden (Baustellen ordnen)', dauer: '15 Min.', zweck: 'Viele Probleme, Gefühle & Wirkungs-Ebenen zu einem Leit-Thema verdichten.', nutzen: 'Wenn alles gleichzeitig zieht: Baustellen sortieren und das eine Leit-Thema finden.' },
+    'pro-line.html': { trakt: 'B', titel: 'Pro-Line (Biografie & Ressourcen)', dauer: '15 Min.', zweck: 'Lebensstationen begehen & Stärken in den Rucksack packen.', nutzen: 'Lebensstationen begehen, gewonnene Stärken bergen und in deinen Ressourcen-Rucksack packen.' },
+    'pro-faehigkeit.html': { trakt: 'B', titel: 'Fähigkeit & Anforderung', dauer: '15 Min.', zweck: 'Eigene Kompetenzen mit konkreten Anforderungen abgleichen.', nutzen: 'Eigene Stärken und Stellen-Anforderungen im Fächer-Diagramm vergleichen und Überforderung vermeiden.' },
+    'pro-topia.html': { trakt: 'C', titel: 'pro-topia (Ethischer Kompass)', dauer: '10 Min.', zweck: 'Gesetz der Mitte, Grenzen & Konsens-Brücken klären.', nutzen: 'Faire Konsens-Brücken zwischen zwei Sichtweisen bauen und schützende Grenzen klären.' },
+    'pro-schutzraum.html': { trakt: 'C', titel: 'Schutzraum & Ebenen-Verlagerung', dauer: '15 Min.', zweck: 'Schutz, Beleg-Tresor & Ebenenwechsel bei äusseren Übergriffen.', nutzen: 'Bei Mobbing, Diffamierung oder Übergriffen aus der Schusslinie treten, Belege sichern und die Ebene wechseln.' },
+    'reflecting-team.html': { trakt: 'C', titel: 'Reflecting Team (ORT)', dauer: '20 Min.', zweck: 'Konstruktive Spiegelung aus allen 8 Blickwinkeln.', nutzen: 'Dein Anliegen aus 8 wohlwollenden Blickwinkeln spiegeln lassen und neue Optionen entdecken.' },
+    'aufstellung.html': { trakt: 'C', titel: '3D-Aufstellung & Sparring', dauer: '20 Min.', zweck: 'Inneres Team oder Konflikte auf dem Systembrett stellen.', nutzen: 'Innere Anteile oder Teams auf dem 3D-Systembrett aufstellen und Gespräche sicher erproben.' },
+    'pro-waage.html': { trakt: 'C', titel: 'Wechsel-Waage', dauer: '15 Min.', zweck: 'Abwägen, was im Bisherigen hält und was ins Neue zieht.', nutzen: 'Abwägen, was im Alten hält und was ins Neue zieht – inklusive fertigem Verhandlungssatz.' },
+    'pro-plus.html': { trakt: 'C', titel: 'PRO-PLUS (Verzicht zu Mehrwert)', dauer: '15 Min.', zweck: 'Vorsätze & Gewohnheiten nach dem Prinzip Lila Elefant in Aufbau-Ziele wandeln.', nutzen: 'Verzichts-Vorsätze nach dem Prinzip Lila Elefant in lustvolle Aufbau-Ziele verwandeln.' },
+    'pro-heldenreise.html': { trakt: 'C', titel: 'Kleine Heldenreise', dauer: '10 Min.', zweck: 'Ungewohnte Gegenpol-Erfahrungen planen & im Tagebuch sichern.', nutzen: 'Ungewohnte Gegenpol-Rollen in kleinen Alltags-Mutproben testen und Erfahrungen sichern.' },
+    'pro-rampe.html': { trakt: 'D', titel: 'Ziel-Rampe (R-A-M-P-E)', dauer: '15 Min.', zweck: 'Vorhaben positiv auf allen 8 Polen schärfen.', nutzen: 'Deine Projektidee von der Basis bis zur Spitze auf allen 8 Polen glasklar schärfen.' },
+    'pro-swot-cram.html': { trakt: 'D', titel: 'SWOT & CRAM Analyse', dauer: '15 Min.', zweck: 'Potenziale, Risiken, Einsatz & Verzicht im Alltag prüfen.', nutzen: 'Chancen, Risiken und den wahren Energie-Einsatz für dein Gesamt-System prüfen.' },
+    'pro-step-by-step.html': { trakt: 'D', titel: 'Step by Step', dauer: '15 Min.', zweck: 'Meilensteine & Etappen mit Pol-Energien planen.', nutzen: 'Dein Vorhaben in machbare Etappen mit Stop/Go-Punkten und passenden Pol-Energien teilen.' },
+    'pro-business-plan.html': { trakt: 'D', titel: 'Business Plan & Projekt-Check', dauer: '25 Min.', zweck: 'Finanzen, Pitch & Gesamt-Dossier zusammenführen.', nutzen: 'Alle Projektbausteine samt 24-Monats-Liquidität in ein druckfertiges Dossier giessen.' },
+    'pro-4-ohren.html': { trakt: 'L', titel: '4-Ohren-Prisma', dauer: '10 Min.', zweck: 'Kommunikations-Missverständnisse humorvoll durch 8 Brillen spiegeln.', nutzen: 'Alltagssätze und berühmte Zitate humorvoll durch die 8 Hör-Brillen von Schulz von Thun filtern.' },
+    'https://tausendsassa1000.github.io/oktatonik/SEQ36.38.html?back=prota77': { trakt: 'L', titel: 'Oktatonik SEQ-36', dauer: '10 Min.', zweck: 'Spielerischer Mehrstimm-Sequenzer auf Basis der 8 Pole.', nutzen: 'Spielerisch mehrstimmige Rhythmen und Oktatonik-Muster aus den 8 Polen komponieren.' },
+    'protago.html': { trakt: 'L', titel: 'Protago (Drehender Stern)', dauer: '5 Min.', zweck: 'Farb-Spektakel & Verschmelzung ins neutrale Grau.', nutzen: 'Den Stern über alle Achsen wirbeln lassen und das Verschmelzen aller Farben zu Grau erleben.' },
+    'puzzle.html': { trakt: 'L', titel: '3D-Stern-Puzzle', dauer: '15 Min.', zweck: '4689 Elementarkörper entspannt Stockwerk für Stockwerk bauen.', nutzen: '4\'689 Bausteine entspannt Stockwerk für Stockwerk zum vollständigen 3D-Stern zusammensetzen.' },
+    'https://ka-2.art': { trakt: 'L', titel: 'KA-2 Spiele-Welt', dauer: '10 Min.', zweck: 'Spiele zu Geschicklichkeit, Wissen & Kommunikation.', nutzen: 'Spiele rund um Geschicklichkeit, Wissen und Kommunikation entdecken.' }
   };
 
   function defaultState() {
@@ -210,6 +211,53 @@
       bz.steps.forEach(function (s) { if (s.href === href) s.done = true; });
     });
   }
+  function addToBasket(href) {
+    if (!ROOMS[href]) return false;
+    let added = false;
+    update(function (st) {
+      st.session.korb = st.session.korb || new Array();
+      if (st.session.korb.indexOf(href) === -1) { st.session.korb.push(href); added = true; }
+    });
+    return added;
+  }
+  function removeFromBasket(href) {
+    update(function (st) {
+      st.session.korb = (st.session.korb || new Array()).filter(function (x) { return x !== href; });
+    });
+  }
+  function applyBasketToBegleitzettel() {
+    update(function (st) {
+      const korb = st.session.korb || new Array();
+      if (!korb.length) return;
+      const steps = korb.map(function (h) {
+        const r = ROOMS[h] || { trakt: 'A', titel: h, dauer: '10 Min.', zweck: '' };
+        return { href: h, trakt: r.trakt, titel: r.titel, dauer: r.dauer, zweck: r.zweck, done: false };
+      });
+      st.session.begleitzettel = { titel: 'Eigener Rundgang (Anwendungs-Korb)', desc: 'Deine persönlich vorgemerkten Räume:', cross: '', steps: steps };
+    });
+  }
+  function encodeShareHash(payload) {
+    try {
+      const bytes = new TextEncoder().encode(JSON.stringify(payload));
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return '#share=' + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    } catch (e) { return ''; }
+  }
+  function decodeShareHash(hashStr) {
+    try {
+      const m = (hashStr || global.location.hash || '').match(/[#&](?:share|state)=([A-Za-z0-9\-_]+)/);
+      if (!m) return null;
+      let b64 = m[1].replace(/-/g, '+').replace(/_/g, '/');
+      while (b64.length % 4) b64 += '=';
+      const bin = atob(b64), bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return JSON.parse(new TextDecoder().decode(bytes));
+    } catch (e) { return null; }
+  }
+  function buildShareUrl(payload) {
+    return global.location.href.split('#')[0] + encodeShareHash(payload);
+  }
   function renderSessionFooter(id, title) {
     injectSharedStyles(); const el = document.getElementById(id); if (!el) return;
     const st = loadState(), bz = st.session.begleitzettel;
@@ -231,5 +279,5 @@
       '<span><b>' + (title || 'Raum') + '</b> · Stand automatisch gesichert</span>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="prota-btn prota-btn-ghost" onclick="ProtaCore.exportJSON()">↓ Reisepass</button><a class="prota-btn prota-btn-ghost" href="index.html">⌂ Rezeption / Ausgang</a><a class="prota-btn" href="index.html#abschluss">Sitzungs-Abschluss →</a></div></div>';
   }
-  global.ProtaCore = { VERSION: VERSION, POLES: POLES, TRAKTE: TRAKTE, ROOMS: ROOMS, METHODS: METHODS, EMERGENCY_CONTACTS: EMERGENCY_CONTACTS, getState: loadState, saveState: saveState, update: update, logVisit: logVisit, addResource: addResource, setBegleitzettel: setBegleitzettel, completeBegleitStep: completeBegleitStep, exportJSON: exportJSON, importJSONFile: importJSONFile, buildFeedbackMailto: buildFeedbackMailto, openEmergencyModal: openEmergencyModal, closeEmergencyModal: closeEmergencyModal, renderSessionFooter: renderSessionFooter, injectSharedStyles: injectSharedStyles };
+  global.ProtaCore = { VERSION: VERSION, POLES: POLES, TRAKTE: TRAKTE, ROOMS: ROOMS, METHODS: METHODS, EMERGENCY_CONTACTS: EMERGENCY_CONTACTS, getState: loadState, saveState: saveState, update: update, logVisit: logVisit, addResource: addResource, setBegleitzettel: setBegleitzettel, completeBegleitStep: completeBegleitStep, addToBasket: addToBasket, removeFromBasket: removeFromBasket, applyBasketToBegleitzettel: applyBasketToBegleitzettel, encodeShareHash: encodeShareHash, decodeShareHash: decodeShareHash, buildShareUrl: buildShareUrl, exportJSON: exportJSON, importJSONFile: importJSONFile, buildFeedbackMailto: buildFeedbackMailto, openEmergencyModal: openEmergencyModal, closeEmergencyModal: closeEmergencyModal, renderSessionFooter: renderSessionFooter, injectSharedStyles: injectSharedStyles };
 })(window);
