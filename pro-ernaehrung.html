@@ -2,6 +2,7 @@
 <html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>8-Pol-Ernährung & Mitte 9 – Geschmackstypen · PROTAGONISTAR</title>
 <meta name="description" content="Gleiche einseitige Ess-Impulse über die 8 Geschmackstypen und die ruhende Mitte 9 aus – für nachhaltige Energie im Alltag.">
+  <script src="prota-core.js"></script>
   <style>
     :root {
       --bg: #bfbfbf;
@@ -244,6 +245,7 @@
         <button type="button" class="btn" id="resetBtn">Zurücksetzen</button>
       </div>
     </div>
+    <div id="protaFooter"></div>
   </div>
 <script>
     const POLES = [
@@ -690,6 +692,10 @@
       renderFoodCheckboxes();
       renderPoles();
       updateAll();
+      if (window.ProtaCore) {
+        ProtaCore.logVisit("pro-ernaehrung.html", "8-Pol-Ernährung & Mitte 9");
+        ProtaCore.renderSessionFooter("protaFooter", "8-Pol-Ernährung & Mitte 9");
+      }
     });
   </script>
 </body>
