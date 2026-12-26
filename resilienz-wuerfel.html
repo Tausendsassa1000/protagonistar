@@ -2,6 +2,7 @@
 <html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>3D-Resilienz-Würfel – Innere Balance skalieren · PROTAGONISTAR</title>
 <meta name="description" content="Skaliere deine 8 äusseren Spitzen sowie den zentralen Oktaeder-Kern von 1 bis 9 und mache deine innere Balance im 3D-Modell sichtbar.">
+<script src="prota-core.js"></script>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;min-height:100dvh;background:#bfbfbf !important;color-scheme:light;font-family:system-ui,-apple-system,sans-serif;color:#0f172a;user-select:none;-webkit-user-select:none}
@@ -48,6 +49,7 @@ canvas{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
     </div>
     <div id="menuCard"></div>
   </div>
+  <div id="protaFooter"></div>
 </div>
 <script>
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),V=(x,y,z)=>({x,y,z}),Q=(x,y,z,w)=>({x,y,z,w});
@@ -252,5 +254,9 @@ document.getElementById('transB').onclick=e=>{transMode=!transMode;e.target.clas
 document.getElementById('cubeEdgeB').onclick=e=>{showCubeEdges=!showCubeEdges;e.target.classList.toggle('on',showCubeEdges);e.target.textContent=showCubeEdges?'▢ Würfel-Spitzen: AN':'▢ Würfel-Spitzen: AUS';};
 document.getElementById('resetB').onclick=()=>{camQ=Q(0,0,0,1);zoom=0.92;};
 
+if(window.ProtaCore){
+  ProtaCore.logVisit('resilienz-wuerfel.html','3D-Resilienz-Würfel');
+  ProtaCore.renderSessionFooter('protaFooter','3D-Resilienz-Würfel');
+}
 renderMenu();syncLinks();requestAnimationFrame(loop);
 </script></body></html>
