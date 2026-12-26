@@ -2,6 +2,7 @@
 <html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>PRO-Kompass – Kostenloser Persönlichkeits- & Pol-Test · PROTAGONISTAR</title>
 <meta name="description" content="Ermittle über 19 Fragen deine persönliche Pol-Ausprägung als Selbst- oder Fremdeinschätzung – inklusive Balkenprofil, Netzdiagramm und Export.">
+<script src="prota-core.js"></script>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;min-height:100dvh;background:#bfbfbf !important;color-scheme:light;font-family:system-ui,-apple-system,sans-serif;color:#0f172a}
@@ -30,6 +31,7 @@ html,body{margin:0;padding:0;min-height:100dvh;background:#bfbfbf !important;col
     <span style="font-size:11.5px;color:#cbd5e1">19 Fragen · 100 % lokal ohne Datenspeicherung</span>
   </div>
   <div id="psyBody"></div>
+  <div id="protaFooter"></div>
 </div>
 <script>
 const poleCols=Array.of('#94a3b8','#ef4444','#3b82f6','#ec4899','#18181b','#f8fafc','#22c55e','#eab308','#06b6d4');
@@ -360,11 +362,13 @@ function renderKompass(){
   const qs=new URLSearchParams(window.location.search);
   const gq=qs.get('goal')?('&goal='+encodeURIComponent(qs.get('goal'))):'';
   const bq=(backParam?('&back='+encodeURIComponent(backParam)):'')+gq;
-  const transferHtml=evalMode==='opp'
+  const shareUrl=window.ProtaCore?ProtaCore.buildShareUrl({tool:'kompass',mode:evalMode,pct:pctList}):'';
+  const transferHtml=(evalMode==='opp'
     ?'<a href="aufstellung.html?opp='+pctList+bq+'" class="tbtn on">△ Als Gegenüber ins Beziehungs-Sparring übernehmen →</a>'
     :'<a href="aufstellung.html?profile='+pctList+bq+'" class="tbtn on">△ Zum Aufstellungs-Brett (Team nach Grösse) →</a>'
      +'<a href="farbwelt.html?profile='+pctList+bq+'" class="tbtn">❖ Im 3D-Sternoktaeder anzeigen →</a>'
-     +'<a href="resilienz-wuerfel.html?profile='+pctList+bq+'" class="tbtn">⬡ Im Resilienz-Würfel prüfen →</a>';
+     +'<a href="resilienz-wuerfel.html?profile='+pctList+bq+'" class="tbtn">⬡ Im Resilienz-Würfel prüfen →</a>')
+    +(shareUrl?'<button id="pkShareB" class="tbtn">🔗 Profil-Link teilen (#share)</button>':'');
 
   body.innerHTML='<div class="pkCard">'
     +'<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">'
@@ -379,6 +383,17 @@ function renderKompass(){
     +'<div class="pkCard"><b style="color:#38bdf8">Die vier Gegenpol-Achsen</b><div style="display:flex;flex-direction:column;gap:6px;margin-top:6px">'+axCards+'</div></div>';
   document.getElementById('pkPrintB').onclick=()=>window.print();
   document.getElementById('pkRestartB').onclick=()=>{pkStep=-1;renderKompass();};
+  const sb=document.getElementById('pkShareB');
+  if(sb)sb.onclick=()=>{navigator.clipboard.writeText(shareUrl);sb.textContent='✓ Link kopiert!';};
+}
+if(window.ProtaCore){
+  const shared=ProtaCore.decodeShareHash();
+  if(shared&&shared.tool==='kompass'&&shared.pct){
+    const arr=String(shared.pct).split(',').map(Number);
+    if(arr.length===8){pkAnswers=kompassFragen.map(()=>Array.of(0,...arr.map(v=>Math.round((v/10)*10)/10)));pkStep=kompassFragen.length;}
+  }
+  ProtaCore.logVisit('kompass.html','PRO-Kompass');
+  ProtaCore.renderSessionFooter('protaFooter','PRO-Kompass');
 }
 renderKompass();
 </script></body></html>
