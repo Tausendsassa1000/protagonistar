@@ -2,6 +2,7 @@
 <html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>Wechsel-Waage – Entscheidungshilfe auf 8 Ebenen · PROTAGONISTAR</title>
 <meta name="description" content="Gewichte auf 8 Ebenen, was dich im bisherigen System hält und was ins Neue zieht – inklusive Verhandlungssatz für den Übergang.">
+<script src="prota-core.js"></script>
 <style>
   :root {
     --bg: #bfbfbf; --card: #d4d4d4; --border: #94a3b8; --text: #0f172a; --muted: #334155;
@@ -107,9 +108,11 @@
   <div id="negotiationPreview" class="out-box"></div>
   <div class="toolbar">
     <button id="btnCopy">Auswertung & Verhandlungstext kopieren</button>
+    <button id="btnShareLink">🔗 Waage-Link teilen (#share)</button>
     <button id="btnToRT" class="primary">Ans Reflecting Team übergeben →</button>
   </div>
 </section>
+<div id="protaFooter"></div>
 <script>
 const STORAGE_KEY = 'prota_waage_v1';
 const EXPORT_KEY = 'prota_waage_export';
@@ -299,6 +302,20 @@ document.getElementById('btnToRT').onclick = () => {
   window.location.href = 'reflecting-team.html?' + rtParams.toString();
 };
 
+document.getElementById('btnShareLink').onclick = () => {
+  if (!window.ProtaCore) return;
+  const url = ProtaCore.buildShareUrl({ tool: 'waage', state: state });
+  navigator.clipboard.writeText(url);
+  document.getElementById('saveStatus').textContent = 'Waage-Link (#share) kopiert!';
+};
+if (window.ProtaCore) {
+  const shared = ProtaCore.decodeShareHash();
+  if (shared && shared.tool === 'waage' && shared.state) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(shared.state));
+  }
+  ProtaCore.logVisit('pro-waage.html', 'Wechsel-Waage');
+  ProtaCore.renderSessionFooter('protaFooter', 'Wechsel-Waage');
+}
 init();
 </script>
 </body>
