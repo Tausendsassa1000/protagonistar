@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Schutzraum &amp; Ebenen-Verlagerung – Sicherung &amp; Ausgleich · PROTAGONISTAR</title>
-<meta name="description" content="Bei Mobbing, Diffamierung oder Übergriffen aus der Schusslinie treten, Sicherheit herstellen und den erlittenen Verlust durch gleichwertige Ressourcen ausgleichen.">
+<title>Schutzraum &amp; Ebenen-Verlagerung – Begleitung &amp; Ausgleich · PROTAGONISTAR</title>
+<meta name="description" content="Bei Mobbing, Outing, Diffamierung oder Übergriffen aus der Schusslinie treten, die Lage klären und im eigenen Tempo neuen Ausgleich aufbauen.">
 <script src="prota-core.js"></script>
 <style>
   :root {
@@ -9,39 +9,32 @@
     --text: #1c1917; --muted: #44403c; --accent: #0f766e;
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; min-height: 100dvh; background: var(--bg) !important; color-scheme: light; font-family: system-ui, -apple-system, sans-serif; color: var(--text); line-height: 1.5; }
-  .wrap { max-width: 960px; margin: 0 auto; padding: 16px 14px 48px; display: flex; flex-direction: column; gap: 14px; }
+  html, body { margin: 0; padding: 0; min-height: 100dvh; background: var(--bg) !important; color-scheme: light; font-family: system-ui, -apple-system, sans-serif; color: var(--text); line-height: 1.52; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 16px 14px 48px; display: flex; flex-direction: column; gap: 14px; }
   .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; }
-  .btn { appearance: none; border: 1px solid #404040; background: #525252; color: #fafafa; padding: 8px 14px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+  .btn { appearance: none; border: 1px solid #404040; background: #525252; color: #fafafa; padding: 8px 13px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
   .btn:hover { background: #3f3f46; }
+  .btn:disabled { opacity: .55; cursor: wait; }
   .btn-soft { background: #e4e4e4; color: var(--text); border: 1px solid var(--border); }
   .btn-soft:hover { background: #efefef; }
   .btn-teal { background: #0f766e; border-color: #115e59; color: #ffffff; }
   .btn-teal:hover { background: #115e59; }
   .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; }
-  .card-hi { background: var(--card-hi); border: 1px solid #737373; border-radius: 11px; padding: 13px 15px; }
+  .card-hi { background: var(--card-hi); border: 1px solid #737373; border-radius: 11px; padding: 12px 14px; }
   .sec-lbl { font-size: 11px; font-weight: 800; letter-spacing: .7px; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: 6px; }
   h1 { margin: 0 0 6px; font-size: 20px; }
-  h2 { margin: 0 0 8px; font-size: 16.5px; }
   .muted { color: var(--muted); font-size: 13.5px; }
-  textarea, input[type="text"], select { width: 100%; background: #f4f4f5; color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; font: inherit; font-size: 13.5px; }
+  textarea, input[type="text"] { width: 100%; background: #f4f4f5; color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; font: inherit; font-size: 13.5px; }
   textarea { min-height: 76px; resize: vertical; }
-  .q-block { background: var(--card-hi); border: 1px solid var(--border); border-left: 4px solid #525252; border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; }
-  .q-block.done { border-left-color: #0f766e; }
-  .ai-reply { margin-top: 10px; padding: 10px 12px; background: #ebebeb; border-left: 4px solid #0f766e; border-radius: 8px; font-size: 13.5px; }
-  .falle-box { background: #e7e5e4; border: 1px solid #78716c; border-left: 5px solid #b45309; border-radius: 10px; padding: 13px 15px; margin-top: 12px; }
+  .chat-log { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+  .msg-user { background: #e4e4e4; border: 1px solid #8c8c8c; border-left: 4px solid #525252; border-radius: 10px; padding: 10px 13px; font-size: 13.5px; white-space: pre-wrap; }
+  .msg-ai { background: #ebebeb; border: 1px solid #8c8c8c; border-left: 4px solid #0f766e; border-radius: 10px; padding: 11px 14px; font-size: 13.5px; white-space: pre-wrap; }
+  .msg-meta { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; }
   .notfall-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
   @media (max-width: 680px) { .notfall-grid { grid-template-columns: 1fr; } }
   .notfall-item { background: #ececec; border: 1px solid #a8a29e; border-radius: 8px; padding: 8px 10px; font-size: 12.5px; }
-  .pill-grid { display: flex; flex-wrap: wrap; gap: 7px; margin: 8px 0; }
-  .pill { border: 1px solid #737373; background: #e4e4e4; color: var(--text); border-radius: 999px; padding: 5px 11px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
-  .pill.active { background: #1c1917; color: #fafafa; border-color: #1c1917; }
-  .stage-gate { opacity: .55; pointer-events: none; }
-  .stage-gate.open { opacity: 1; pointer-events: auto; }
   .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  .compare-table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
-  .compare-table th, .compare-table td { border: 1px solid var(--border); padding: 7px 9px; text-align: left; }
-  .compare-table th { background: #c8c8c8; }
+  .choice-bar { background: #e2e2e2; border: 1px solid #737373; border-radius: 11px; padding: 11px 13px; margin-bottom: 10px; }
 </style>
 </head>
 <body>
@@ -49,303 +42,316 @@
   <div class="topbar">
     <div class="row">
       <a class="btn btn-soft" href="index.html">⌂ Rezeption</a>
-      <a class="btn btn-soft" href="pro-topia.html">⚖ Abgrenzung zu pro-topia</a>
-      <a class="btn btn-soft" href="https://protagonistar.ch" target="_blank" rel="noopener">ⓘ Grundlagen ↗</a>
+      <button class="btn btn-soft" onclick="exportChatTxt()">↓ Gespräch sichern</button>
+      <a class="btn btn-soft" href="index.html#termin">✉ Persönlicher Kontakt (1:1)</a>
+      <button class="btn btn-soft" onclick="resetSchutzraum()">↺ Neu</button>
     </div>
     <button class="btn btn-soft" onclick="ProtaCore.openEmergencyModal()">⛑ Sofort-Hilfe (CH · FL · A · D)</button>
   </div>
 
   <div class="card">
-    <span class="sec-lbl">Trakt C · Schutz, Würdigung &amp; Systemischer Ausgleich</span>
-    <h1>Schutzraum &amp; Ebenen-Verlagerung</h1>
+    <span class="sec-lbl">Trakt C · Schutzraum &amp; Ebenen-Verlagerung</span>
+    <h1>Schutzraum · Klärung, Abstand &amp; Neuer Ausgleich</h1>
     <p class="muted" style="margin:0">
-      Wenn Übergriffe, Mobbing, Diffamierung oder anhaltende Abwertung stattfinden, verlässt dieser Raum bewusst den Kampf auf gleicher Ebene. In <strong>Etappe 1</strong> sichern wir dich ab und schliessen das Geschehen geordnet ab. In <strong>Etappe 2</strong> ersetzen wir das, was dir genommen wurde, durch gleichwertige, nährende Quellen.
+      Wenn du unter Druck stehst, ausgegrenzt oder übergriffig behandelt wirst, schaffen wir hier zuerst Klarheit über deine Lage. Sobald wir den Kern erfasst haben, vereinbaren wir gemeinsam den nächsten Schritt: Abstand sichern, eine neue Perspektive gewinnen oder einen konkreten Ausgleich aufbauen.
     </p>
-    <details style="margin-top:10px;font-size:13px;color:var(--muted)">
-      <summary style="cursor:pointer;font-weight:700">Wann «Schutzraum» und wann «pro-topia»?</summary>
-      <table class="compare-table">
-        <tr><th>Merkmal</th><th>pro-topia (Ethischer Kompass)</th><th>pro-schutzraum (Dieser Raum)</th></tr>
-        <tr><td>Ausgangslage</td><td>Unterschiedliche Sichtweisen, aber grundsätzliche Gesprächsbereitschaft.</td><td>Einseitige Übergriffe, Mobbing, Diffamierung, Bedrohung oder strukturelle Ausgrenzung.</td></tr>
-        <tr><td>Strategie</td><td>Konsens-Brücke bauen, Gesetz der Mitte prüfen, auf Augenhöhe klären.</td><td>Aus der Schusslinie treten, Belege sichern, Gegenseite verlassen &amp; Verlust anderweitig ausgleichen.</td></tr>
-      </table>
+  </div>
+
+  <div class="card">
+    <div id="chatLog" class="chat-log"></div>
+
+    <div id="inputArea">
+      <textarea id="userInput" placeholder="Schildere kurz deine Situation oder beantworte die Frage oben..."></textarea>
+      <div class="row" style="margin-top:8px;justify-content:space-between">
+        <button id="btnSend" class="btn btn-teal" onclick="sendTurn()">Antwort senden →</button>
+        <div id="choiceBar" class="row" style="display:none">
+          <button type="button" class="btn btn-soft" style="padding:5px 10px;font-size:12px" onclick="chooseDirection('chance')">✨ Etappe: Ausgleich &amp; neue Chance</button>
+          <button type="button" class="btn btn-soft" style="padding:5px 10px;font-size:12px" onclick="chooseDirection('steps')">🧭 Etappe: Zwischenziel &amp; Schritte</button>
+          <button type="button" class="btn btn-soft" style="padding:5px 10px;font-size:12px" onclick="chooseDirection('pause')">✓ Für heute abschliessen &amp; sichern</button>
+        </div>
+      </div>
+      <div id="statusHint" class="muted" style="font-size:12px;margin-top:5px">Alles bleibt lokal auf deinem Gerät gespeichert.</div>
+    </div>
+
+    <div id="saveBanner" class="card-hi" style="display:none;margin-top:12px;border-left:4px solid #0f766e">
+      <div style="font-weight:700;font-size:13.5px" id="saveBannerTitle">Dein Gespräch ist hier sicher gespeichert.</div>
+      <p class="muted" style="margin:4px 0 8px">Du kannst diese Seite jederzeit wieder öffnen und morgen genau hier weiterreden – oder dir deinen Anker direkt sichern:</p>
+      <div class="row">
+        <button type="button" class="btn btn-teal" onclick="saveAnchorToCore()">✓ Wichtigste Erkenntnis in Ressourcen-Rucksack übernehmen</button>
+        <button type="button" class="btn btn-soft" onclick="exportChatTxt()">↓ Verlauf als Textdatei speichern</button>
+        <a class="btn btn-soft" href="index.html#termin">Anonymes 1:1-Gespräch anfragen</a>
+      </div>
+    </div>
+
+    <details style="margin-top:12px;font-size:12.5px;color:var(--muted)">
+      <summary style="cursor:pointer;font-weight:700">Anonyme &amp; kostenlose Sofort-Kontakte (CH · FL · A · D – auch per Chat)</summary>
+      <div class="notfall-grid">
+        <div class="notfall-item"><strong>Schweiz (CH):</strong> Jugendberatung <b>147</b> (Tel., SMS &amp; Chat 24/7, kostenlos &amp; anonym) · Erwachsene: <b>143</b> · Notruf <b>144</b> / Polizei <b>117</b></div>
+        <div class="notfall-item"><strong>Liechtenstein (FL):</strong> Jugend: <b>147</b> · Erwachsene: <b>143</b> · Notruf <b>144</b> / Polizei <b>117</b> · Opferhilfe FL: <b>+423 236 76 96</b></div>
+        <div class="notfall-item"><strong>Österreich (AT):</strong> Rat auf Draht <b>147</b> (24/7 anonym) · TelefonSeelsorge <b>142</b> · Notruf <b>144</b> / Polizei <b>133</b></div>
+        <div class="notfall-item"><strong>Deutschland (DE):</strong> Nummer gegen Kummer <b>116 111</b> (Tel. &amp; Online-Chat) · TelefonSeelsorge <b>0800 111 0 111</b> · Notruf <b>112</b></div>
+      </div>
     </details>
-  </div>
-  <div class="card" id="etappe1Card">
-    <span class="sec-lbl">Etappe 1 · Situation erfassen, Terrain-Falle erkennen &amp; Sicherheit herstellen</span>
-    <h2>Schritt 1: Kurz schildern (3 einzelne Fragen – jede wird direkt beantwortet)</h2>
 
-    <div class="q-block" id="qb1">
-      <label for="ans1" style="font-weight:700;display:block;margin-bottom:6px">1. Was geschieht konkret – und wie lange belastet dich diese Situation schon?</label>
-      <textarea id="ans1" placeholder="Beschreibe sachlich in wenigen Sätzen, was passiert (z. B. Ausgrenzung im Team, üble Nachrede, wiederholte Abwertung)..."></textarea>
-      <div class="row" style="margin-top:8px">
-        <button class="btn btn-teal" onclick="submitQ1()">Antwort 1 absenden →</button>
-      </div>
-      <div id="rep1" class="ai-reply" style="display:none"></div>
-    </div>
-
-    <div class="q-block" id="qb2">
-      <label for="ans2" style="font-weight:700;display:block;margin-bottom:6px">2. Was hast du bisher bereits unternommen, um dich zu schützen oder die Lage zu klären?</label>
-      <textarea id="ans2" placeholder="z. B. Gespräche gesucht, geschwiegen, Vorgesetzte informiert, versucht es auszuhalten..."></textarea>
-      <div class="row" style="margin-top:8px">
-        <button class="btn btn-teal" onclick="submitQ2()">Antwort 2 absenden →</button>
-      </div>
-      <div id="rep2" class="ai-reply" style="display:none"></div>
-    </div>
-
-    <div class="q-block" id="qb3">
-      <label for="ans3" style="font-weight:700;display:block;margin-bottom:6px">3. Ist dein aktuelles Umfeld (Arbeitsplatz, Gruppe, Wohnort) noch sicher – oder ist das System als Ganzes vergiftet (z. B. durch strukturelle Ausgrenzung, Rassismus oder Bedrohung)?</label>
-      <textarea id="ans3" placeholder="Schätze ein: Geht es um einzelne Personen in einem sonst tragfähigen Umfeld – oder ist ein Weggehen / Ortswechsel nötig?"></textarea>
-      <div class="row" style="margin-top:8px">
-        <button class="btn btn-teal" onclick="submitQ3()">Antwort 3 absenden &amp; Schutz-Check öffnen →</button>
-      </div>
-      <div id="rep3" class="ai-reply" style="display:none"></div>
-    </div>
-
-    <div id="safetyBlock" style="display:none;margin-top:14px">
-      <div class="falle-box">
-        <strong>Systemischer Exkurs · Warum «Gleiches mit Gleichem» eine Falle ist:</strong>
-        <p style="margin:6px 0;font-size:13.5px">
-          Wenn man auf Beleidigungen, Intrigen oder Druck mit Gegenschlag, Rache oder endloser Rechtfertigung antwortet, betritt man das Spielfeld der Gegenseite. Dort gelten deren Regeln – und um zu «gewinnen», müsste man deren destruktives Verhalten sogar noch übersteigern. Das kostet deine Lebensenergie und verändert dich selbst in eine Richtung, die du nicht willst. Darum verlagern wir die Ebene.
-        </p>
-      </div>
-
-      <div class="card-hi" style="margin-top:12px">
-        <strong>Sicherheit &amp; Entscheidungs-Hoheit (Du bist nicht in der Pflicht):</strong>
-        <p class="muted" style="margin:5px 0 8px">
-          Als betroffene Person trägst du keine Pflicht, andere zu «heilen» oder einen heldenhaften Kampf zu führen. Du allein entscheidest über Tempo und Schritte:
-        </p>
-        <ul style="margin:0 0 10px;padding-left:20px;font-size:13.5px">
-          <li><strong>Belege sichern (Pol 4 · Sachlichkeit):</strong> Vorfälle mit Datum, Uhrzeit, Wortlaut und möglichen Zeugen ruhig notieren (Screenshots, Mails sichern) – ohne Emotion, rein als Fakten-Tresor.</li>
-          <li><strong>Vertrauensperson oder Fachstelle beiziehen:</strong> Eine neutrale Aussenperson (Vertrauensperson, Ombudsstelle, Rechtsberatung, Arzt oder Behörde) ins Boot holen, wenn es für dich stimmig ist.</li>
-          <li><strong>Vergiftetes Umfeld verlassen (Wirk-Ebene Umwelt):</strong> Wenn das Gesamtsystem von Ausgrenzung, Rassismus oder Bedrohung geprägt ist, ist Gehen kein Scheitern, sondern kluger Selbstschutz.</li>
-        </ul>
-
-        <div style="font-weight:700;font-size:13px;margin-top:8px">Direkte Anlaufstellen &amp; Notfall-Nummern (CH · FL · A · D):</div>
-        <div class="notfall-grid">
-          <div class="notfall-item"><strong>Schweiz (CH):</strong> Tel. <b>143</b> (Dargebotene Hand 24/7) · Notruf <b>144</b> / Polizei <b>117</b> · Opferhilfe: opferhilfe-schweiz.ch</div>
-          <div class="notfall-item"><strong>Liechtenstein (FL):</strong> Tel. <b>143</b> (Dargebotene Hand) · Notruf <b>144</b> / Polizei <b>117</b> · Opferhilfe FL: <b>+423 236 76 96</b></div>
-          <div class="notfall-item"><strong>Österreich (AT):</strong> Tel. <b>142</b> (TelefonSeelsorge 24/7) · Notruf <b>144</b> / Polizei <b>133</b> · Frauenhelpline <b>0800 222 555</b></div>
-          <div class="notfall-item"><strong>Deutschland (DE):</strong> Tel. <b>0800 111 0 111</b> (TelefonSeelsorge) · Notruf <b>112</b> / Polizei <b>110</b> · Hilfetelefon <b>116 016</b></div>
-        </div>
-
-        <div class="row" style="margin-top:12px">
-          <button class="btn btn-teal" onclick="unlockEtappe2()">✓ Sicherheit geklärt – Problem jetzt bewusst verlassen &amp; zu Etappe 2 wechseln →</button>
+    <details id="starterHelp" style="margin-top:8px;font-size:12.5px;color:var(--muted)">
+      <summary style="cursor:pointer;font-weight:700">Falls dir gerade die Worte fehlen: Sanften Gesprächs-Einstieg wählen</summary>
+      <div class="card-hi" style="margin-top:8px">
+        <div style="margin-bottom:6px">Wähle einen Startpunkt – ich eröffne das Gespräch passend dazu, damit du nur noch kurz antworten brauchst:</div>
+        <div class="row">
+          <button type="button" class="btn btn-soft" onclick="startGuided('akut')">Gerade unter akutem Druck / allein</button>
+          <button type="button" class="btn btn-soft" onclick="startGuided('offen')">Es ist schon alles aufgeflogen / offen</button>
+          <button type="button" class="btn btn-soft" onclick="startGuided('orientierung')">Ich weiss noch nicht, wo anfangen</button>
         </div>
       </div>
-    </div>
-  </div>
-  <div class="card stage-gate" id="etappe2Card">
-    <span class="sec-lbl">Etappe 2 · Problem verlassen, Akzeptanz &amp; Gleichwertiger Ausgleich</span>
-    <h2>Schritt 2: Den Blick von der Gegenseite lösen &amp; deine Reserven neu füllen</h2>
-    <p class="muted" style="margin-top:0">
-      Wiederholtes Kreisen um die Tat verletzt ein zweites Mal. Wir würdigen deine bisherige Widerstandskraft, schliessen das Kapitel für heute ab und richten die gesamte Aufmerksamkeit auf deinen Ausgleich.
-    </p>
-
-    <div class="q-block" id="qbAcc">
-      <label for="ansAcc" style="font-weight:700;display:block;margin-bottom:6px">
-        Zwischenschritt · Radikale Akzeptanz (ohne Gutheissen): Kannst du für diesen Moment anerkennen, dass du das Verhalten dieser Person(en) nicht steuern kannst – und deine Kraft ab jetzt wieder ganz für dich einsetzt?
-      </label>
-      <input type="text" id="ansAcc" placeholder="z. B. Ja, ich lasse deren Verhalten bei ihnen und hole meine Energie zu mir zurück..." />
-      <div class="row" style="margin-top:8px">
-        <button class="btn btn-teal" onclick="submitAcceptance()">Schlussstrich bestätigen →</button>
-      </div>
-      <div id="repAcc" class="ai-reply" style="display:none"></div>
-    </div>
-
-    <div class="card-hi" style="margin-top:12px">
-      <strong>1. Welcher Bereich wurde durch den Übergriff geschmälert («Raub»-Diagnose)?</strong>
-      <p class="muted" style="margin:4px 0 8px">
-        Wähle das betroffene Grundbedürfnis, die Wirkungs-Ebene (Dilts-Pyramide) und den zugehörigen Pol – damit wir genau diese Energie an einem gesunden Ort wieder auffüllen:
-      </p>
-
-      <label style="font-weight:700;font-size:13px">Betroffenes Grundbedürfnis (Bedürfnis-Oktaeder):</label>
-      <div class="pill-grid" id="needPills"></div>
-
-      <label style="font-weight:700;font-size:13px;display:block;margin-top:8px">Betroffene Wirkungs-Ebene (9er-Pyramide nach Dilts):</label>
-      <div class="pill-grid" id="diltsPills"></div>
-
-      <label style="font-weight:700;font-size:13px;display:block;margin-top:8px">Geschwächter Protagonistar-Pol (1–8):</label>
-      <div class="pill-grid" id="polePills"></div>
-
-      <div id="compensationBox" class="ai-reply" style="margin-top:10px"></div>
-    </div>
-
-    <div class="q-block" id="qbFill" style="margin-top:12px">
-      <label for="ansFill" style="font-weight:700;display:block;margin-bottom:6px">
-        2. Dein neuer Ausgleichs-Ort: Wo oder bei wem kannst du genau diese Energie (Würde, Wertschätzung, Zugehörigkeit, Sinn) ab dieser Woche neu erleben?
-      </label>
-      <textarea id="ansFill" placeholder="z. B. Engagement im Verein, neue Peergroup, Fachkreis, Bewerbung in wertschätzendem Umfeld, Freundeskreis stärken..."></textarea>
-      <div class="row" style="margin-top:8px">
-        <button class="btn btn-teal" onclick="submitCompensation()">Ausgleich in Ressourcen-Rucksack speichern →</button>
-      </div>
-      <div id="repFill" class="ai-reply" style="display:none"></div>
-    </div>
-
-    <div id="nextRoomsBox" class="card-hi" style="display:none;margin-top:12px">
-      <strong>Empfohlene nächste Räume für deinen Aufbau (max. 2 Räume):</strong>
-      <div id="nextRoomsList" style="margin-top:8px;display:flex;flex-direction:column;gap:8px"></div>
-    </div>
+    </details>
   </div>
 
   <div id="protaFooter"></div>
 </div>
 <script>
-const NEEDS = [
-  { id: 'wuerde', label: 'Würde & Selbstwert', pole: 3, hint: 'Wähle Orte, an denen deine Individualität und Leistung ohne Neid anerkannt werden (z. B. Kulturprojekt, Fachkreis, Mentoring).' },
-  { id: 'wertschaetzung', label: 'Wertschätzung & Zugehörigkeit', pole: 6, hint: 'Suche bewusst eine neue, wohlwollende Peergroup oder ein Ehrenamt, in dem Miteinander gelebt wird.' },
-  { id: 'sicherheit', label: 'Sicherheit & Verlässlichkeit', pole: 4, hint: 'Stärke klare Strukturen, verlässliche Menschen und finanzielle/rechtliche Absicherung.' },
-  { id: 'wirksamkeit', label: 'Selbstwirksamkeit & Schutz', pole: 8, hint: 'Übernimm wieder das Steuer in deinem eigenen Wirkungsfeld – dort, wo deine Entscheidungen direkt greifen.' },
-  { id: 'geborgenheit', label: 'Ruhe & Geborgenheit', pole: 1, hint: 'Gönne deinem Nervensystem bewusste Schonräume, Natur, Schlaf und Menschen, bei denen du nichts beweisen musst.' },
-  { id: 'sinn', label: 'Sinn & Klarheit', pole: 5, hint: 'Richte deinen Blick auf ein sinnvolles Vorhaben, das über den aktuellen Konflikt hinausweist.' }
-];
+const WORKER_URL = (function () {
+  const u = localStorage.getItem('prota_ai_url');
+  return (!u || u.indexOf('workers.dev') < 0) ? Array.of('https:/', 'prota-ai.stephan-mayenknecht.workers.dev').join('/') : u;
+})();
 
-const DILTS = [
-  '1 · Umfeld & Ort', '2 · Verhalten & Handlung', '3 · Fähigkeiten & Ressourcen',
-  '4 · Werte & Überzeugungen', '5 · Identität & Würde', '6 · Zugehörigkeit & System', '7 · Sinn & Ausrichtung'
-];
+const STATE_KEY = 'prota_schutzraum_v5';
+let st = {
+  turns: new Array(),
+  mode: 'listen',
+  savedAnchor: false
+};
 
-const STATE_KEY = 'prota_schutzraum_v1';
-let st = { a1: '', a2: '', a3: '', acc: '', fill: '', need: 'wuerde', dilts: '5 · Identität & Würde', pole: 3, etappe2: false };
+function cleanCH(str) {
+  let s = (str || '').replace(/ß/g, 'ss').trim();
+  s = s.replace(/^(grüezi|hallo|guten tag|hey|hi)[,!.\s-]*/i, '');
+  s = s.replace(/^\{[\s\S]*?"reply"\s*:\s*"/i, '').replace(/"\s*\}$/, '');
+  return s.trim();
+}
 
-function load() {
-  try {
-    const raw = localStorage.getItem(STATE_KEY);
-    if (raw) st = Object.assign(st, JSON.parse(raw));
-  } catch (e) {}
-  document.getElementById('ans1').value = st.a1 || '';
-  document.getElementById('ans2').value = st.a2 || '';
-  document.getElementById('ans3').value = st.a3 || '';
-  document.getElementById('ansAcc').value = st.acc || '';
-  document.getElementById('ansFill').value = st.fill || '';
-  if (st.a1) showReply('rep1', 'qb1', buildReply1(st.a1));
-  if (st.a2) showReply('rep2', 'qb2', buildReply2(st.a2));
-  if (st.a3) { showReply('rep3', 'qb3', buildReply3(st.a3)); document.getElementById('safetyBlock').style.display = 'block'; }
-  if (st.etappe2) document.getElementById('etappe2Card').classList.add('open');
-  if (st.acc) showReply('repAcc', 'qbAcc', 'Dein Schlussstrich ist gesetzt. Die Aufmerksamkeit gehört ab jetzt nicht mehr der Gegenseite, sondern deiner eigenen Regeneration.');
-  if (st.fill) { showReply('repFill', 'qbFill', 'Im Ressourcen-Rucksack gesichert: «' + st.fill + '». Du füllst den verlorenen Bereich aktiv an einem gesunden Ort neu auf.'); showNextRooms(); }
-  renderPills();
+function isCutOff(str) {
+  const t = (str || '').trim();
+  if (!t) return false;
+  return !/[.!?»"…)]$/.test(t);
+}
+
+async function askPlainAI(sysPrompt, messagesArr) {
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      const ctrl = new AbortController();
+      const tid = setTimeout(function () { ctrl.abort(); }, 25000);
+      const res = await fetch(WORKER_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+        body: JSON.stringify({ system: sysPrompt, messages: messagesArr }),
+        signal: ctrl.signal
+      });
+      clearTimeout(tid);
+      const data = await res.json().catch(function () { return {}; });
+      if (res.ok && data && data.reply && data.reply.indexOf('{"error"') !== 0) {
+        return cleanCH(data.reply);
+      }
+    } catch (e) {}
+    await new Promise(function (r) { setTimeout(r, attempt * 900); });
+  }
+  return '';
 }
 
 function save() {
   try { localStorage.setItem(STATE_KEY, JSON.stringify(st)); } catch (e) {}
 }
 
-function showReply(repId, boxId, text) {
-  const el = document.getElementById(repId);
-  el.style.display = 'block';
-  el.textContent = text;
-  document.getElementById(boxId).classList.add('done');
+function resetSchutzraum() {
+  if (!confirm('Aktuelles Gespräch wirklich löschen und neu starten?')) return;
+  localStorage.removeItem(STATE_KEY);
+  location.reload();
 }
 
-function buildReply1() {
-  return 'Danke für deine Offenheit. Was du schilderst, kostet enorm viel Kraft – es ist völlig verständlich, dass dich das belastet. Wir halten das hier fest, ohne es endlos zu zerreden, und wechseln sofort in deinen Schutz.';
-}
-function buildReply2() {
-  return 'Deine bisherigen Schritte zeigen, dass du bereits viel investiert hast. Wenn Gespräche auf gleicher Ebene ins Leere laufen oder gegen dich verwendet werden, liegt das nicht an deinem Bemühen – sondern daran, dass die Gegenseite kein faires Spielfeld anbietet.';
-}
-function buildReply3(txt) {
-  const toxic = /rassism|droh|gewalt|alle|system|chef|firma|team|umfeld|weg/i.test(txt);
-  return toxic
-    ? 'Wichtiger Hinweis: Wenn das Umfeld als Ganzes vergiftet oder bedrohlich ist, hat ein Verlassen dieses Umfelds (Wirkungs-Ebene Umwelt) Vorrang vor jedem Klärungsversuch. Prüfe unten die Schutz-Schritte in deinem eigenen Tempo.'
-    : 'Gut, dass du die Lage realistisch einschätzt. Auch wenn nur einzelne Personen übergriffig handeln, schützt dich jetzt ein klarer Ebenenwechsel statt weiterer Rechtfertigung.';
+function escapeHtml(s) {
+  return (s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
-function submitQ1() {
-  const v = document.getElementById('ans1').value.trim();
-  if (!v) return;
-  st.a1 = v; save();
-  showReply('rep1', 'qb1', buildReply1(v));
+function insertPrompt(txt) {
+  const inp = document.getElementById('userInput');
+  inp.value = txt;
+  inp.focus();
 }
-function submitQ2() {
-  const v = document.getElementById('ans2').value.trim();
-  if (!v) return;
-  st.a2 = v; save();
-  showReply('rep2', 'qb2', buildReply2(v));
-}
-function submitQ3() {
-  const v = document.getElementById('ans3').value.trim();
-  if (!v) return;
-  st.a3 = v; save();
-  showReply('rep3', 'qb3', buildReply3(v));
-  document.getElementById('safetyBlock').style.display = 'block';
-}
-
-function unlockEtappe2() {
-  st.etappe2 = true; save();
-  const c2 = document.getElementById('etappe2Card');
-  c2.classList.add('open');
-  c2.scrollIntoView({ behavior: 'smooth' });
-}
-
-function submitAcceptance() {
-  const v = document.getElementById('ansAcc').value.trim();
-  if (!v) return;
-  st.acc = v; save();
-  showReply('repAcc', 'qbAcc', 'Dein Schlussstrich ist gesetzt: «' + v + '». Ab jetzt richten wir den Blick konsequent nach vorne auf deinen Ausgleich.');
-}
-
-function renderPills() {
-  document.getElementById('needPills').innerHTML = NEEDS.map(function (n) {
-    return '<button type="button" class="pill ' + (st.need === n.id ? 'active' : '') + '" onclick="selectNeed(\'' + n.id + '\')">' + n.label + '</button>';
+function renderChat() {
+  const log = document.getElementById('chatLog');
+  log.innerHTML = st.turns.map(function (t, idx) {
+    const isU = t.role === 'user';
+    const cutBtn = (!isU && isCutOff(t.content))
+      ? '<button type="button" class="btn btn-soft" style="padding:3px 8px;font-size:11px" onclick="continueLastReply(' + idx + ')">↻ Gedanken zu Ende führen</button>'
+      : '';
+    return '<div class="' + (isU ? 'msg-user' : 'msg-ai') + '">' +
+      '<div class="msg-meta"><span>' + (isU ? 'Deine Schilderung' : 'Schutzraum-Begleitung') + '</span>' + cutBtn + '</div>' +
+      escapeHtml(t.content) + '</div>';
   }).join('');
-  document.getElementById('diltsPills').innerHTML = DILTS.map(function (d) {
-    return '<button type="button" class="pill ' + (st.dilts === d ? 'active' : '') + '" onclick="selectDilts(\'' + d + '\')">' + d + '</button>';
-  }).join('');
-  const poles = window.ProtaCore ? ProtaCore.POLES : {};
-  document.getElementById('polePills').innerHTML = Array.of(1, 2, 3, 4, 5, 6, 7, 8).map(function (p) {
-    const lbl = poles[p] ? (p + ' · ' + poles[p].typ) : ('Pol ' + p);
-    return '<button type="button" class="pill ' + (st.pole === p ? 'active' : '') + '" onclick="selectPole(' + p + ')">' + lbl + '</button>';
-  }).join('');
-  updateCompensationHint();
+
+  const userTurns = st.turns.filter(function (x) { return x.role === 'user'; }).length;
+  const bar = document.getElementById('choiceBar');
+  if (userTurns >= 2) {
+    bar.style.display = 'block';
+  }
+  if (userTurns > 0) {
+    document.getElementById('userInput').placeholder = 'Schreibe hier deine Antwort oder wähle oben eine Richtung...';
+  }
 }
 
-function selectNeed(id) {
-  st.need = id;
-  const found = NEEDS.find(function (x) { return x.id === id; });
-  if (found) st.pole = found.pole;
-  save(); renderPills();
+function startGuided(kind) {
+  const openers = {
+    akut: 'Du musst jetzt noch keine lange Geschichte aufschreiben. Ein paar Stichworte genügen völlig: Was drückt im Moment am meisten – oder wo fühlst du dich gerade allein gelassen?',
+    offen: 'Wenn etwas aufgeflogen ist oder offen auf dem Tisch liegt, wirbelt das erst einmal alles durcheinander. Magst du kurz schreiben, was passiert ist und wie es dir gerade damit geht?',
+    orientierung: 'Wir haben hier alle Zeit und keinen festen Ablauf. Du kannst einfach erzählen, was dir durch den Kopf geht, oder mich fragen, welche Möglichkeiten dir hier offenstehen.'
+  };
+  st.turns.push({ role: 'assistant', content: openers[kind] || openers.orientierung });
+  save();
+  renderChat();
+  const det = document.getElementById('starterHelp');
+  if (det) det.open = false;
+  document.getElementById('userInput').focus();
 }
-function selectDilts(d) { st.dilts = d; save(); renderPills(); }
-function selectPole(p) { st.pole = p; save(); renderPills(); }
-
-function updateCompensationHint() {
-  const found = NEEDS.find(function (x) { return x.id === st.need; }) || NEEDS[0];
-  const poleObj = (window.ProtaCore && ProtaCore.POLES[st.pole]) || { typ: 'Pol ' + st.pole };
-  document.getElementById('compensationBox').innerHTML =
-    '<strong>Systemischer Ausgleichs-Impuls (' + found.label + ' · Ebene ' + st.dilts + ' · ' + poleObj.typ + '):</strong><br>' + found.hint;
+function getAkademieLogHints() {
+  try {
+    const arr = JSON.parse(localStorage.getItem('prota_akademie_log_v1'));
+    if (Array.isArray(arr) && arr.length) {
+      return '\nAKTUELLE SUPERVISIONS-REGELN AUS DER AKADEMIE:\n' + arr.slice(0, 6).map(function (x) {
+        return '- ' + x.finding;
+      }).join('\n');
+    }
+  } catch (e) {}
+  return '';
 }
 
-function submitCompensation() {
-  const v = document.getElementById('ansFill').value.trim();
-  if (!v) return;
-  st.fill = v; save();
+function buildSystemPrompt(userTurns) {
+  let modeInstruction = '';
+  if (st.mode === 'pause') {
+    modeInstruction = 'ABSCHLUSS FÜR HEUTE: Bestätige den Abschluss klar und respektvoll auf Augenhöhe. Fasse in 1–2 Sätzen zusammen, was heute geklärt wurde, halte die Tür für die Fortsetzung morgen offen und erwähne kurz den persönlichen 1:1-Kontakt oben, falls gewünscht. STELLE KEINE FRAGE.';
+  } else if (st.mode === 'chance') {
+    modeInstruction = 'ETAPPE AUSGLEICH & NEUE CHANCE: Höre genau auf die eigenen Worte, Bilder und Metaphern des Gastes. Zeige nüchtern und ermutigend, welcher neue Spielraum oder welche bisher zurückgehaltene Stärke jetzt frei werden kann, wenn alter Druck oder Anpassung wegbricht (Problem als Chance). Kein Fachchinesisch. Stelle am Ende genau EINE klare Frage zur Konkretisierung.';
+  } else if (st.mode === 'steps') {
+    modeInstruction = 'ETAPPE ZWISCHENZIEL & SCHRITTE: Formuliere direkt hier im Gespräch ein klares, realistisches Zwischenziel für die nächsten 2 Tage und 2 bis 3 machbare Schritte (Tor für Tor), die exakt zur Lage des Gastes passen. Frage am Ende, ob dieser erste Schritt für ihn so stimmig ist.';
+  } else if (userTurns >= 4) {
+    modeInstruction = 'VEREINBARUNG EINGELÖST (Runde ' + userTurns + '): Der Gast hat den Etappen-Kontrakt angenommen oder konkretisiert. Wiederhole KEINEN neuen Kontrakt («Ist es für dich in Ordnung...» ist jetzt verboten!), sondern gehe direkt in die Umsetzung: Formuliere konkret 1–2 machbare Schritte für den Ausgleich oder Schutz im Alltag ausserhalb der belastenden Zone und stelle EINE gezielte systemische Vertiefungsfrage (z. B. nach Ausnahmen, Ressourcen oder einem konkreten Ort/Zeitpunkt dafür).';
+  } else if (userTurns === 3) {
+    modeInstruction = 'KLÄRUNGS-SCHWELLE & ETAPPEN-KONTRAKT (Runde 3): Du hast die Ausgangslage nun gut verstanden. Fasse den Kern in 1–2 Sätzen zusammen und schlage EINMALIG einen klaren Etappen-Kontrakt vor («Ist es für dich in Ordnung, wenn wir im nächsten Schritt gemeinsam schauen, wie ein guter Ausgleich oder ein erster konkreter Schritt für dich aussehen kann?»).';
+  } else {
+    modeInstruction = 'VERSTEHENS-PHASE (Runde ' + userTurns + '): Führe ruhig und klar auf Augenhöhe. Gehe präzise auf das Gesagte ein (ohne Belehrung, ohne Mitleids- oder Schonungs-Tonfall) und stelle am Ende GENAU EINE gezielte, konkret beantwortbare Frage, um Situation, Umfeld und mögliche Spielräume zu erfassen.';
+  }
+
+  return 'Du bist ein klarer, bodenständiger systemischer Begleiter nach dem Kodex der Pro-Akademie. VERBINDLICHE REGELN:\n' +
+    '1. KEINE Begrüssungsfloskeln (kein Grüezi, Hallo, Guten Tag). Schweizer Rechtschreibung (ss statt ß). Respektvolle Du-Form auf Augenhöhe.\n' +
+    '2. KEIN Fachchinesisch (nenne niemals Protagonistar-Pole, Zahlen 1-8 oder Dilts-Ebenen) und KEIN Schonungs- oder Mitleids-Tonfall gegenüber gesunden, handlungsfähigen Menschen.\n' +
+    '3. Zukunfts-Brücken (Wunderfrage, gedankliches Vorausreisen in den gelösten Zustand) oder Bilder sparsam und treffend nutzen, wenn sie die Handlungsfähigkeit stärken.\n' +
+    '4. BLEIB BEIM GAST: Schlage von dir aus NIEMALS andere Tools vor! Nur wenn der Gast ausdrücklich fragt, welche weiteren Räume es im Zentrum gibt, erkläre sachlich die Rezeption, Reflecting Team, Wechsel-Waage, Pro-Verträge, 3D-Aufstellung, PRO-PLUS oder Klangraum/Farbwelt.\n' +
+    '5. Antworte in klarem Fliesstext (3 bis 4 vollständige Sätze, immer mit sauberem Satzzeichen endend).' + getAkademieLogHints() + '\n' +
+    'AKTUELLER AUFTRAG: ' + modeInstruction;
+}
+
+async function sendTurn() {
+  const inp = document.getElementById('userInput');
+  const txt = inp.value.trim();
+  if (!txt) return;
+
+  const btn = document.getElementById('btnSend');
+  btn.disabled = true;
+  document.getElementById('statusHint').textContent = 'Höre zu und antworte …';
+
+  st.turns.push({ role: 'user', content: txt });
+  inp.value = '';
+  renderChat();
+  save();
+
+  const userTurns = st.turns.filter(function (x) { return x.role === 'user'; }).length;
+  const sys = buildSystemPrompt(userTurns);
+  const rep = await askPlainAI(sys, st.turns);
+
+  const fallback = userTurns >= 3
+    ? 'Ich habe verstanden, wie viel Druck gerade auf dir lastet und wie wichtig dein eigener geschützter Raum jetzt ist. Du musst heute nicht alles lösen – wähle direkt unter diesem Feld, ob es für heute reicht oder ob wir noch einen kleinen Schritt für die nächsten Tage festhalten.'
+    : 'Danke, dass du das so offen teilst. Was du beschreibst, verlangt dir gerade enorm viel ab. Was tut dir in diesem Moment am ehesten gut, um kurz Druck herauszunehmen?';
+
+  st.turns.push({ role: 'assistant', content: rep || fallback });
+  save();
+  renderChat();
+
+  if (st.mode === 'pause' || st.mode === 'steps') {
+    document.getElementById('saveBanner').style.display = 'block';
+  }
+  btn.disabled = false;
+  document.getElementById('statusHint').textContent = 'Alles bleibt lokal auf deinem Gerät gespeichert.';
+}
+async function continueLastReply(idx) {
+  const target = st.turns[idx];
+  if (!target || target.role !== 'assistant') return;
+  document.getElementById('statusHint').textContent = 'Führe Gedanken zu Ende …';
+
+  const contextMsgs = st.turns.slice(0, idx + 1).concat(Array.of({
+    role: 'user',
+    content: 'Dein letzter Satz wurde technisch abgeschnitten bei: "' + target.content.slice(-80) + '". Bitte schreibe nur die fehlenden 1 bis 2 Sätze als direkte Fortsetzung zu Ende.'
+  }));
+
+  const rest = await askPlainAI(
+    'Führe den abgeschnittenen Gedanken nahtlos und ohne Wiederholung in 1–2 vollständigen Sätzen zu Ende. Schweizer Rechtschreibung (ss statt ß), keine Begrüssung.',
+    contextMsgs
+  );
+  if (rest) {
+    target.content = target.content.replace(/…$/, '').trim() + ' ' + rest;
+    save();
+    renderChat();
+  }
+  document.getElementById('statusHint').textContent = 'Alles bleibt lokal auf deinem Gerät gespeichert.';
+}
+
+async function chooseDirection(newMode) {
+  st.mode = newMode;
+  save();
+
+  const promptMap = {
+    pause: 'Für heute genügt es mir. Ich möchte das Gespräch sichern und hier erst einmal Pause machen.',
+    chance: 'Ich habe noch etwas Kraft. Lass uns schauen, welche unerwartete Chance oder welcher innere Ausgleich in dieser Lage stecken könnte.',
+    steps: 'Lass uns direkt hier ein kleines Zwischenziel und 2 bis 3 machbare Schritte für die nächsten Tage festhalten.'
+  };
+
+  document.getElementById('userInput').value = promptMap[newMode] || '';
+  await sendTurn();
+  document.getElementById('saveBanner').style.display = 'block';
+}
+
+function saveAnchorToCore() {
+  const assistantMsgs = st.turns.filter(function (t) { return t.role === 'assistant'; });
+  const lastSummary = assistantMsgs.length ? assistantMsgs[assistantMsgs.length - 1].content.slice(0, 220) : 'Schutzraum-Gespräch gesichert';
   if (window.ProtaCore) {
-    ProtaCore.addResource('Schutzraum-Ausgleich (' + st.dilts + '): ' + v, 'Schutzraum', st.pole);
+    ProtaCore.addResource('Schutzraum-Anker: ' + lastSummary, 'Schutzraum', 8);
   }
-  showReply('repFill', 'qbFill', 'Im Ressourcen-Rucksack gesichert: «' + v + '». Du ersetzt den erlittenen Verlust aktiv durch eine nährende Quelle.');
-  showNextRooms();
+  st.savedAnchor = true;
+  save();
+  document.getElementById('saveBannerTitle').textContent = '✓ Erkenntnis & Schutz-Anker wurden im Ressourcen-Rucksack gespeichert.';
 }
 
-function showNextRooms() {
-  const box = document.getElementById('nextRoomsBox');
-  box.style.display = 'block';
-  const goalTxt = encodeURIComponent('Ausgleich nach Übergriff (' + st.dilts + '): ' + (st.fill || st.need));
-  const recs = [
-    { href: 'pro-waage.html?goal=' + goalTxt, titel: 'Wechsel-Waage', grund: 'Wenn du prüfst, ob du das bisherige Umfeld (Stelle/Gruppe) verlässt und welche Bedingungen im Neuen stimmen müssen.' },
-    { href: 'reflecting-team.html?goal=' + goalTxt, titel: 'Reflecting Team (ORT)', grund: 'Spiegelt dein neues Aufbau-Ziel wohlwollend aus allen 8 Blickwinkeln, ohne in der Vergangenheit zu wühlen.' }
-  ];
-  if (st.need === 'sicherheit' || st.need === 'wertschaetzung') {
-    recs[0] = { href: 'pro-vertraege.html?goal=' + goalTxt, titel: 'Pro-Verträge (Beziehungs- & Team-Bilanz)', grund: 'Hilft dir, für künftige Kooperationen oder Gruppen von Anfang an glasklare, faire Regeln festzulegen.' };
+function exportChatTxt() {
+  if (!st.turns.length) {
+    alert('Es gibt noch keinen Gesprächsverlauf zum Sichern.');
+    return;
   }
-  document.getElementById('nextRoomsList').innerHTML = recs.map(function (r, i) {
-    return '<div style="padding:10px;background:#ececec;border:1px solid #8c8c8c;border-radius:9px">' +
-      '<b>' + (i + 1) + '. ' + r.titel + '</b><div class="muted" style="margin:3px 0 8px">' + r.grund + '</div>' +
-      '<div class="row">' +
-      '<a class="btn btn-teal" href="' + r.href + '">Übernehmen &amp; Raum öffnen →</a>' +
-      '<button type="button" class="btn btn-soft" onclick="this.parentElement.parentElement.style.opacity=\'.55\'">War ich schon</button>' +
-      '<a class="btn btn-soft" href="index.html#termin">Habe noch eine Frage (1:1)</a>' +
-      '</div></div>';
-  }).join('');
+  const lines = st.turns.map(function (t) {
+    return (t.role === 'user' ? 'ICH:\n' : 'SCHUTZRAUM-BEGLEITUNG:\n') + t.content + '\n';
+  }).join('\n----------------------------------------\n\n');
+  const blob = new Blob([lines], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'protagonistar-schutzraum-' + new Date().toISOString().slice(0, 10) + '.txt';
+  a.click();
+}
+
+function load() {
+  try {
+    const raw = localStorage.getItem(STATE_KEY);
+    if (raw) st = Object.assign(st, JSON.parse(raw));
+    if (!Array.isArray(st.turns)) st.turns = new Array();
+  } catch (e) {}
+  renderChat();
+  if (st.mode === 'pause' || st.mode === 'steps' || st.savedAnchor) {
+    document.getElementById('saveBanner').style.display = 'block';
+  }
 }
 
 if (window.ProtaCore) {
