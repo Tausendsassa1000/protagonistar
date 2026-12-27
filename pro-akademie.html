@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Pro-Akademie · Curriculum 2027 &amp; Systemische Referenz-Basis · PROTAGONISTAR</title>
+<meta name="description" content="Ausbildungs-Plattform 2027, Grundgesetze, Zwei-Stufen-Regelwerk, Metaphern-Repertoire und KI-Verbesserungs-Logbuch von Protagonistar.">
+<script src="prota-core.js"></script>
+<style>
+  :root {
+    --bg: #bfbfbf; --card: #d4d4d4; --hi: #e2e2e2; --border: #8c8c8c;
+    --text: #1c1917; --muted: #44403c; --accent: #0f766e;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; min-height: 100dvh; background: var(--bg) !important; color-scheme: light; font-family: system-ui, -apple-system, sans-serif; color: var(--text); line-height: 1.5; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 16px 14px 48px; display: flex; flex-direction: column; gap: 14px; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; }
+  .btn { appearance: none; border: 1px solid #404040; background: #525252; color: #fafafa; padding: 8px 13px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+  .btn:hover { background: #3f3f46; }
+  .btn.active { background: #1c1917; border-color: #1c1917; color: #fafafa; }
+  .btn-soft { background: #e4e4e4; color: var(--text); border: 1px solid var(--border); }
+  .btn-soft:hover { background: #efefef; }
+  .btn-teal { background: #0f766e; border-color: #115e59; color: #ffffff; }
+  .btn-teal:hover { background: #115e59; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; }
+  .card-hi { background: var(--hi); border: 1px solid #737373; border-radius: 11px; padding: 12px 14px; }
+  .sec-lbl { font-size: 11px; font-weight: 800; letter-spacing: .7px; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: 6px; }
+  h1 { margin: 0 0 6px; font-size: 20px; }
+  h2 { margin: 0 0 8px; font-size: 16px; }
+  .muted { color: var(--muted); font-size: 13.5px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  @media (max-width: 740px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
+  .pole-card { background: var(--hi); border: 1px solid #737373; border-left-width: 6px; border-radius: 10px; padding: 10px 12px; font-size: 13px; }
+  .rule-table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
+  .rule-table th, .rule-table td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: top; }
+  .rule-table th { background: #c6c6c6; font-weight: 700; }
+  textarea, input[type="text"], select { width: 100%; background: #f4f4f5; color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 13.5px; }
+  .log-item { background: #ececec; border: 1px solid #8c8c8c; border-left: 4px solid #0f766e; border-radius: 9px; padding: 9px 12px; font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="row">
+      <a class="btn btn-soft" href="index.html">⌂ Rezeption</a>
+      <a class="btn btn-soft" href="pro-qa-simulator.html">🔬 Supervisor &amp; QA-Labor</a>
+      <a class="btn btn-soft" href="https://protagonistar.ch" target="_blank" rel="noopener">ⓘ protagonistar.ch ↗</a>
+    </div>
+    <div class="row">
+      <button class="btn btn-soft" onclick="exportAkademieJSON()">↓ Akademie-Kodex &amp; Logbuch sichern</button>
+      <button class="btn btn-soft" onclick="ProtaCore.openEmergencyModal()">⛑ Sofort-Hilfe</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="sec-lbl">Protagonistar Akademie · Ausbildungs-Basis 2027 &amp; System-Referenz</span>
+    <h1>Pro-Akademie · Haltung, Modell-Architektur &amp; Gesprächsführung</h1>
+    <p class="muted" style="margin:0">
+      Diese Plattform bündelt die wissenschaftlich-philosophischen Grundlagen, die Weiterentwicklungen von Protagonistar sowie das verbindliche Zwei-Stufen-Regelwerk. Sie dient als Lern- und Ausbildungs-Curriculum für Menschen (Start Anfang 2027) und zugleich als Prüf-Massstab für die KI-Begleitung und den Supervisor-Simulator.
+    </p>
+    <div class="row" style="margin-top:12px" id="tabNav">
+      <button class="btn active" data-tab="fundament" onclick="setTab('fundament')">1. Grundgesetze &amp; 9 Gebote</button>
+      <button class="btn btn-soft" data-tab="regeln" onclick="setTab('regeln')">2. Zwei-Stufen-Regelwerk (KI &amp; Räume)</button>
+      <button class="btn btn-soft" data-tab="metaphern" onclick="setTab('metaphern')">3. Bilder, Metaphern &amp; Methoden</button>
+      <button class="btn btn-soft" data-tab="curriculum" onclick="setTab('curriculum')">4. Ausbildung 2027 &amp; Quellen</button>
+      <button class="btn btn-soft" data-tab="logbuch" onclick="setTab('logbuch')">5. Verbesserungs-Logbuch</button>
+    </div>
+  </div>
+  <div id="tabContent"></div>
+  <div id="protaFooter"></div>
+</div>
+
+<script>
+const AK_LOG_KEY = 'prota_akademie_log_v1';
+let activeTab = 'fundament';
+
+const GEBOTE_9 = Array.of(
+  { nr: 9, titel: 'Mitte 9 · Neutrales Zentrum (Grau)', hex: '#737373', text: 'Sei allem gegenüber offen, behandle es gleichwertig und verinnerliche es zu einem Ganzen. Ruhe in der Mitte, sende situationsgerecht den passenden Protagonista aus und kehre danach wieder ins Zentrum zurück.' },
+  { nr: 8, titel: 'Pol 8 · Gerechtigkeit & Fürsorge (Cyan)', hex: '#06b6d4', text: 'Benutze deine Stärke als Vorbild für andere, unterstütze und sorge für Schutz. Wo eigene Kraft endet, beginnt Vertrauen.' },
+  { nr: 7, titel: 'Pol 7 · Toleranz & Zuversicht (Yellow)', hex: '#eab308', text: 'Vermittle zwischen Welten, sorge für Freude und Optimismus – ohne Freiheit auf Kosten anderer auszuleben.' },
+  { nr: 6, titel: 'Pol 6 · Nächstenliebe & Verbundenheit (Grün)', hex: '#22c55e', text: 'Sei Teil der Gemeinschaft und unterstütze diese beim Gelingen, ohne deine Individualität zu verleugnen.' },
+  { nr: 5, titel: 'Pol 5 · Weisheit & Klarheit (Weiss)', hex: '#f8fafc', text: 'Sei weise und forme die Welt zu einem besseren Ort durch Erkenntnis, die Bestehendes achtet und sinnvoll weiterbaut.' },
+  { nr: 4, titel: 'Pol 4 · Wahrhaftigkeit & Halt (Schwarz)', hex: '#18181b', text: 'Bewahre und achte Werte, Substanz und Bewährtes und vermittle sie geerdet weiter.' },
+  { nr: 3, titel: 'Pol 3 · Tapferkeit & Würde (Magenta)', hex: '#ec4899', text: 'Sei wachsam, prüfe kritisch, durchschaue Manipulation und geh deinen individuellen Weg mit Mut.' },
+  { nr: 2, titel: 'Pol 2 · Hingabe & Sorgfalt (Blau)', hex: '#3b82f6', text: 'Versenke dich in die Stille, vertiefe deine Fähigkeiten und widme dich deiner Berufung mit Sorgfalt.' },
+  { nr: 1, titel: 'Pol 1 · Vertrauen & Geborgenheit (Rot)', hex: '#ef4444', text: 'Achte auf Ressourcen, Sicherheit, Erholung und Wohlbefinden – und übernimm Verantwortung bis zur Grenze deiner Möglichkeiten.' }
+);
+
+const METAPHERN_POOL = Array.of(
+  { name: 'Verhalten statt starrem Charakter (Schaltzentrale 9)', bild: 'Unser «Ich» ist keine unveränderliche Statue, sondern die Summe unserer gelebten Verhaltensweisen. Selbst nach 99 Wiederholungen ist beim 100. Mal eine neue Richtung möglich: Aus der neutralen Mitte 9 senden wir den passenden Protagonista auf die Bühne und holen ihn danach wieder zurück.' },
+  { name: 'Farb- & Komplementär-Logik (Sternoktaeder)', bild: 'Gegenüberliegende Pole und Komplementärfarben (Rot–Cyan, Blau–Yellow, Magenta–Grün, Schwarz–Weiss) schliessen sich nicht aus, sondern ergänzen sich in der Mischung zum neutralen Grau der Mitte. Deshalb tragen alle Räume konsequent diese Farb-Codes.' },
+  { name: 'Gummiband & «Mehr desselben»', bild: 'Stösst eine gewohnte Strategie an Grenzen, spannen wir oft ein inneres Gummiband mit «Mehr davon» immer weiter Richtung Spitze – bis es reisst und uns unkontrolliert in den abgelehnten Schatten-Gegenpol katapultiert. Entspannung entsteht durch Ausgleich.' },
+  { name: 'Prinzip «Lila Elefant»', bild: 'Unser Gehirn verarbeitet Sätze additiv: «Denke NICHT an einen lila Elefanten» erzeugt genau dieses Bild. Darum formulieren wir Ziele immer positiv als erreichbaren Zustand («Was tue und erlebe ich stattdessen?»).' },
+  { name: 'Ski-Rennfahrer-Prinzip (Tor für Tor)', bild: 'Bei vielen Baustellen gleichzeitig verliert man den Fokus. Wie ein Ski-Rennfahrer ein klares Ziel vor Augen hat und Tor für Tor nimmt, bündeln wir Themen über ihren Roten Faden und gehen Etappe für Etappe vor.' },
+  { name: 'Problem-Zeitmaschine, Wunderfrage & Traum-Rede', bild: 'Gedankliches und emotionales Vorausreisen in eine Zukunft, in der das Problem gelöst ist (Wunderfrage, Zeitmaschine, Traum-Rede vor Wegbegleitern), lässt den gesamten Organismus der Lösung folgen.' },
+  { name: 'Schwebende Plattformen & Folge dem Fluss', bild: 'Im Leben schweben ständig neue Möglichkeiten als Plattformen vorbei – wer seine Basis geordnet hat, kann rechtzeitig springen. Und wo ein Weg von Beginn an nur gegen die Wand rennt, lohnt sich der Blick, wo bereits ein Fluss in die gewünschte Richtung fliesst.' },
+  { name: 'Münz-Orakel & Links-Swipen', bild: 'Stehen zwei gleichwertige Optionen unentschieden, enthüllt der Münzwurf unsere echte emotionale Reaktion. Und endlos kreisende Grübel-Schlaufen lassen sich ganz am Anfang wie auf dem Bildschirm nach links wegwischen («Swipen»).' }
+);
+
+function getLogs() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(AK_LOG_KEY));
+    if (Array.isArray(raw)) return raw;
+  } catch (e) {}
+  return Array.of(
+    { date: '2026-12-27', room: 'pro-schutzraum.html', finding: 'Bei handlungsfähigen Menschen keinen Schonungs- oder Mitleids-Tonfall verwenden; proaktives Verweisen auf andere Tools unterlassen, damit kein Gefühl des Abschiebens entsteht.' },
+    { date: '2026-12-27', room: 'Systemweit', finding: 'Alle Ebenen sind gleichwertig (Weiterentwicklung gegenüber hierarchischen Ebenen-Modellen); Ausgleich erfolgt auf gleicher oder einer anderen passenden Ebene ohne Vergeltung.' }
+  );
+}
+
+function saveLogs(arr) {
+  try { localStorage.setItem(AK_LOG_KEY, JSON.stringify(arr)); } catch (e) {}
+}
+
+function setTab(t) {
+  activeTab = t;
+  document.querySelectorAll('#tabNav button').forEach(function (b) {
+    const on = b.getAttribute('data-tab') === t;
+    b.className = on ? 'btn active' : 'btn btn-soft';
+  });
+  renderTab();
+}
+function renderTab() {
+  const el = document.getElementById('tabContent');
+
+  if (activeTab === 'fundament') {
+    const geboteHtml = GEBOTE_9.map(function (g) {
+      return '<div class="pole-card" style="border-left-color:' + g.hex + '">' +
+        '<b>' + g.titel + '</b>' +
+        '<div class="muted" style="margin-top:4px">' + g.text + '</div>' +
+        '</div>';
+    }).join('');
+
+    el.innerHTML =
+      '<div class="card">' +
+      '<span class="sec-lbl">Philosophisches &amp; Psychologisches Fundament</span>' +
+      '<h2>Kernthesen der Protagonistar-Schule</h2>' +
+      '<div class="grid2" style="margin-top:8px">' +
+      '<div class="card-hi"><b>1. Verhalten statt starrem Sein (Keine Schubladen)</b><p class="muted" style="margin:5px 0 0">Sein als unveränderlichen Charakter schliessen wir aus. Was uns ausmacht, ist die Summe unserer Verhaltensweisen – wir können unser Verhalten und unsere Wirkung jederzeit neu wählen, Gegensätzliches vereinen und aus der neutralen Mitte 9 handeln.</p></div>' +
+      '<div class="card-hi"><b>2. Experte im eigenen Leben &amp; Radikaler Konstruktivismus</b><p class="muted" style="margin:5px 0 0">«Mit Löchern lassen sich keine Häuser bauen.» Jede Wahrnehmung ist ein subjektives Konstrukt. Wir stärken Ressourcen und Fähigkeiten auf Augenhöhe statt Defizite zu suchen oder zu pathologisieren.</p></div>' +
+      '<div class="card-hi"><b>3. Kategorischer Imperativ &amp; Gesetz der Mitte</b><p class="muted" style="margin:5px 0 0">Richte dein Handeln an dem aus, was du selbst erfahren möchtest. Jeder Austausch gleicht sich aus (Energieerhaltung) – auf gleicher oder einer anderen passenden Ebene, ohne Vergeltung und mit geringstem Schadenspotenzial.</p></div>' +
+      '<div class="card-hi"><b>4. Gleichwertigkeit aller Ebenen (Protagonistar-Weiterentwicklung)</b><p class="muted" style="margin:5px 0 0">Anders als klassische Stufenmodelle sind alle Ebenen gleichwertig. Oft liegen die entscheidenden Ursachen und Hebel gerade in den grundlegenden Ebenen (Umfeld, Körper, Alltag). Ältere Modellnamen erwähnen wir in Gesprächen nur dezent, um Verwirrung zu vermeiden.</p></div>' +
+      '</div>' +
+      '<h2 style="margin-top:16px">Die 9 Gebote des Protagonistar-Kodex</h2>' +
+      '<div class="grid3" style="margin-top:8px">' + geboteHtml + '</div>' +
+      '</div>';
+    return;
+  }
+
+  if (activeTab === 'regeln') {
+    el.innerHTML =
+      '<div class="card">' +
+      '<span class="sec-lbl">Verbindliche Steuerung für Mensch &amp; KI</span>' +
+      '<h2>Stufe A: Allgemeingültige Grundgesetze (Gelten in jedem Raum)</h2>' +
+      '<table class="rule-table">' +
+      '<tr><th style="width:26%">Kriterium</th><th>Verbindliche Ausführung</th></tr>' +
+      '<tr><td><b>Sprache &amp; Ansprache</b></td><td>Schweizer Hochdeutsch (<code>ss</code> statt <code>ß</code>), wertschätzende Du-Form, <b>keine Begrüssungsfloskeln</b> («Grüezi», «Hallo», «Guten Tag»).</td></tr>' +
+      '<tr><td><b>Augenhöhe &amp; Würde</b></td><td>Kein Mitleids- oder Schonungs-Tonfall gegenüber gesunden, handlungsfähigen Menschen; keine Bevormundung, keine Moralpredigten.</td></tr>' +
+      '<tr><td><b>Ziel-Formulierung</b></td><td>Prinzip «Lila Elefant»: Verneinungen und Tabu-Wörter vermeiden; Ziele positiv als erreichbaren Zustand beschreiben.</td></tr>' +
+      '<tr><td><b>Muster- &amp; Bilanz-Check</b></td><td>Prüfen, ob ein Wunsch ein schädliches «Mehr davon» (überspanntes Gummiband) darstellt oder echten Mehrwert auf gleicher oder anderer Ebene schafft.</td></tr>' +
+      '<tr><td><b>Frage- &amp; Etappen-Disziplin</b></td><td>Keine Fragen stellen, die im UI nicht beantwortet werden können; bei Übergängen klare Etappen-Kontrakte anbieten («Ist es für dich in Ordnung, wenn wir im nächsten Schritt …?»).</td></tr>' +
+      '<tr><td><b>Technische Hygiene</b></td><td>Vollständige Sätze bis zum Schlusszeichen, kein Abbruch mitten im Wort, keine blumigen KI-Floskeln.</td></tr>' +
+      '</table>' +
+
+      '<h2 style="margin-top:16px">Stufe B: Kontext-spezifische Raum-Profile (Keine falsche Gleichmacherei)</h2>' +
+      '<table class="rule-table">' +
+      '<tr><th style="width:24%">Raum-Gattung</th><th style="width:28%">Zugehörige Räume</th><th>Spezifische Regeln &amp; Erlaubnisse</th></tr>' +
+      '<tr><td><b>1. Akut- &amp; Schutz-Begleitung</b></td><td><code>pro-schutzraum.html</code></td><td><b>Kein Fachchinesisch</b> (Pole/Ebenen wirken nur unsichtbar im Hintergrund); <b>kein ungefragtes Verweisen</b> auf andere Tools (beim Gast bleiben).</td></tr>' +
+      '<tr><td><b>2. Systemische Modell- &amp; Team-Räume</b></td><td><code>reflecting-team.html</code>, <code>aufstellung.html</code>, <code>pro-topia.html</code>, <code>pro-vertraege.html</code></td><td><b>8 Pole, Mitte 9, Farb-Codes &amp; 24 Begriffe</b> sind tragender Kern und müssen sichtbar genutzt werden. Im 3D-Sparring darf das Gegenüber realistisch/konfrontativ spielen.</td></tr>' +
+      '<tr><td><b>3. Projekt- &amp; Planungs-Werkstatt</b></td><td><code>pro-plus.html</code>, <code>pro-rampe.html</code>, <code>pro-swot-cram.html</code>, <code>pro-step-by-step.html</code>, <code>pro-business-plan.html</code></td><td><b>Aktive Daten-Vernetzung &amp; Weiterleitung</b> zwischen den Werkzeugen ist ausdrücklich erwünscht und Pflicht.</td></tr>' +
+      '<tr><td><b>4. Erlebnis-, Diagnose- &amp; Spiel-Flügel</b></td><td><code>farbwelt.html</code>, <code>klangraum.html</code>, <code>kompass.html</code>, <code>pro-4-ohren.html</code> u. a.</td><td>Sinnliches Erleben, deterministische Skalen (1–9) oder Humor zur Entlastung – kein Therapie-Anspruch.</td></tr>' +
+      '</table>' +
+      '</div>';
+    return;
+  }
+
+  if (activeTab === 'metaphern') {
+    const cards = METAPHERN_POOL.map(function (m) {
+      return '<div class="card-hi"><b>' + m.name + '</b><p class="muted" style="margin:5px 0 0">' + m.bild + '</p></div>';
+    }).join('');
+    el.innerHTML =
+      '<div class="card">' +
+      '<span class="sec-lbl">Bildsprache, Reframing &amp; Zukunfts-Brücken</span>' +
+      '<h2>Repertoire der Protagonistar-Gedankenbilder</h2>' +
+      '<p class="muted" style="margin:0 0 10px">Bilder und Metaphern öffnen neue Perspektiven, ohne zu belehren. Sie werden im Gespräch <b>sparsam, situativ treffend und ohne Eigenwerbung</b> eingesetzt – besonders wirksam sind Zukunfts-Brücken, in denen der Betreffende emotional in den gelösten Zustand vorausreist.</p>' +
+      '<div class="grid2">' + cards + '</div>' +
+      '</div>';
+  }
+}
+function renderCurriculumAndLog() {
+  const el = document.getElementById('tabContent');
+
+  if (activeTab === 'curriculum') {
+    el.innerHTML =
+      '<div class="card">' +
+      '<span class="sec-lbl">Ausbildungs-Lehrgang · Start Anfang 2027</span>' +
+      '<h2>Curriculum: Systemische Begleitung mit Protagonistar</h2>' +
+      '<div class="grid2" style="margin-top:8px">' +
+      '<div class="card-hi"><b>Modul 1 · Geometrie, Farbe, Klang &amp; Mitte 9</b><p class="muted" style="margin:5px 0 0">Aufbau des 18-Level-Sternoktaeders, Komplementär-Achsen (Summe 9), RGB/CMY-Systematik, Oktatonik und die Praxis der neutralen Mitte 9 als Ausgangs- und Rückkehrpunkt.</p></div>' +
+      '<div class="card-hi"><b>Modul 2 · Verhaltens-Repertoire &amp; Polarität</b><p class="muted" style="margin:5px 0 0">Die 8 Protagonistas und 24 Ausprägungen als wählbare Rollen statt fixer Charakter-Typen; Gummiband-Dynamik, Schatten-Projektionen und sanfte Pilgerwege über Nachbarpole.</p></div>' +
+      '<div class="card-hi"><b>Modul 3 · Systemische Gesprächsführung &amp; Reframing</b><p class="muted" style="margin:5px 0 0">Haltung auf Augenhöhe, Etappen-Kontrakte, zirkuläre Fragen, Zukunfts-Brücken (Wunderfrage, Problem-Zeitmaschine, Traum-Rede) sowie dezenter Umgang mit klassischen Vorläufer-Modellen.</p></div>' +
+      '<div class="card-hi"><b>Modul 4 · Ethik, Verträge, Schutz &amp; Projekt-Praxis</b><p class="muted" style="margin:5px 0 0">Gesetz der Mitte, offene vs. stillschweigende Verträge (Schatten-Währungen), Schutzraum-Begleitung bei Übergriffen sowie Projekt-Architektur mit R.A.M.P.E., SWOT/CRAM und Step-by-Step.</p></div>' +
+      '</div>' +
+      '<div class="card-hi" style="margin-top:12px">' +
+      '<b>Zentrale Literatur- &amp; Traditions-Säulen des Modells:</b>' +
+      '<p class="muted" style="margin:5px 0 0">' +
+      '<b>Systemik &amp; Kurzzeit-Ansätze:</b> Steve de Shazer, Insoo Kim Berg, Virginia Satir, Milton H. Erickson, Paul Watzlawick, Tom Andersen (Reflecting Team), Gunther Schmidt, Fritz B. Simon.<br>' +
+      '<b>Konstruktivismus, Philosophie &amp; Naturwissenschaft:</b> Humberto R. Maturana, Francisco Varela, Ernst von Glasersfeld, Immanuel Kant, Georg W. F. Hegel, Werner Heisenberg, Johannes Kepler, Pythagoras, Platon, Johann Wolfgang von Goethe, Harald Küppers.' +
+      '</p></div>' +
+      '</div>';
+    return;
+  }
+
+  if (activeTab === 'logbuch') {
+    const logs = getLogs();
+    const listHtml = logs.map(function (item, idx) {
+      return '<div class="log-item">' +
+        '<div class="row" style="justify-content:space-between"><b>' + item.date + ' · ' + item.room + '</b>' +
+        '<button type="button" class="btn btn-soft" style="padding:2px 8px;font-size:11px" onclick="deleteLog(' + idx + ')">✕</button></div>' +
+        '<div style="margin-top:4px">' + item.finding + '</div>' +
+        '</div>';
+    }).join('');
+
+    el.innerHTML =
+      '<div class="card">' +
+      '<span class="sec-lbl">KI- &amp; Supervisions-Verbesserungsspirale</span>' +
+      '<h2>Akademie-Logbuch · Erkenntnisse aus Praxistests &amp; Supervisor</h2>' +
+      '<p class="muted" style="margin:0 0 10px">Erkenntnisse aus dem Supervisor-Labor (<code>pro-qa-simulator.html</code>) und deinen eigenen Tests fliessen hier zusammen und schärfen die Prompts und Ausbildungs-Unterlagen.</p>' +
+      '<div class="card-hi">' +
+      '<div class="grid2">' +
+      '<div><label style="font-size:12px;font-weight:700">Betroffener Raum / Bereich:</label><input type="text" id="logRoom" placeholder="z. B. pro-schutzraum.html oder Systemweit"></div>' +
+      '<div><label style="font-size:12px;font-weight:700">Neue Erkenntnis / Prüf-Regel:</label><input type="text" id="logText" placeholder="Was hat sich bewährt oder muss künftig beachtet werden?"></div>' +
+      '</div>' +
+      '<div class="row" style="margin-top:8px"><button type="button" class="btn btn-teal" onclick="addLogEntry()">+ Eintrag ins Akademie-Logbuch aufnehmen</button></div>' +
+      '</div>' +
+      '<div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">' + listHtml + '</div>' +
+      '</div>';
+  }
+}
+
+const origRenderTab = renderTab;
+renderTab = function () {
+  if (activeTab === 'curriculum' || activeTab === 'logbuch') {
+    renderCurriculumAndLog();
+  } else {
+    origRenderTab();
+  }
+};
+
+function addLogEntry() {
+  const room = (document.getElementById('logRoom').value || 'Systemweit').trim();
+  const txt = (document.getElementById('logText').value || '').replace(/ß/g, 'ss').trim();
+  if (!txt) return;
+  const arr = getLogs();
+  arr.unshift({ date: new Date().toISOString().slice(0, 10), room: room, finding: txt });
+  saveLogs(arr);
+  renderTab();
+}
+
+function deleteLog(idx) {
+  const arr = getLogs();
+  arr.splice(idx, 1);
+  saveLogs(arr);
+  renderTab();
+}
+
+function exportAkademieJSON() {
+  const payload = {
+    exportedAt: new Date().toISOString(),
+    gebote9: GEBOTE_9,
+    metaphern: METAPHERN_POOL,
+    verbesserungsLogbuch: getLogs()
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'protagonistar-akademie-referenz.json';
+  a.click();
+}
+
+if (window.ProtaCore) {
+  ProtaCore.logVisit('pro-akademie.html', 'Pro-Akademie & Ausbildungs-Basis');
+  ProtaCore.renderSessionFooter('protaFooter', 'Pro-Akademie & Ausbildungs-Basis');
+}
+renderTab();
+</script>
+</body>
+</html>
