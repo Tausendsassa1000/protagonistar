@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Versenkung Pro Gi – Farb- &amp; Atem-Meditation | PROTAGONISTAR</title>
+<meta name="description" content="Erlebe fliessende Energie-Kreisläufe im verbundenen Atem: 12 Stationen durch Mitte 9 und alle 8 Pole mit harmonischen Klangwellen und deinen Rucksack-Ankern.">
+<meta property="og:title" content="Versenkung Pro Gi · Farb- & Atem-Meditation">
+<meta property="og:description" content="Verbundener Atem ohne Pausen, begleitet von Pol-Farben und harmonischen Klangwellen aus der Mitte 9.">
+
+<script src="prota-core.js"></script>
+<style>
+  :root {
+    --bg: #bfbfbf; --card: #d4d4d4; --hi: #e2e2e2; --border: #8c8c8c;
+    --text: #1c1917; --muted: #44403c; --accent: #0f766e;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; min-height: 100dvh; background: var(--bg); font-family: system-ui, -apple-system, sans-serif; color: var(--text); line-height: 1.5; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 16px 14px 48px; display: flex; flex-direction: column; gap: 14px; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; }
+  .btn { appearance: none; border: 1px solid #404040; background: #525252; color: #fafafa; padding: 8px 13px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; transition: all .15s; }
+  .btn:hover { background: #3f3f46; }
+  .btn.active { background: #1c1917; border-color: #1c1917; color: #fafafa; }
+  .btn-soft { background: #e4e4e4; color: var(--text); border: 1px solid var(--border); }
+  .btn-soft:hover { background: #efefef; }
+  .btn-teal { background: #0f766e; border-color: #115e59; color: #ffffff; }
+  .btn-teal:hover { background: #115e59; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; }
+  .card-hi { background: var(--hi); border: 1px solid #737373; border-radius: 11px; padding: 13px 15px; }
+  .sec-lbl { font-size: 11px; font-weight: 800; letter-spacing: .7px; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: 6px; }
+  h1 { margin: 0 0 4px; font-size: 20px; }
+  .muted { color: var(--muted); font-size: 13.5px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .mainGrid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 14px; }
+  @media (max-width: 820px) { .mainGrid { grid-template-columns: 1fr; } }
+  select { background: #f4f4f5; color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; font: inherit; font-size: 13px; }
+  .breathField {
+    position: relative; min-height: 390px; border-radius: 12px; border: 1px solid #525252;
+    display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+    padding: 22px 18px; text-align: center; overflow: hidden; transition: background-color 0.6s ease;
+  }
+  .breathOrb {
+    width: 150px; height: 150px; border-radius: 50%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    border: 2px solid rgba(255,255,255,0.45);
+    box-shadow: 0 0 40px rgba(0,0,0,0.22);
+    transition: transform 0.12s linear, background-color 0.4s ease;
+    padding: 12px;
+  }
+  .stepGrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .stepBtn {
+    background: #ebebeb; border: 1px solid #8c8c8c; border-radius: 8px;
+    padding: 7px 9px; color: var(--text); font-size: 12px; cursor: pointer;
+    display: flex; align-items: center; gap: 7px; text-align: left; font: inherit;
+  }
+  .stepBtn:hover { background: #f5f5f5; }
+  .stepBtn.active { border: 2px solid #1c1917; background: #ffffff; font-weight: 700; }
+  .dot { width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0; border: 1px solid rgba(0,0,0,.3); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="row">
+      <a class="btn btn-soft" href="index.html">⌂ Rezeption</a>
+      <a class="btn btn-soft" href="pro-zurueck-nach-vorne.html">⇄ Zurück-nach-vorne</a>
+      <a class="btn btn-soft" href="klangraum.html">♪ Klangraum</a>
+    </div>
+    <div class="row">
+      <button id="btnRucksackSync" class="btn btn-soft" onclick="toggleRucksackMode()">🎒 Rucksack-Anker: Prüfe…</button>
+      <button class="btn btn-soft" onclick="if(window.ProtaCore) ProtaCore.openEmergencyModal();">⛑ Sofort-Hilfe</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="sec-lbl">Trakt A · Versenkung &amp; Verbundener Atem</span>
+    <h1>Versenkung Pro Gi · Farb- &amp; Atem-Raum</h1>
+    <p class="muted" style="margin:0">
+      Fliessende Energie-Kreisläufe ohne Atempausen: Beim <b>Ausatmen</b> strömt die Energie vom grauen Zentrum (Mitte 9) in den jeweiligen Pol, beim <b>Einatmen</b> kehrt die gesammelte Kraft ins Zentrum zurück.
+    </p>
+  </div>
+
+  <div class="mainGrid">
+    <!-- Linke Seite: Farb- & Atem-Feld -->
+    <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px">
+      <div id="breathField" class="breathField" style="background:#737373;color:#ffffff">
+        <div class="row" style="width:100%;justify-content:space-between">
+          <span id="hudPhase" style="background:rgba(0,0,0,.38);color:#fff;padding:4px 11px;border-radius:999px;font-size:12px;font-weight:700">1 · Ausgangshaltung (Grau)</span>
+          <span id="hudCycle" style="background:rgba(0,0,0,.38);color:#fff;padding:4px 11px;border-radius:999px;font-size:12px;font-weight:700">Welle 1 / 3</span>
+        </div>
+
+        <div id="breathOrb" class="breathOrb">
+          <div id="orbDirLabel" style="font-size:13px;font-weight:800;letter-spacing:.5px;text-transform:uppercase">BEREIT</div>
+          <div id="orbPowerAnchor" style="font-size:11.5px;margin-top:4px;opacity:.92">Mitte 9 · Balance</div>
+        </div>
+
+        <div style="background:rgba(28,25,23,.72);color:#fafafa;padding:10px 14px;border-radius:10px;width:100%">
+          <div id="hudBreath" style="font-size:13.5px;font-weight:700">Ruhig und balanciert stehen · Start drücken</div>
+          <div id="hudGuideShort" style="font-size:12.5px;color:#e7e5e4;margin-top:3px"></div>
+        </div>
+      </div>
+
+      <div class="row" style="justify-content:space-between">
+        <div class="row">
+          <button id="btnPlay" class="btn btn-teal" onclick="togglePlay()">▶ Ablauf starten</button>
+          <button class="btn btn-soft" onclick="prevStep()">◀</button>
+          <button class="btn btn-soft" onclick="nextStep()">▶</button>
+        </div>
+        <div class="row">
+          <select id="selSpeed" onchange="speed = parseFloat(this.value) || 1">
+            <option value="0.75">Langsam (tief)</option>
+            <option value="1" selected>Ruhig (Standard)</option>
+            <option value="1.3">Fliessend</option>
+          </select>
+          <button id="btnSound" class="btn active" onclick="toggleSound()">♪ Atem-Klang: Ein</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Rechte Seite: Stationen & Anleitung -->
+    <div class="card" style="display:flex;flex-direction:column;gap:10px">
+      <span class="sec-lbl" style="margin:0">Die 12 Stationen · Mitte 9 &amp; Pole 1–8</span>
+      <div class="stepGrid" id="stepGrid"></div>
+
+      <div class="card-hi">
+        <div class="row" style="margin-bottom:4px">
+          <span id="gDot" class="dot"></span>
+          <b id="gName" style="font-size:14.5px"></b>
+        </div>
+        <div class="muted" id="gMeta" style="font-size:12px;margin-bottom:6px"></div>
+        <div id="gText" style="font-size:13.5px"></div>
+      </div>
+
+      <div class="card-hi" style="font-size:12.5px;border-left:4px solid #0f766e">
+        <b>Verbundener Atem &amp; Klang-Welle:</b> Beim Ausatmen steigt der harmonische Klang sanft zum Pol-Grundton auf und weitet sich; beim Einatmen gleitet er weich rückwärts ins graue Zentrum (220 Hz) zurück.
+      </div>
+    </div>
+  </div>
+
+  <div id="protaFooter"></div>
+</div>
+<script>
+const STATIONS = new Array(
+  { id: 0, pole: 9, name: '1 · Ausgangshaltung (Grau)', short: '1 · Start (Grau)', hex: '#737373', rgb: new Array(115,115,115), label: 'Mitte 9 · Neutrales Zentrum', virtue: 'Ruhe & Sammlung', waves: 3, freq: 220.00, text: 'Stehe aufrecht mit locker gebeugten Knien. Lenke deine Aufmerksamkeit in den Solar Plexus (Mitte 9) und finde in einen ruhigen, verbundenen Atem ohne Pausen.' },
+  { id: 1, pole: 1, name: '2 · Nabel & Bauchraum (Rot)', short: '2 · Nabel (Rot)', hex: '#dc2626', rgb: new Array(220,38,38), label: 'Pol 1 · Vertrauen & Geborgenheit', virtue: 'Urvertrauen & Verbundenheit', waves: 4, freq: 261.63, text: 'Beim Ausatmen strömt warme rote Energie wellenförmig in Nabel und Bauchraum. Beim Einatmen fliesst sie in Kreisbahnen zurück ins graue Zentrum.' },
+  { id: 2, pole: 2, name: '3 · Becken-Zentrum (Blau)', short: '3 · Becken (Blau)', hex: '#2563eb', rgb: new Array(37,99,235), label: 'Pol 2 · Hingabe & Sorgfalt', virtue: 'Hingabe & Tiefe', waves: 4, freq: 293.66, text: 'Der Atem sinkt tiefer ins Becken. Spüre ruhige blaue Tiefe, Sammlung und deine Bestimmung – ohne ins Grübeln abzuschweifen.' },
+  { id: 3, pole: 6, name: '4 · Knie & Erdung (Grün)', short: '4 · Knie (Grün)', hex: '#16a34a', rgb: new Array(22,163,74), label: 'Pol 6 · Verbundenheit & Gemeinschaft', virtue: 'Zugehörigkeit & Dankbarkeit', waves: 4, freq: 311.13, text: 'Die Aufmerksamkeit sinkt zu den leicht gebeugten Knien. Mit der Farbe Grün verbinden wir uns dankbar mit dem lebendigen Miteinander.' },
+  { id: 4, pole: 4, name: '5 · Wurzeln & Füsse (Schwarz)', short: '5 · Wurzel (Schwarz)', hex: '#18181b', rgb: new Array(24,24,27), label: 'Pol 4 · Standhaftigkeit & Halt', virtue: 'Verwurzelung & Gespür', waves: 4, freq: 174.61, text: 'Spüre den festen Kontakt deiner Füsse mit dem Boden. Tiefe Wurzeln wachsen in die schützende dunkle Erde und schenken unerschütterlichen Halt.' },
+  { id: 5, pole: 5, name: '6 · Scheitel & Licht (Weiss)', short: '6 · Scheitel (Weiss)', hex: '#f8fafc', rgb: new Array(248,250,252), label: 'Pol 5 · Weisheit & Klarheit', virtue: 'Weisheit & Erkenntnis', waves: 4, freq: 369.99, text: 'Der grosse Polsprung nach oben: Richte deine Aufmerksamkeit über den Scheitel ins klare weisse Licht und weite dein Bewusstsein.' },
+  { id: 6, pole: 3, name: '7 · Nacken & Aufrichtung (Magenta)', short: '7 · Nacken (Magenta)', hex: '#db2777', rgb: new Array(219,39,119), label: 'Pol 3 · Tapferkeit & Würde', virtue: 'Einzigartigkeit & Präsenz', waves: 4, freq: 329.63, text: 'Die Energie fliesst in den Nacken und richtet die Wirbelsäule sanft auf. Mit leuchtendem Magenta stehst du würdevoll zu deiner Einzigartigkeit.' },
+  { id: 7, pole: 7, name: '8 · Schultern & Weite (Yellow)', short: '8 · Schulter (Yellow)', hex: '#eab308', rgb: new Array(234,179,8), label: 'Pol 7 · Zuversicht & Freiheit', virtue: 'Leichtigkeit & Spielraum', waves: 4, freq: 392.00, text: 'Warme gelbe Energie umfliesst deine Schultern wie eine leichte Wolke. Spüre Freiheit, Beweglichkeit und zuversichtliche Freude.' },
+  { id: 8, pole: 8, name: '9 · Herz-Zentrum (Cyan)', short: '9 · Herz (Cyan)', hex: '#0891b2', rgb: new Array(8,145,178), label: 'Pol 8 · Gerechtigkeit & Wirksamkeit', virtue: 'Herzens-Kraft & Fürsorge', waves: 4, freq: 440.00, text: 'Im Herzraum strömt klare Cyan-Energie. Mit jedem Einatmen gibst du diese Kraft vertrauensvoll an das Zentrum zum Wohle aller zurück.' },
+  { id: 9, pole: 9, name: '10 · Weitung zur Umkugel (Grau)', short: '10 · Expansion (Grau)', hex: '#9ca3af', rgb: new Array(156,163,175), label: 'Mitte 9 · Ganzheitliche Weite', virtue: 'Offenheit & Integration', waves: 3, freq: 220.00, text: 'Alle Pole sind genährt. Die Energie-Kugel um dich weitet sich mit jedem Atemzug zu einem harmonischen Ganzen.' },
+  { id: 10, pole: 9, name: '11 · Sammlung ins Zentrum (Grau)', short: '11 · Zentrum (Grau)', hex: '#737373', rgb: new Array(115,115,115), label: 'Mitte 9 · Konzentration', virtue: 'Innere Mitte & Balance', waves: 3, freq: 220.00, text: 'Sammle die weite Energie wieder ruhig in deinem Solar Plexus, wo sie dir als verlässliche Kraftquelle im Alltag bereitsteht.' },
+  { id: 11, pole: 9, name: '12 · Rückkehr & Abschluss', short: '12 · Abschluss', hex: '#737373', rgb: new Array(115,115,115), label: 'Mitte 9 · Stille', virtue: 'Ruhende Balance', waves: 3, freq: 220.00, text: 'Entspanne alle Muskeln, spüre die gleichmässige Versorgung im ganzen Körper und nimm diese Ruhe mit in deinen Tag.' }
+);
+
+let curStep = 0, playing = false, speed = 1.0, phaseTime = 0, lastSign = 0, soundOn = true, useRucksack = true;
+let rucksackMap = {};
+let audioCtx = null, oscMain = null, oscHarm = null, masterGain = null;
+
+function loadRucksackAnchors() {
+  rucksackMap = {};
+  if (window.ProtaCore && typeof ProtaCore.getState === 'function') {
+    const rs = ProtaCore.getState().rucksack || new Array();
+    rs.forEach(item => { if (item && item.meta && item.meta.pole) rucksackMap[item.meta.pole] = item.meta; });
+  }
+  const count = Object.keys(rucksackMap).length;
+  const btn = document.getElementById('btnRucksackSync');
+  btn.textContent = count ? ('🎒 Rucksack-Anker: ' + count + ' aktiv') : '🎒 Rucksack-Anker: Standard';
+  btn.className = (count && useRucksack) ? 'btn active' : 'btn btn-soft';
+}
+
+function toggleRucksackMode() { useRucksack = !useRucksack; loadRucksackAnchors(); selectStep(curStep); }
+function ensureAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  if (!oscMain) {
+    oscMain = audioCtx.createOscillator();
+    oscHarm = audioCtx.createOscillator();
+    masterGain = audioCtx.createGain();
+    oscMain.type = 'sine'; oscHarm.type = 'sine';
+    oscMain.frequency.setValueAtTime(220, audioCtx.currentTime);
+    oscHarm.frequency.setValueAtTime(330, audioCtx.currentTime);
+    masterGain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+    oscMain.connect(masterGain); oscHarm.connect(masterGain);
+    masterGain.connect(audioCtx.destination);
+    oscMain.start(); oscHarm.start();
+  }
+}
+
+function triggerBreathWave(targetFreq, isExhale, durSec) {
+  if (!soundOn) return;
+  try {
+    ensureAudio();
+    const now = audioCtx.currentTime;
+    const fStart = isExhale ? 220.0 : targetFreq;
+    const fEnd = isExhale ? targetFreq : 220.0;
+    oscMain.frequency.cancelScheduledValues(now);
+    oscHarm.frequency.cancelScheduledValues(now);
+    masterGain.gain.cancelScheduledValues(now);
+    oscMain.frequency.setValueAtTime(fStart, now);
+    oscMain.frequency.exponentialRampToValueAtTime(Math.max(60, fEnd), now + durSec * 0.92);
+    oscHarm.frequency.setValueAtTime(fStart * 1.5, now);
+    oscHarm.frequency.exponentialRampToValueAtTime(Math.max(90, fEnd * 1.5), now + durSec * 0.92);
+    masterGain.gain.setValueAtTime(0.015, now);
+    masterGain.gain.linearRampToValueAtTime(isExhale ? 0.075 : 0.035, now + durSec * 0.5);
+    masterGain.gain.linearRampToValueAtTime(0.015, now + durSec * 0.96);
+  } catch (e) {}
+}
+
+function stopAudioSoft() {
+  if (masterGain && audioCtx) { try { masterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.25); } catch (e) {} }
+}
+
+function renderStepButtons() {
+  document.getElementById('stepGrid').innerHTML = STATIONS.map((st, idx) => {
+    const custom = useRucksack && rucksackMap[st.pole];
+    const col = custom ? custom.colorHex : st.hex;
+    return '<button type="button" class="stepBtn' + (idx === curStep ? ' active' : '') + '" onclick="selectStep(' + idx + ')">' +
+      '<span class="dot" style="background:' + col + '"></span><span>' + st.short + (custom ? ' ★' : '') + '</span></button>';
+  }).join('');
+}
+
+function selectStep(idx) {
+  curStep = idx; phaseTime = 0; lastSign = 0;
+  const st = STATIONS[curStep];
+  const custom = useRucksack && rucksackMap[st.pole];
+  const activeHex = custom ? custom.colorHex : st.hex;
+  renderStepButtons();
+  document.getElementById('gDot').style.background = activeHex;
+  document.getElementById('gName').textContent = st.name;
+  document.getElementById('gMeta').textContent = st.label + ' · Tugend: ' + st.virtue + (custom ? (' · Power-Begriff: «' + custom.powerBegriff + '»') : '');
+  document.getElementById('gText').textContent = st.text;
+  document.getElementById('hudPhase').textContent = st.name;
+  document.getElementById('hudGuideShort').textContent = st.text;
+  document.getElementById('orbPowerAnchor').textContent = custom ? ('«' + custom.powerBegriff + '»') : st.virtue;
+}
+
+function togglePlay() { playing = !playing; document.getElementById('btnPlay').textContent = playing ? '⏸ Pause' : '▶ Ablauf starten'; if (!playing) stopAudioSoft(); }
+function prevStep() { selectStep((curStep + STATIONS.length - 1) % STATIONS.length); }
+function nextStep() { selectStep((curStep + 1) % STATIONS.length); }
+function toggleSound() { soundOn = !soundOn; const b = document.getElementById('btnSound'); b.classList.toggle('active', soundOn); b.textContent = soundOn ? '♪ Atem-Klang: Ein' : '♪ Atem-Klang: Aus'; if (!soundOn) stopAudioSoft(); }
+function mixRgb(rgbA, rgbB, t) {
+  const r = Math.round(rgbA[0] + (rgbB[0] - rgbA[0]) * t);
+  const g = Math.round(rgbA[1] + (rgbB[1] - rgbA[1]) * t);
+  const b = Math.round(rgbA[2] + (rgbB[2] - rgbA[2]) * t);
+  return { css: 'rgb(' + r + ',' + g + ',' + b + ')', lum: (0.299 * r + 0.587 * g + 0.114 * b) };
+}
+
+function hexToRgbArr(hex) {
+  const clean = (hex || '#737373').replace('#', '');
+  return new Array(parseInt(clean.slice(0,2),16), parseInt(clean.slice(2,4),16), parseInt(clean.slice(4,6),16));
+}
+
+loadRucksackAnchors();
+selectStep(0);
+
+let prevTime = performance.now();
+const grayRgb = new Array(115, 115, 115);
+
+function loop(now) {
+  requestAnimationFrame(loop);
+  const dt = Math.min((now - prevTime) / 1000, 0.1);
+  prevTime = now;
+
+  const st = STATIONS[curStep];
+  const cycleDur = 8.4 / speed;
+  if (playing) phaseTime += dt;
+
+  const waveIdx = Math.floor(phaseTime / cycleDur);
+  if (playing && waveIdx >= st.waves) selectStep((curStep + 1) % STATIONS.length);
+
+  const localT = playing ? ((phaseTime % cycleDur) / cycleDur) : 0.25;
+  const isExhaling = localT < 0.5;
+  const waveProgress = isExhaling ? (localT * 2) : (1 - (localT - 0.5) * 2);
+  const smoothFactor = 0.5 - 0.5 * Math.cos(waveProgress * Math.PI);
+
+  const sign = isExhaling ? 1 : -1;
+  if (playing && sign !== lastSign) {
+    lastSign = sign;
+    const custom = useRucksack && rucksackMap[st.pole];
+    triggerBreathWave(custom ? custom.freqHz : st.freq, isExhaling, cycleDur * 0.5);
+  }
+
+  const custom = useRucksack && rucksackMap[st.pole];
+  const targetRgb = custom ? hexToRgbArr(custom.colorHex) : st.rgb;
+  const mixed = mixRgb(grayRgb, targetRgb, playing ? smoothFactor : 0.65);
+
+  const field = document.getElementById('breathField');
+  field.style.backgroundColor = mixed.css;
+  field.style.color = mixed.lum > 165 ? '#1c1917' : '#ffffff';
+
+  const orb = document.getElementById('breathOrb');
+  orb.style.transform = 'scale(' + (playing ? (0.88 + smoothFactor * 0.44) : 1.0).toFixed(3) + ')';
+  orb.style.backgroundColor = mixed.lum > 165 ? 'rgba(28,25,23,0.12)' : 'rgba(255,255,255,0.16)';
+
+  document.getElementById('hudCycle').textContent = 'Welle ' + Math.min(waveIdx + 1, st.waves) + ' / ' + st.waves;
+  if (playing) {
+    document.getElementById('orbDirLabel').textContent = isExhaling ? 'AUSATMEN' : 'EINATMEN';
+    document.getElementById('hudBreath').textContent = isExhaling
+      ? ('Ausatmen → Energie strömt in ' + st.short)
+      : ('Einatmen → Rückkehr in Mitte 9 (Grau)');
+  }
+}
+requestAnimationFrame(loop);
+
+if (window.ProtaCore) {
+  ProtaCore.logVisit('pro-gi.html', 'Versenkung Pro Gi (Farb- & Atem-Raum)');
+  ProtaCore.renderSessionFooter('protaFooter', 'Versenkung Pro Gi · Farb- & Atem-Raum');
+}
+</script>
+</body>
+</html>
