@@ -103,7 +103,7 @@ textarea{min-height:64px;resize:vertical}
         <p class="muted" id="pfadDesc" style="margin-bottom:8px">Deine empfohlene Reihenfolge durch die Trakte:</p>
         <div id="pfadList" style="display:flex;flex-direction:column;gap:8px"></div>
         <div id="pfadCrossHint" class="note-soft" style="margin-top:10px;display:none"></div>
-        <div style="margin-top:10px;font-size:12px" class="muted"><b>Ressourcen-Rucksack:</b> <span id="rucksackCount">0 Einträge</span> gespeichert · Du kannst jederzeit pausieren oder zum Ausgang wechseln.</div>
+        <details style="margin-top:10px;font-size:12px" class="muted"><summary style="cursor:pointer"><b>Ressourcen-Rucksack:</b> <span id="rucksackCount">0 Einträge</span> gespeichert (anklicken zum Ansehen)</summary><div id="rucksackPreviewList" style="margin-top:6px;display:flex;flex-direction:column;gap:4px"></div></details>
       </div>
     </div>
     <div style="margin-top:14px">
@@ -239,7 +239,7 @@ textarea{min-height:64px;resize:vertical}
 const TRIAGE = {
   info: {
     subs: {
-      uebersicht: { label: 'Gesamt-Überblick', desc: 'Kompakter Einstieg in Geometrie, 8 Pole & Farbwelt:', cross: '', kurz: ['praesentation.html','farbwelt.html'], regulaer: ['praesentation.html','farbwelt.html','klangraum.html'], intensiv: ['praesentation.html','farbwelt.html','raum.html','klangraum.html','protago.html'] },
+      uebersicht: { label: 'Gesamt-Überblick', desc: 'Kompakter Einstieg in Geometrie, 8 Pole, Farbwelt & Pro Gi:', cross: '', kurz: ['praesentation.html','farbwelt.html'], regulaer: ['praesentation.html','farbwelt.html','klangraum.html','pro-gi.html'], intensiv: ['praesentation.html','farbwelt.html','raum.html','klangraum.html','pro-gi.html','protago.html'] },
       farbe: { label: 'Farben & Raum', desc: 'Die 8 Farbbereiche, Komplementär-Paare & Wandwirkung erleben:', cross: '', kurz: ['farbwelt.html','foto.html'], regulaer: ['farbwelt.html','raum.html','foto.html'], intensiv: ['farbwelt.html','raum.html','foto.html','protago.html','puzzle.html'] },
       klang: { label: 'Klang & Oktatonik', desc: 'Grundtöne, Tritonus-Achsen & spielerischer Sequenzer:', cross: '', kurz: ['klangraum.html','https://tausendsassa1000.github.io/oktatonik/SEQ36.38.html?back=prota77'], regulaer: ['praesentation.html','klangraum.html','https://tausendsassa1000.github.io/oktatonik/SEQ36.38.html?back=prota77'], intensiv: ['praesentation.html','klangraum.html','https://tausendsassa1000.github.io/oktatonik/SEQ36.38.html?back=prota77'] },
       ernaehrung: { label: 'Ernährung & Mitte 9', desc: 'Geschmackstypen & Ausgleich zur ruhenden Mitte 9:', cross: '', kurz: ['pro-ernaehrung.html','kompass.html'], regulaer: ['kompass.html','pro-ernaehrung.html','pro-bilanzen.html'], intensiv: ['kompass.html','pro-ernaehrung.html','pro-bilanzen.html','pro-ueberlastung.html'] }
@@ -248,8 +248,8 @@ const TRIAGE = {
   balance: {
     subs: {
       standort: { label: 'Standort & Kräfte', desc: 'Bestandsaufnahme deiner 8 Pole und inneren Belastbarkeit:', cross: '', kurz: ['kompass.html','resilienz-wuerfel.html'], regulaer: ['kompass.html','resilienz-wuerfel.html','protago.html','pro-bilanzen.html'], intensiv: ['kompass.html','resilienz-wuerfel.html','pro-bilanzen.html','protago.html','pro-heldenreise.html','reflecting-team.html'] },
-      druck: { label: 'Stress & Überlastung', desc: 'Schutz-Inseln sichern, Energie prüfen & Druck abbauen:', cross: '', kurz: ['pro-ueberlastung.html','pro-bilanzen.html'], regulaer: ['pro-ueberlastung.html','pro-bilanzen.html','klangraum.html','resilienz-wuerfel.html'], intensiv: ['pro-ueberlastung.html','pro-bilanzen.html','resilienz-wuerfel.html','klangraum.html','pro-ernaehrung.html','reflecting-team.html'] },
-      biografie: { label: 'Biografie & Neue Rollen', desc: 'Lebensstärken bergen und ungewohnte Gegenpole erproben:', cross: '', kurz: ['pro-line.html','pro-heldenreise.html'], regulaer: ['kompass.html','pro-line.html','pro-heldenreise.html'], intensiv: ['kompass.html','pro-line.html','pro-heldenreise.html','protago.html','reflecting-team.html'] }
+      druck: { label: 'Stress & Überlastung', desc: 'Schutz-Inseln sichern, Energie prüfen & Druck abbauen:', cross: '', kurz: ['pro-ueberlastung.html','pro-gi.html'], regulaer: ['pro-ueberlastung.html','pro-bilanzen.html','pro-gi.html','resilienz-wuerfel.html'], intensiv: ['pro-ueberlastung.html','pro-bilanzen.html','resilienz-wuerfel.html','klangraum.html','pro-gi.html','pro-ernaehrung.html','reflecting-team.html'] },
+      biografie: { label: 'Biografie & Neue Rollen', desc: 'Lebensstärken bergen, Ressourcen-Brücken bauen und ungewohnte Gegenpole erproben:', cross: '', kurz: ['pro-zurueck-nach-vorne.html','pro-line.html'], regulaer: ['kompass.html','pro-zurueck-nach-vorne.html','pro-line.html','pro-heldenreise.html'], intensiv: ['kompass.html','pro-zurueck-nach-vorne.html','pro-line.html','pro-heldenreise.html','protago.html','reflecting-team.html'] }
     }
   },
   konflikt: {
@@ -389,7 +389,15 @@ function renderUI(){
   document.getElementById('gasScore').value = st.session.gasEnde.score || '';
   document.getElementById('gasNext').value = st.session.gasEnde.naechsterSchritt || '';
   document.getElementById('gasPin').value = st.session.gasEnde.pinVorschlag || '';
-  document.getElementById('rucksackCount').textContent = (st.rucksack || []).length + ' Einträge';
+  const rsArr = st.rucksack || [];
+  document.getElementById('rucksackCount').textContent = rsArr.length + ' Einträge';
+  const rsBox = document.getElementById('rucksackPreviewList');
+  if (rsBox) {
+    rsBox.innerHTML = rsArr.length ? rsArr.slice().reverse().map(item => {
+      const col = (item.meta && item.meta.colorHex) || (ProtaCore.POLES[item.pole] && ProtaCore.POLES[item.pole].hex) || '#737373';
+      return '<div style="background:#ebebeb;padding:5px 8px;border-radius:6px;border-left:4px solid ' + col + ';color:#1c1917"><b>[' + (item.source || 'Anker') + ']</b> ' + item.text + '</div>';
+    }).join('') : '<span>Noch keine Einträge im Rucksack.</span>';
+  }
   document.getElementById('mailFeedbackBtn').href = ProtaCore.buildFeedbackMailto();
   document.getElementById('pinBoard').innerHTML = PINS.map(item => {
     const col = (ProtaCore.POLES[item.p] || ProtaCore.POLES[9]).hex;
