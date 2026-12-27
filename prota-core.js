@@ -77,6 +77,7 @@
     'foto.html': { trakt: 'A', titel: 'Kamera-Farbabgleich', dauer: '5 Min.', zweck: 'Alltagsfarben kalibrieren und einem Pol zuordnen.', nutzen: 'Alltagsfarben fotografieren, Weissabgleich kalibrieren und den Stern-Pol finden.' },
     'klangraum.html': { trakt: 'A', titel: '3D-Klangraum & Ambient', dauer: '10 Min.', zweck: 'Die 8 Grundtöne & Tritonus-Achsen hörend erfahren.', nutzen: 'Die 8 Pole als Klang-Architektur spielen oder in schwebende Ambient-Loops eintauchen.' },
     'pro-ernaehrung.html': { trakt: 'A', titel: '8-Pol-Ernährung & Mitte 9', dauer: '10 Min.', zweck: 'Geschmackstypen & körperlichen Ausgleich zur Mitte prüfen.', nutzen: 'Einseitige Ess-Impulse erkennen und über kleine Schritte zur ruhenden Mitte 9 ausgleichen.' },
+    'pro-gi.html': { trakt: 'A', titel: 'Versenkung Pro Gi (Farb- & Atem-Raum)', dauer: '10–15 Min.', zweck: 'Verbundener Atem im Wechsel zwischen Mitte 9 und allen 8 Pol-Farben & Klängen.', nutzen: 'Im verbundenen Atem durch alle 8 Pole und die Mitte 9 reisen – getragen von pulsierenden Farben, Atem-Klängen und deinen Rucksack-Ankern.' },
     'kompass.html': { trakt: 'B', titel: 'PRO-Kompass', dauer: '10 Min.', zweck: 'Selbst- & Fremdeinschätzung der 8 Pole erheben.', nutzen: 'In 19 Fragen dein persönliches Pol-Profil als Balken- und Netzdiagramm sichtbar machen.' },
     'resilienz-wuerfel.html': { trakt: 'B', titel: 'Resilienz-Würfel (3D)', dauer: '10 Min.', zweck: 'Kern 9 & äussere Belastbarkeit von 1–9 skalieren.', nutzen: 'Äussere Spitzen und inneren Ruhe-Kern (1–9) im 3D-Würfel ausbalancieren.' },
     'pro-bilanzen.html': { trakt: 'B', titel: 'Energie-, Bedürfnis- & Zeit-Bilanz', dauer: '15 Min.', zweck: 'Wachzeit, Bedürfnisse & Wirkungs-Ebenen abgleichen.', nutzen: 'Wachzeit, Grundbedürfnisse und Energie-Achsen sauber aufeinander abstimmen.' },
@@ -84,6 +85,7 @@
     'pro-vertraege.html': { trakt: 'B', titel: 'Pro-Verträge (Beziehungs-Bilanz)', dauer: '15 Min.', zweck: 'Offene & stillschweigende Vereinbarungen sichtbar machen.', nutzen: 'Unausgesprochene Erwartungen in Beziehung oder Team sichtbar machen und fair neu regeln.' },
     'pro-roter-faden.html': { trakt: 'B', titel: 'Der Rote Faden (Baustellen ordnen)', dauer: '15 Min.', zweck: 'Viele Probleme, Gefühle & Wirkungs-Ebenen zu einem Leit-Thema verdichten.', nutzen: 'Wenn alles gleichzeitig zieht: Baustellen sortieren und das eine Leit-Thema finden.' },
     'pro-line.html': { trakt: 'B', titel: 'Pro-Line (Biografie & Ressourcen)', dauer: '15 Min.', zweck: 'Lebensstationen begehen & Stärken in den Rucksack packen.', nutzen: 'Lebensstationen begehen, gewonnene Stärken bergen und in deinen Ressourcen-Rucksack packen.' },
+    'pro-zurueck-nach-vorne.html': { trakt: 'B', titel: 'Zurück-nach-vorne (Kraft-Brücke)', dauer: '15–20 Min.', zweck: 'Vor den Verlust reisen & einen Pol mit Farbe (Level 1–18), Klang, Kraft-Objekt und Power-Begriff ins Heute verankern.', nutzen: 'Reise in einen starken Moment vor alten Zweifeln und nimm deine vier Kraft-Elemente als Rückenwind ins Heute mit.' },
     'pro-faehigkeit.html': { trakt: 'B', titel: 'Fähigkeit & Anforderung', dauer: '15 Min.', zweck: 'Eigene Kompetenzen mit konkreten Anforderungen abgleichen.', nutzen: 'Eigene Stärken und Stellen-Anforderungen im Fächer-Diagramm vergleichen und Überforderung vermeiden.' },
     'pro-topia.html': { trakt: 'C', titel: 'pro-topia (Ethischer Kompass)', dauer: '10 Min.', zweck: 'Gesetz der Mitte, Grenzen & Konsens-Brücken klären.', nutzen: 'Faire Konsens-Brücken zwischen zwei Sichtweisen bauen und schützende Grenzen klären.' },
     'pro-schutzraum.html': { trakt: 'C', titel: 'Schutzraum & Ebenen-Verlagerung', dauer: '15 Min.', zweck: 'Schutz, Beleg-Tresor & Ebenenwechsel bei äusseren Übergriffen.', nutzen: 'Bei Mobbing, Diffamierung oder Übergriffen aus der Schusslinie treten, Belege sichern und die Ebene wechseln.' },
@@ -149,11 +151,13 @@
       st.session.history.push({ appId: appId, label: label || appId, at: new Date().toISOString() });
     });
   }
-  function addResource(text, source, pole) {
+  function addResource(text, source, pole, meta) {
     if (!text) return;
     update(function (st) {
       st.rucksack = st.rucksack || new Array();
-      st.rucksack.push({ text: String(text).trim(), source: source || 'App', pole: pole || 9, at: new Date().toISOString() });
+      const item = { text: String(text).trim(), source: source || 'App', pole: pole || 9, at: new Date().toISOString() };
+      if (meta && typeof meta === 'object') item.meta = meta;
+      st.rucksack.push(item);
     });
   }
   function exportJSON() {
