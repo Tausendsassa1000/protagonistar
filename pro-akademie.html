@@ -1,7 +1,10 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Pro-Akademie · Curriculum 2027 &amp; Systemische Referenz-Basis · PROTAGONISTAR</title>
-<meta name="description" content="Ausbildungs-Plattform 2027, Grundgesetze, Zwei-Stufen-Regelwerk, Metaphern-Repertoire und KI-Verbesserungs-Logbuch von Protagonistar.">
+<title>Pro-Akademie – Ausbildung 2027 &amp; Systemische Grundlagen | PROTAGONISTAR</title>
+<meta name="description" content="Die Ausbildungs-Basis von Protagonistar (Start 2027): Die 9 Gebote des Kodex, Zwei-Stufen-Regelwerk, Metaphern-Repertoire und Curriculum im Überblick.">
+<meta property="og:title" content="Pro-Akademie · Curriculum 2027 & Systemische Referenz-Basis">
+<meta property="og:description" content="Grundgesetze, 9 Gebote, systemische Gesprächsführung und Ausbildungs-Curriculum von Protagonistar.">
+
 <script src="prota-core.js"></script>
 <style>
   :root {
@@ -102,6 +105,7 @@ function getLogs() {
     if (Array.isArray(raw)) return raw;
   } catch (e) {}
   return Array.of(
+    { date: '2026-12-27', room: 'pro-zurueck-nach-vorne.html', finding: 'Kein Vorwissen voraussetzen (Alltagssprache im Einsteiger-Modus, aktiver Pol aber sichtbar); nicht in den Verlust-Schmerz eintauchen, sondern chronologisch davor ansetzen und immer in der Stärke ohne offene Fragen abschliessen.' },
     { date: '2026-12-27', room: 'pro-schutzraum.html', finding: 'Bei handlungsfähigen Menschen keinen Schonungs- oder Mitleids-Tonfall verwenden; proaktives Verweisen auf andere Tools unterlassen, damit kein Gefühl des Abschiebens entsteht.' },
     { date: '2026-12-27', room: 'Systemweit', finding: 'Alle Ebenen sind gleichwertig (Weiterentwicklung gegenüber hierarchischen Ebenen-Modellen); Ausgleich erfolgt auf gleicher oder einer anderen passenden Ebene ohne Vergeltung.' }
   );
@@ -165,7 +169,7 @@ function renderTab() {
       '<table class="rule-table">' +
       '<tr><th style="width:24%">Raum-Gattung</th><th style="width:28%">Zugehörige Räume</th><th>Spezifische Regeln &amp; Erlaubnisse</th></tr>' +
       '<tr><td><b>1. Akut- &amp; Schutz-Begleitung</b></td><td><code>pro-schutzraum.html</code></td><td><b>Kein Fachchinesisch</b> (Pole/Ebenen wirken nur unsichtbar im Hintergrund); <b>kein ungefragtes Verweisen</b> auf andere Tools (beim Gast bleiben).</td></tr>' +
-      '<tr><td><b>2. Systemische Modell- &amp; Team-Räume</b></td><td><code>reflecting-team.html</code>, <code>aufstellung.html</code>, <code>pro-topia.html</code>, <code>pro-vertraege.html</code></td><td><b>8 Pole, Mitte 9, Farb-Codes &amp; 24 Begriffe</b> sind tragender Kern und müssen sichtbar genutzt werden. Im 3D-Sparring darf das Gegenüber realistisch/konfrontativ spielen.</td></tr>' +
+      '<tr><td><b>2. Systemische Modell- &amp; Team-Räume</b></td><td><code>reflecting-team.html</code>, <code>aufstellung.html</code>, <code>pro-topia.html</code>, <code>pro-vertraege.html</code>, <code>pro-zurueck-nach-vorne.html</code></td><td><b>8 Pole, Mitte 9, Farb-Codes &amp; 24 Begriffe</b> sind tragender Kern und müssen sichtbar genutzt werden. Im 3D-Sparring darf das Gegenüber realistisch/konfrontativ spielen.</td></tr>' +
       '<tr><td><b>3. Projekt- &amp; Planungs-Werkstatt</b></td><td><code>pro-plus.html</code>, <code>pro-rampe.html</code>, <code>pro-swot-cram.html</code>, <code>pro-step-by-step.html</code>, <code>pro-business-plan.html</code></td><td><b>Aktive Daten-Vernetzung &amp; Weiterleitung</b> zwischen den Werkzeugen ist ausdrücklich erwünscht und Pflicht.</td></tr>' +
       '<tr><td><b>4. Erlebnis-, Diagnose- &amp; Spiel-Flügel</b></td><td><code>farbwelt.html</code>, <code>klangraum.html</code>, <code>kompass.html</code>, <code>pro-4-ohren.html</code> u. a.</td><td>Sinnliches Erleben, deterministische Skalen (1–9) oder Humor zur Entlastung – kein Therapie-Anspruch.</td></tr>' +
       '</table>' +
