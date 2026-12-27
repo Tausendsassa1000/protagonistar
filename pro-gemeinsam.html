@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Pro-Gemeinsam · Verbindung, Umgestaltung &amp; Fairer Ausgleich · PROTAGONISTAR</title>
+<meta name="description" content="Mehrpersonen-Raum für Partnerschaft, Trennung, Familie oder Team: Bilanz auf Augenhöhe, Link-Austausch (#share=) und gemeinsamer Vertrag.">
+<script src="prota-core.js"></script>
+<style>
+  :root {
+    --bg: #bfbfbf; --card: #d4d4d4; --hi: #e2e2e2; --border: #8c8c8c;
+    --text: #1c1917; --muted: #44403c; --accent: #0f766e;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; min-height: 100dvh; background: var(--bg) !important; color-scheme: light; font-family: system-ui, -apple-system, sans-serif; color: var(--text); line-height: 1.5; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 16px 14px 48px; display: flex; flex-direction: column; gap: 14px; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; }
+  .btn { appearance: none; border: 1px solid #404040; background: #525252; color: #fafafa; padding: 8px 13px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+  .btn:hover { background: #3f3f46; }
+  .btn:disabled { opacity: .55; cursor: wait; }
+  .btn.active { background: #1c1917; border-color: #1c1917; color: #fafafa; }
+  .btn-soft { background: #e4e4e4; color: var(--text); border: 1px solid var(--border); }
+  .btn-soft:hover { background: #efefef; }
+  .btn-teal { background: #0f766e; border-color: #115e59; color: #ffffff; }
+  .btn-teal:hover { background: #115e59; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; }
+  .card-hi { background: var(--hi); border: 1px solid #737373; border-radius: 11px; padding: 12px 14px; }
+  .sec-lbl { font-size: 11px; font-weight: 800; letter-spacing: .7px; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: 6px; }
+  h1 { margin: 0 0 6px; font-size: 20px; }
+  h2 { margin: 0 0 8px; font-size: 16px; }
+  .muted { color: var(--muted); font-size: 13.5px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  @media (max-width: 740px) { .grid2 { grid-template-columns: 1fr; } }
+  textarea, input[type="text"], select { width: 100%; background: #f4f4f5; color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 13.5px; }
+  textarea { min-height: 70px; resize: vertical; }
+  .qual-box { background: #ececec; border: 1px solid #9ca3af; border-top-width: 4px; border-radius: 9px; padding: 9px 11px; }
+  .term-row { display: grid; grid-template-columns: 1fr auto auto; gap: 6px; align-items: center; padding: 4px 0; border-top: 1px solid #d4d4d4; font-size: 12.5px; }
+  .seg { display: inline-flex; border: 1px solid #8c8c8c; border-radius: 6px; overflow: hidden; background: #f4f4f5; }
+  .seg button { border: 0; background: transparent; color: #1c1917; padding: 2px 7px; font-size: 11px; font-weight: 700; cursor: pointer; }
+  .seg button.on { background: #0f766e; color: #ffffff; }
+  .out-box { background: #ebebeb; border: 1px solid #737373; border-left: 5px solid #0f766e; border-radius: 10px; padding: 13px 15px; white-space: pre-wrap; font-size: 13.5px; line-height: 1.55; }
+  .party-pill { border: 1.5px solid #737373; background: #e4e4e4; border-radius: 999px; padding: 5px 12px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .party-pill.active { background: #1c1917; color: #fafafa; border-color: #1c1917; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="row">
+      <a class="btn btn-soft" href="index.html">⌂ Rezeption</a>
+      <button class="btn btn-teal" onclick="copyShareLink()">⇄ Link für Gegenüber kopieren (#share)</button>
+      <button class="btn btn-soft" onclick="exportGemJSON()">↓ Stand sichern</button>
+      <button class="btn btn-soft" onclick="resetGem()">↺ Neu</button>
+    </div>
+    <button class="btn btn-soft" onclick="ProtaCore.openEmergencyModal()">⛑ Sofort-Hilfe</button>
+  </div>
+
+  <div class="card">
+    <span class="sec-lbl">Trakt C · Mehrpersonen-Raum (2 oder mehr Parteien · 100 % Lokal &amp; Link-basiert)</span>
+    <h1>Pro-Gemeinsam · Verbindung, Umgestaltung &amp; Fairer Ausgleich</h1>
+    <p class="muted" style="margin:0">
+      Wenn zwei Elemente wie Wasserstoff und Sauerstoff zusammenfinden, entsteht mit einem kraftvollen Knall etwas Neues – die Energie fliesst scheinbar mühelos. Soll sich eine Verbindung neu ordnen, vertiefen oder in Achtung trennen, braucht es auf dem gleichen Energie-Niveau bewusste Sorgfalt, Wertschätzung und Fairness, damit die Kraft unbeschadet zu allen Beteiligten zurückfliessen kann. Dieser Raum führt euch ergebnisoffen von der ehrlichen Bilanz über den Link-Austausch bis zum gemeinsamen Vertrag.
+    </p>
+  </div>
+  <div id="gemApp"></div>
+  <div id="protaFooter"></div>
+</div>
+
+<script>
+const WORKER_URL = (function () {
+  const u = localStorage.getItem('prota_ai_url');
+  return (!u || u.indexOf('workers.dev') < 0) ? Array.of('https:/', 'prota-ai.stephan-mayenknecht.workers.dev').join('/') : u;
+})();
+
+const GEM_KEY = 'prota_gemeinsam_v1';
+
+const POLE_META = Array.of(
+  null,
+  { pol: 1, typ: 'Geniesser', hex: '#ef4444', terms: Array.of('Dankbarkeit', 'Geborgenheit', 'Sicherheit') },
+  { pol: 2, typ: 'Spezialist', hex: '#3b82f6', terms: Array.of('Hingabe', 'Verschmelzung', 'Treue') },
+  { pol: 3, typ: 'Inszenierer', hex: '#ec4899', terms: Array.of('Präsenz', 'Bewunderung', 'Anerkennung') },
+  { pol: 4, typ: 'Bewahrer', hex: '#18181b', terms: Array.of('Verlässlichkeit', 'Wertschätzung', 'Fairer Halt') },
+  { pol: 5, typ: 'Optimierer', hex: '#f8fafc', terms: Array.of('Klarheit', 'Entwicklung', 'Weitblick') },
+  { pol: 6, typ: 'Mitstreiter', hex: '#22c55e', terms: Array.of('Unterstützung', 'Zugehörigkeit', 'Loyalität') },
+  { pol: 7, typ: 'Kreativer', hex: '#eab308', terms: Array.of('Leichtigkeit', 'Abwechslung', 'Freiheit') },
+  { pol: 8, typ: 'Leader', hex: '#06b6d4', terms: Array.of('Fürsorge', 'Einfluss', 'Verantwortung') }
+);
+
+const CONTEXTS = Array.of(
+  'Beziehung & Partnerschaft vertiefen',
+  'Trennung & faire Übergabe gestalten (H₂O-Ausgleich)',
+  'Familie & Generationen klären',
+  'Team, Verein oder gemeinsames Projekt ausrichten'
+);
+
+function makeParty(name) {
+  return {
+    name: name,
+    energy: 6,
+    view: '',
+    wish: '',
+    give: {},
+    need: {},
+    signed: false
+  };
+}
+
+let st = {
+  context: CONTEXTS[0],
+  activeIdx: 0,
+  parties: Array.of(makeParty('Partei A'), makeParty('Partei B')),
+  mirrorText: '',
+  contractDraft: '',
+  contractType: 'Entwicklungs-Vertrag'
+};
+
+function cleanCH(str) {
+  let s = (str || '').replace(/ß/g, 'ss').trim();
+  s = s.replace(/^(grüezi|hallo|guten tag|hey|hi)[,!.\s-]*/i, '');
+  if (s && !/[.!?»"…)]$/.test(s)) s += '.';
+  return s;
+}
+
+function getAkademieHints() {
+  try {
+    const arr = JSON.parse(localStorage.getItem('prota_akademie_log_v1'));
+    if (Array.isArray(arr) && arr.length) {
+      return '\nAKADEMIE-REGELN:\n' + arr.slice(0, 5).map(function (x) { return '- ' + x.finding; }).join('\n');
+    }
+  } catch (e) {}
+  return '';
+}
+
+async function askGemAI(sys, usr) {
+  for (let a = 1; a <= 3; a++) {
+    try {
+      const ctrl = new AbortController();
+      const tid = setTimeout(function () { ctrl.abort(); }, 24000);
+      const r = await fetch(WORKER_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+        body: JSON.stringify({ system: sys, messages: Array.of({ role: 'user', content: usr }) }),
+        signal: ctrl.signal
+      });
+      clearTimeout(tid);
+      const d = await r.json().catch(function () { return {}; });
+      if (r.ok && d && d.reply && d.reply.indexOf('{"error"') !== 0) {
+        return cleanCH(d.reply);
+      }
+    } catch (e) {}
+    await new Promise(function (res) { setTimeout(res, a * 900); });
+  }
+  return '';
+}
+
+function save() {
+  try { localStorage.setItem(GEM_KEY, JSON.stringify(st)); } catch (e) {}
+}
+
+function load() {
+  try {
+    const raw = localStorage.getItem(GEM_KEY);
+    if (raw) st = Object.assign(st, JSON.parse(raw));
+  } catch (e) {}
+  const h = window.location.hash || '';
+  if (h.indexOf('#share=') === 0) {
+    try {
+      const decoded = JSON.parse(decodeURIComponent(escape(atob(h.slice(7)))));
+      if (decoded && Array.isArray(decoded.parties) && decoded.parties.length >= 2) {
+        st = Object.assign(st, decoded);
+        if (st.parties.length >= 2 && st.activeIdx === 0) st.activeIdx = 1;
+        save();
+      }
+    } catch (e) {}
+  }
+}
+
+function copyShareLink() {
+  save();
+  const payload = btoa(unescape(encodeURIComponent(JSON.stringify(st))));
+  const url = window.location.href.split('#')[0] + '#share=' + payload;
+  if (navigator.clipboard) navigator.clipboard.writeText(url);
+  alert('Gemeinsamer Sitzungs-Link (#share) wurde kopiert!\n\nSende diesen Link an die andere Partei: Sie öffnet ihn im Browser, sieht euren bisherigen Stand, füllt ihre Sicht aus und schickt den aktualisierten Link wieder zurück.');
+}
+function addParty() {
+  if (st.parties.length >= 6) return;
+  const letter = String.fromCharCode(65 + st.parties.length);
+  st.parties.push(makeParty('Partei ' + letter));
+  st.activeIdx = st.parties.length - 1;
+  save();
+  render();
+}
+
+function setPartyVal(side, term, val) {
+  const p = st.parties[st.activeIdx];
+  if (!p) return;
+  p[side] = p[side] || {};
+  p[side][term] = val;
+  save();
+  render();
+}
+
+function summarizeParty(p) {
+  const gives = new Array();
+  const needs = new Array();
+  for (let i = 1; i <= 8; i++) {
+    POLE_META[i].terms.forEach(function (t) {
+      if ((p.give && p.give[t]) > 0) gives.push(t + ' (Pol ' + i + ')');
+      if ((p.need && p.need[t]) > 0) needs.push(t + ' (Pol ' + i + ')');
+    });
+  }
+  return p.name + ' (Energie-Reserve: ' + p.energy + '/9)\n' +
+    '  Sicht der Lage: ' + (p.view || 'Noch offen') + '\n' +
+    '  Wunsch / Zielbild: ' + (p.wish || 'Noch offen') + '\n' +
+    '  Bringt aktiv ein: ' + (gives.join(', ') || 'Keine Auswahl') + '\n' +
+    '  Braucht / wünscht sich: ' + (needs.join(', ') || 'Keine Auswahl');
+}
+
+function render() {
+  const root = document.getElementById('gemApp');
+  const p = st.parties[st.activeIdx] || st.parties[0];
+
+  const ctxBtns = CONTEXTS.map(function (c) {
+    const on = st.context === c;
+    return '<button type="button" class="btn ' + (on ? 'active' : 'btn-soft') + '" onclick="st.context=\'' + c + '\';save();render()">' + c + '</button>';
+  }).join('');
+
+  const partyTabs = st.parties.map(function (pt, idx) {
+    const on = idx === st.activeIdx;
+    return '<button type="button" class="party-pill ' + (on ? 'active' : '') + '" onclick="st.activeIdx=' + idx + ';save();render()">' +
+      (pt.signed ? '✓ ' : '') + escapeHtml(pt.name) + '</button>';
+  }).join('');
+
+  const qualCards = Array.of(1, 2, 3, 4, 5, 6, 7, 8).map(function (pol) {
+    const m = POLE_META[pol];
+    const rows = m.terms.map(function (t) {
+      const g = (p.give && p.give[t]) || 0;
+      const n = (p.need && p.need[t]) || 0;
+      const seg = function (side, cur) {
+        return '<div class="seg">' + Array.of(0, 1, 2).map(function (v) {
+          const lbl = v === 0 ? '·' : (v === 1 ? '+' : '++');
+          return '<button type="button" class="' + (cur === v ? 'on' : '') + '" onclick="setPartyVal(\'' + side + '\',\'' + t + '\',' + v + ')">' + lbl + '</button>';
+        }).join('') + '</div>';
+      };
+      return '<div class="term-row"><span>' + t + '</span>' + seg('give', g) + seg('need', n) + '</div>';
+    }).join('');
+    return '<div class="qual-box" style="border-top-color:' + m.hex + '">' +
+      '<div class="row" style="justify-content:space-between"><b>' + pol + ' · ' + m.typ + '</b><span class="muted" style="font-size:11px">Bringe ein | Brauche</span></div>' +
+      rows + '</div>';
+  }).join('');
+
+  root.innerHTML =
+    '<div class="card">' +
+    '<span class="sec-lbl">Etappe 1 · Ausrichtung &amp; Beteiligte Parteien</span>' +
+    '<div class="row" style="margin-bottom:10px">' + ctxBtns + '</div>' +
+    '<div class="row" style="justify-content:space-between;margin-bottom:10px">' +
+    '<div class="row">' + partyTabs +
+    (st.parties.length < 6 ? '<button type="button" class="btn btn-soft" style="padding:4px 10px;font-size:12px" onclick="addParty()">+ Weitere Partei</button>' : '') +
+    '</div>' +
+    '<button type="button" class="btn btn-teal" onclick="copyShareLink()">⇄ Stand als Link für ' + escapeHtml(st.parties[(st.activeIdx + 1) % st.parties.length].name) + ' kopieren</button>' +
+    '</div>' +
+
+    '<div class="card-hi">' +
+    '<div class="grid2">' +
+    '<div><label style="font-size:12px;font-weight:700">Name / Rolle dieser Partei:</label>' +
+    '<input type="text" value="' + escapeAttr(p.name) + '" oninput="st.parties[st.activeIdx].name=this.value;save()"></div>' +
+    '<div><label style="font-size:12px;font-weight:700">Aktuelle Energie- &amp; Belastungs-Reserve (' + p.energy + '/9):</label>' +
+    '<input type="range" min="1" max="9" value="' + p.energy + '" oninput="st.parties[st.activeIdx].energy=+this.value;save();render()"></div>' +
+    '</div>' +
+    '<div class="grid2" style="margin-top:8px">' +
+    '<div><label style="font-size:12px;font-weight:700">Meine Sicht auf die aktuelle Situation (ohne Vorwurf):</label>' +
+    '<textarea placeholder="Was schätze ich an unserer Verbindung, und was hat sich verändert?" oninput="st.parties[st.activeIdx].view=this.value;save()">' + escapeHtml(p.view) + '</textarea></div>' +
+    '<div><label style="font-size:12px;font-weight:700">Mein Wunschbild für die Zukunft (positiv formuliert):</label>' +
+    '<textarea placeholder="Woran erkenne ich, dass wir eine faire, stimmige Lösung gefunden haben?" oninput="st.parties[st.activeIdx].wish=this.value;save()">' + escapeHtml(p.wish) + '</textarea></div>' +
+    '</div>' +
+    '</div>' +
+    '</div>' +
+
+    '<div class="card">' +
+    '<div class="row" style="justify-content:space-between">' +
+    '<span class="sec-lbl">Etappe 2 · Die 24 Protagonistar-Qualitäten (' + escapeHtml(p.name) + ')</span>' +
+    '<span class="muted" style="font-size:12px">Links: <b>Bringe ich ein</b> · Rechts: <b>Brauche / wünsche ich</b></span>' +
+    '</div>' +
+    '<div class="grid2">' + qualCards + '</div>' +
+    '</div>' +
+    renderSynthesisSection();
+}
+function renderSynthesisSection() {
+  const sigBtns = st.parties.map(function (pt, idx) {
+    return '<button type="button" class="btn ' + (pt.signed ? 'active' : 'btn-soft') + '" onclick="toggleSign(' + idx + ')">' +
+      (pt.signed ? '✓ Unterzeichnet: ' : '✍ Zustimmen: ') + escapeHtml(pt.name) + '</button>';
+  }).join('');
+
+  return '<div class="card">' +
+    '<span class="sec-lbl">Etappe 3 · Mitte-9-Spiegel &amp; Gemeinsamer Schluss-Vertrag</span>' +
+    '<div class="row" style="justify-content:space-between">' +
+    '<span class="muted">Wenn alle Parteien ihre Sicht eingetragen haben, erstellt die Mitte 9 den gemeinsamen Ausgleichs-Spiegel:</span>' +
+    '<button type="button" id="btnMirror" class="btn btn-teal" onclick="runCommonMirror()">◎ Gemeinsame Bilanz &amp; Brücken beleuchten →</button>' +
+    '</div>' +
+    (st.mirrorText ? '<div class="out-box" style="margin-top:10px">' + escapeHtml(st.mirrorText) + '</div>' : '') +
+
+    '<div class="card-hi" style="margin-top:12px">' +
+    '<div class="row" style="justify-content:space-between">' +
+    '<b>Etappe 4 · Gemeinsame Vereinbarung (Ergebnisoffen)</b>' +
+    '<div class="row">' +
+    '<select id="contractTypeSel" style="width:auto" onchange="st.contractType=this.value;save()">' +
+    Array.of('Entwicklungs-Vertrag (Beziehung stärken)', 'Trennungs- & Übergabe-Vertrag (H₂O-Ausgleich)', 'Kooperations- & Projekt-Vertrag').map(function (ct) {
+      return '<option value="' + ct + '"' + (st.contractType === ct ? ' selected' : '') + '>' + ct + '</option>';
+    }).join('') +
+    '</select>' +
+    '<button type="button" id="btnContract" class="btn" onclick="draftCommonContract()">✦ Vertrags-Entwurf formulieren →</button>' +
+    '</div>' +
+    '</div>' +
+    (st.contractDraft
+      ? '<textarea id="contractEdit" rows="6" style="margin-top:8px" oninput="st.contractDraft=this.value;save()">' + escapeHtml(st.contractDraft) + '</textarea>' +
+        '<div class="row" style="margin-top:8px;justify-content:space-between">' +
+        '<div class="row">' + sigBtns + '</div>' +
+        '<button type="button" class="btn btn-soft" onclick="copyShareLink()">⇄ Finalen Stand an alle senden</button>' +
+        '</div>'
+      : '') +
+    '</div>' +
+
+    '<div class="card-hi" style="margin-top:10px">' +
+    '<b style="font-size:13px">Vertiefung in spezialisierten Einzel-Räumen (bei Bedarf):</b>' +
+    '<div class="row" style="margin-top:6px">' +
+    '<a class="btn btn-soft" href="aufstellung.html">△ 3D-Aufstellung &amp; Sparring</a>' +
+    '<a class="btn btn-soft" href="pro-waage.html">⚖ Wechsel-Waage</a>' +
+    '<a class="btn btn-soft" href="pro-plus.html">✨ PRO-PLUS (Aufbau-Ziele)</a>' +
+    '<a class="btn btn-soft" href="resilienz-wuerfel.html">❖ Resilienz-Würfel</a>' +
+    '<a class="btn btn-soft" href="reflecting-team.html">◎ Reflecting Team</a>' +
+    '</div>' +
+    '</div>' +
+    '</div>';
+}
+
+async function runCommonMirror() {
+  const btn = document.getElementById('btnMirror');
+  if (btn) btn.disabled = true;
+  st.mirrorText = 'Die neutrale Mitte 9 betrachtet alle Beiträge, Energie-Reserven und Qualitäten …';
+  render();
+
+  const summary = st.parties.map(summarizeParty).join('\n\n');
+  const sys = 'Du bist die neutrale Mitte 9 im Protagonistar-System (Schweizer Rechtschreibung ss statt ß, Du-/Euch-Form, KEINE Begrüssung). ' +
+    'Metapher H2O: Wie Wasserstoff und Sauerstoff bei der Verbindung viel Energie freisetzen, braucht eine Umgestaltung oder Trennung ebenso viel bewusste Wertschätzung und Fairness, damit die Energie unbeschadet zu allen Beteiligten zurückfliessen kann. ' +
+    'Alle Ebenen sind gleichwertig; wir bewerten Verhalten statt starrem Sein. ' +
+    'Formuliere eine klare, unparteiische Spiegelung in 3 kurzen Absätzen (max. 190 Wörter): ' +
+    '1. Gemeinsame Stärken, verbindende Qualitäten und wo sich eure Pole ergänzen. ' +
+    '2. Wo ein Ungleichgewicht oder tiefe Energie-Reserve (1–3/9) spürbar ist und wie ein fairer Ausgleich auf gleicher oder anderer Ebene gelingt. ' +
+    '3. Eine konkrete Brücken-Frage an alle Beteiligten zur Vorbereitung des gemeinsamen Vertrags.' + getAkademieHints();
+
+  const rep = await askGemAI(sys, 'Ausrichtung: ' + st.context + '\n\nBETEILIGTE PARTEIEN:\n' + summary);
+  st.mirrorText = rep || 'Eure Einträge zeigen, wie viel bereits investiert wurde. Prüft gemeinsam, welche Qualitäten jeder freiwillig einbringt und wo klare, faire Grenzen oder Übergaben für beide Seiten Energie freisetzen.';
+  save();
+  render();
+}
+
+async function draftCommonContract() {
+  const btn = document.getElementById('btnContract');
+  if (btn) btn.disabled = true;
+  st.contractDraft = 'Formuliere fairen, positiv ausgerichteten Vertrags-Entwurf …';
+  render();
+
+  const summary = st.parties.map(summarizeParty).join('\n\n');
+  const sys = 'Du formulierst im Protagonistar-System einen klaren, fairen, ergebnisoffenen "' + st.contractType + '" für die beteiligten Parteien (Schweizer Rechtschreibung ss statt ß, KEINE Begrüssung). ' +
+    'WICHTIG: Prinzip Lila Elefant (positiv formuliert ohne Verneinungen/Schuldzuweisungen), Gesetz der Mitte (fairer Ausgleich, Wertschätzung des Bisherigen, freie Rückkehr der Energie zu allen Beteiligten). ' +
+    'Gliedere in 4 knappe Punkte: 1. Gemeinsame Haltung & Würdigung, 2. Konkrete Vereinbarungen & Ausgleich, 3. Schutz & Grenzen bei Belastung, 4. Überprüfungs-Termin (max. 180 Wörter).';
+
+  const rep = await askGemAI(sys, 'Kontext: ' + st.context + '\n\nPARTEIEN:\n' + summary + '\n\nSPIEGEL:\n' + (st.mirrorText || '-'));
+  st.contractDraft = rep || '1. Haltung: Wir begegnen uns auf Augenhöhe und achten das, was gemeinsam entstanden ist.\n2. Ausgleich: Wir regeln offene Punkte sachlich und fair.\n3. Grenzen: Jede Seite achtet auf ihre Energie-Reserve.\n4. Rückblick: In 14 Tagen prüfen wir gemeinsam, wie sich die Vereinbarung bewährt.';
+  save();
+  render();
+}
+
+function toggleSign(idx) {
+  if (!st.parties[idx]) return;
+  st.parties[idx].signed = !st.parties[idx].signed;
+  if (st.parties[idx].signed && window.ProtaCore) {
+    ProtaCore.addResource('Gemeinsamer Vertrag (' + st.contractType + ') unterzeichnet von ' + st.parties[idx].name, 'Pro-Gemeinsam', 9);
+  }
+  save();
+  render();
+}
+
+function exportGemJSON() {
+  const blob = new Blob([JSON.stringify(st, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'protagonistar-gemeinsam-' + new Date().toISOString().slice(0, 10) + '.json';
+  a.click();
+}
+
+function resetGem() {
+  if (!confirm('Gemeinsame Sitzung wirklich zurücksetzen?')) return;
+  localStorage.removeItem(GEM_KEY);
+  history.replaceState(null, '', window.location.pathname);
+  location.reload();
+}
+
+function escapeHtml(s) {
+  return (s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+function escapeAttr(s) {
+  return escapeHtml(s).replace(/"/g, '&quot;');
+}
+
+load();
+if (window.ProtaCore) {
+  ProtaCore.logVisit('pro-gemeinsam.html', 'Pro-Gemeinsam (Mehrpersonen-Raum)');
+  ProtaCore.renderSessionFooter('protaFooter', 'Pro-Gemeinsam (Mehrpersonen-Raum)');
+}
+render();
+</script>
+</body>
+</html>
