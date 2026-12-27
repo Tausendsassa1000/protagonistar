@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Zurück-nach-vorne – Ressourcen-Brücke &amp; Kraft-Raum | PROTAGONISTAR</title>
+<meta name="description" content="Reise chronologisch vor eine Belastung in deine Ressourcen: Verankere Farbe (Level 1–18), Klang, Kraft-Objekt & Power-Begriff und bringe diese Stärke ins Heute.">
+<meta property="og:title" content="Zurück-nach-vorne · Ressourcen-Brücke & Kraft-Raum">
+<meta property="og:description" content="Stärke deine Ressourcen mit Farbe, Klang, Kraft-Objekt und Power-Begriff und verankere sie im Rucksack.">
+
+<script src="prota-core.js"></script>
+<style>
+  :root {
+    --bg: #bfbfbf; --card: #d4d4d4; --hi: #e2e2e2; --border: #8c8c8c;
+    --text: #1c1917; --muted: #44403c; --accent: #0f766e;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; min-height: 100dvh; background: var(--bg); font-family: system-ui, -apple-system, sans-serif; color: var(--text); line-height: 1.5; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 16px 14px 48px; display: flex; flex-direction: column; gap: 14px; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; }
+  .btn { appearance: none; border: 1px solid #404040; background: #525252; color: #fafafa; padding: 8px 13px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; transition: all .15s; }
+  .btn:hover { background: #3f3f46; }
+  .btn.active { background: #1c1917; border-color: #1c1917; color: #fafafa; }
+  .btn-soft { background: #e4e4e4; color: var(--text); border: 1px solid var(--border); }
+  .btn-soft:hover { background: #efefef; }
+  .btn-teal { background: #0f766e; border-color: #115e59; color: #ffffff; }
+  .btn-teal:hover { background: #115e59; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; }
+  .card-hi { background: var(--hi); border: 1px solid #737373; border-radius: 11px; padding: 13px 15px; }
+  .sec-lbl { font-size: 11px; font-weight: 800; letter-spacing: .7px; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: 6px; }
+  h1 { margin: 0 0 6px; font-size: 20px; }
+  h2 { margin: 0 0 8px; font-size: 16px; }
+  .muted { color: var(--muted); font-size: 13.5px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  @media (max-width: 740px) { .grid2, .grid4 { grid-template-columns: 1fr; } }
+  textarea, input[type="text"], select { width: 100%; background: #f4f4f5; color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 13.5px; }
+  .warn-box { background: #fef3c7; border: 1px solid #d97706; border-left: 5px solid #b45309; border-radius: 10px; padding: 11px 14px; font-size: 13px; color: #451a03; }
+  .pole-pill { display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; background: #e4e4e4; border: 1px solid #737373; }
+  .pole-dot { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(0,0,0,.3); }
+  .choice-tile { background: #ebebeb; border: 1px solid #8c8c8c; border-radius: 10px; padding: 10px 12px; text-align: left; cursor: pointer; font: inherit; color: var(--text); }
+  .choice-tile.selected { border: 2px solid #1c1917; background: #ffffff; }
+  .chat-box { background: #ececec; border: 1px solid var(--border); border-radius: 11px; padding: 12px; max-height: 280px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+  .msg-ai { background: #ffffff; border-left: 4px solid #0f766e; padding: 8px 12px; border-radius: 9px; font-size: 13.5px; }
+  .msg-user { background: #d6d3d1; align-self: flex-end; padding: 8px 12px; border-radius: 9px; font-size: 13.5px; max-width: 82%; }
+  .chip { display: inline-block; padding: 4px 10px; border-radius: 999px; background: #e4e4e4; border: 1px solid #8c8c8c; font-size: 12.5px; cursor: pointer; }
+  .chip.active { background: #1c1917; color: #fafafa; border-color: #1c1917; }
+  .step-dot { padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; background: #c6c6c6; color: #44403c; }
+  .step-dot.active { background: #1c1917; color: #fafafa; }
+  .step-dot.done { background: #0f766e; color: #ffffff; }
+  #farbraumOverlay { display: none; position: fixed; inset: 0; z-index: 9999; flex-direction: column; justify-content: space-between; align-items: center; padding: 28px 20px; transition: background 0.8s ease; }
+  #farbraumOverlay.open { display: flex; }
+  .fr-power-word { font-size: clamp(28px, 6vw, 64px); font-weight: 800; letter-spacing: 2px; text-transform: uppercase; text-align: center; padding: 18px 32px; border-radius: 18px; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.28); transition: opacity .5s ease; }
+  .fr-controls { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; background: rgba(28, 25, 23, 0.78); padding: 10px 14px; border-radius: 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="row">
+      <a class="btn btn-soft" href="index.html">⌂ Rezeption</a>
+      <a class="btn btn-soft" href="pro-akademie.html">🎓 Pro-Akademie</a>
+      <a class="btn btn-soft" href="farbraum.html">▣ 360°-Farbraum</a>
+      <a class="btn btn-soft" href="foto.html">📷 Foto-App</a>
+    </div>
+    <div class="row">
+      <span class="pole-pill"><span class="pole-dot" id="badgeDot" style="background:#737373"></span><span id="badgeText">Pol: Wird geortet</span></span>
+      <button class="btn btn-soft" onclick="if(window.ProtaCore) ProtaCore.openEmergencyModal(); else alert('Notruf: CH 143 | DE 0800 111 0 111 | AT 142 | LI 143');">⛑ Sofort-Hilfe</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <div>
+        <span class="sec-lbl">Systemische Ressourcen-Brücke · Trakt B/C</span>
+        <h1>Zurück-nach-vorne · Kraft-Erlebnis verankern</h1>
+      </div>
+      <div class="row">
+        <button id="modeIntroBtn" class="btn active" onclick="setKnowledgeMode('einsteiger')">Neu hier (Alltagssprache)</button>
+        <button id="modeExpertBtn" class="btn btn-soft" onclick="setKnowledgeMode('vertraut')">Protagonistar-Modus</button>
+      </div>
+    </div>
+    <div class="row" id="stepIndicator" style="margin-top:10px">
+      <span class="step-dot active" data-step="1">1. Sicherheit &amp; Kontrakt</span>
+      <span class="step-dot" data-step="2">2. Kraft-Pol orten</span>
+      <span class="step-dot" data-step="3">3. Reise «Davor» &amp; 4 Elemente</span>
+      <span class="step-dot" data-step="4">4. Brücke ins Heute</span>
+    </div>
+  </div>
+
+  <div class="card" id="secStep1">
+    <span class="sec-lbl">Schritt 1 · Schutz-Rahmen &amp; Zustimmung</span>
+    <div class="warn-box" style="margin-bottom:12px">
+      <b>Sicherheitshinweis:</b> Dieses Werkzeug führt bewusst <b>nicht</b> in schmerzvolle oder traumatische Erlebnisse, sondern stärkt ausschliesslich Ressourcen chronologisch <b>davor</b>. Bei schweren Belastungen nutze bitte professionelle Hilfe (Button <b>«Sofort-Hilfe»</b> oben rechts).
+    </div>
+    <div class="card-hi">
+      <h2>Ablauf der Reise</h2>
+      <p class="muted" style="margin:0 0 8px">Wir stärken heute <b>einen</b> Schwerpunkt (Step-by-Step): Du reist in einen guten Moment <b>davor</b>, verankerst das Gefühl mit <b>Farbe (Level 1–18), Klang (Oktave &amp; Modulation), Kraft-Objekt und Power-Begriff</b> und schreitest damit zurück ins Heute.</p>
+      <label class="muted" style="font-weight:700;display:block">Was führt dich heute hierher? (Optional):</label>
+      <input type="text" id="visitReason" placeholder="z. B. Mehr Ruhe, Vertrauen fassen, wieder Leichtigkeit spüren...">
+      <div class="row" style="margin-top:12px">
+        <button class="btn btn-teal" onclick="acceptContract()">✓ Einverstanden – Reise starten</button>
+      </div>
+    </div>
+  </div>
+  <div class="card" id="secStep2" style="display:none">
+    <span class="sec-lbl">Schritt 2 · Welcher Kraft-Pol möchte heute gestärkt werden?</span>
+    <div class="grid4" id="poleChoiceGrid"></div>
+    <div class="card-hi" style="margin-top:12px">
+      <label class="muted" style="font-weight:700;display:block;margin-bottom:4px">Oder beschreibe in 2–3 eigenen Worten, was du dir wünschst:</label>
+      <div class="row">
+        <input type="text" id="freeKeywordInput" style="flex:1" placeholder="z. B. Geborgenheit, Halt, Klarheit, Mut...">
+        <button class="btn" onclick="detectPoleFromText(false)">Pol ermitteln</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="secStep3" style="display:none">
+    <span class="sec-lbl">Schritt 3 · Zeitreise «Davor» &amp; deine 4 Kraft-Elemente</span>
+    <div class="card-hi" id="immersionGuideBox" style="margin-bottom:12px"></div>
+    <div class="grid2">
+      <div class="card-hi">
+        <h2>1. Deine persönliche Pol-Farbe (Level 1–18)</h2>
+        <p class="muted" id="colorStoryText" style="margin:0 0 8px"></p>
+        <div id="colorPreviewBox" style="height:64px;border-radius:10px;border:1px solid #404040;display:flex;align-items:center;justify-content:center;font-weight:800;margin-bottom:8px"></div>
+        <div class="row" style="justify-content:space-between">
+          <button class="btn btn-soft" onclick="shiftColorLevel(-1)">↓ Tiefer (Zentrum)</button>
+          <span id="levelBadge" style="font-weight:800;font-size:13px">Level 12 / 18</span>
+          <button class="btn btn-soft" onclick="shiftColorLevel(1)">↑ Höher (Spitze)</button>
+        </div>
+        <div class="muted" style="font-size:12px;margin-top:6px">Vorschlag: Level 12. Tiefer wirkt sanfter, höher intensiver.</div>
+      </div>
+
+      <div class="card-hi">
+        <h2>2. Dein Klang (Level-Kopplung &amp; Oktave)</h2>
+        <p class="muted" style="margin:0 0 8px">Harmonie-Vorschlag: Klang ist an deinen Farb-Level gekoppelt.</p>
+        <div class="row" style="margin-bottom:8px">
+          <button id="audioToggleBtn" class="btn btn-teal" onclick="toggleAmbientSound()">▶ Meditativen Klang starten</button>
+          <button id="syncToneBtn" class="btn active" onclick="syncOctaveToLevel()">🔗 An Farb-Level gekoppelt</button>
+        </div>
+        <div class="row" style="justify-content:space-between;margin-bottom:8px">
+          <button class="btn btn-soft" onclick="shiftOctave(-1)">↓ Oktave tiefer</button>
+          <span id="octaveBadge" style="font-weight:700;font-size:13px">Oktave: Mittel</span>
+          <button class="btn btn-soft" onclick="shiftOctave(1)">↑ Oktave höher</button>
+        </div>
+        <label class="muted" style="font-size:12px;font-weight:700">Modulations-Dreieck (Klangfarbe):</label>
+        <select id="soundModTriangle" onchange="updateAmbientTexture()">
+          <option value="warm">Ecke 1 · Warm &amp; Umhüllend (Empfohlen)</option>
+          <option value="deep">Ecke 2 · Tief &amp; Geerdet (Unterton)</option>
+          <option value="clear">Ecke 3 · Hell &amp; Schwebend (Oberton)</option>
+        </select>
+      </div>
+      <div class="card-hi">
+        <h2>3. Dein Kraft-Objekt (Talisman)</h2>
+        <p class="muted" style="margin:0 0 6px">Welcher Gegenstand aus dieser Erinnerung – oder für deine Hosentasche – verkörpert diese Kraft?</p>
+        <input type="text" id="kraftObjektInput" placeholder="z. B. warmer Stein, Decke, Kompass, Feder..." oninput="syncSummary()">
+      </div>
+
+      <div class="card-hi">
+        <h2>4. Dein Power-Begriff</h2>
+        <div class="row" id="powerChipsBox" style="margin-bottom:8px"></div>
+        <input type="text" id="powerBegriffInput" placeholder="Dein persönliches Kraft-Wort..." oninput="syncSummary()">
+      </div>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <button class="btn" onclick="openFarbraumMeditation()">▣ Im Farbraum erleben</button>
+      <button class="btn btn-teal" onclick="goToStep4()">Weiter zur Brücke ins Heute →</button>
+    </div>
+  </div>
+
+  <div class="card" id="secStep4" style="display:none">
+    <span class="sec-lbl">Schritt 4 · Erlebnis-Brücke ins Heute &amp; Rucksack</span>
+    <div class="card-hi" style="margin-bottom:12px">
+      <h2>Zurück nach vorne schreiten</h2>
+      <p class="muted" style="margin:0">Schreite jetzt mit deinen 4 Kraft-Elementen im Gepäck Schritt für Schritt nach vorne in die Gegenwart – <b>so, als hätten dir diese Elemente schon immer zur Verfügung gestanden</b>.</p>
+    </div>
+    <div class="card-hi" id="presentCheckBox" style="display:none;margin-bottom:12px">
+      <div id="presentReasonDisplay" class="muted" style="margin-bottom:6px"></div>
+      <input type="text" id="presentShiftInput" placeholder="Wie fühlt sich diese Situation jetzt mit deiner Kraft an?">
+    </div>
+    <div class="card-hi">
+      <div id="finalSetSummary" style="font-size:13.5px;margin-bottom:10px"></div>
+      <div class="row">
+        <button class="btn btn-teal" onclick="saveToRucksack()">🎒 Kraft-Set in den Rucksack speichern</button>
+        <button class="btn" onclick="openFarbraumMeditation()">▣ Farbraum starten</button>
+        <button class="btn btn-soft" onclick="startMultiPolLoop()">∞ Multi-Pol-Loop (aus Rucksack)</button>
+        <a class="btn btn-soft" href="pro-gi.html" onclick="saveToRucksack()">◎ In Versenkung Pro Gi übertragen</a>
+        <a id="fotoBridgeBtn" class="btn btn-soft" href="foto.html">📷 Lieblingsort / Objekt in Foto-App abgleichen</a>
+        <button class="btn btn-soft" onclick="downloadWallpaper()">🖼 Bildschirmschoner (.png)</button>
+      </div>
+      <div id="closingStatement" style="margin-top:10px;font-weight:600;color:#0f766e"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="sec-lbl">Systemische Begleitung</span>
+    <div class="chat-box" id="chatLog"></div>
+    <div class="row" style="margin-top:8px">
+      <input type="text" id="chatInput" style="flex:1" placeholder="Deine Antwort oder Wahrnehmung..." onkeydown="if(event.key==='Enter') sendChatTurn()">
+      <button class="btn btn-teal" onclick="sendChatTurn()">Senden</button>
+    </div>
+  </div>
+  <div id="protaFooter"></div>
+</div>
+
+<div id="farbraumOverlay">
+  <div class="row" style="width:100%;justify-content:space-between">
+    <span id="frPoleLabel" style="font-weight:700;padding:6px 12px;border-radius:999px;background:rgba(0,0,0,.35);color:#fff"></span>
+    <button class="btn" onclick="closeFarbraumMeditation()">✕ Schliessen</button>
+  </div>
+  <div style="text-align:center">
+    <div id="frPowerWordDisplay" class="fr-power-word">VERTRAUEN</div>
+    <div id="frObjektReminder" style="margin-top:12px;font-size:16px;font-weight:600;opacity:.9"></div>
+  </div>
+  <div class="fr-controls">
+    <button class="btn btn-soft" onclick="toggleFrWord()">👁 Power-Begriff ein/aus</button>
+    <button id="frAudioBtn" class="btn btn-teal" onclick="toggleAmbientSound()">▶ Klang starten</button>
+    <button id="frLoopBtn" class="btn btn-soft" onclick="toggleLoopInOverlay()">∞ Pol-Loop: Aus</button>
+  </div>
+</div>
+<script>
+const POLE_DATA = {
+  1: { nr: 1, name: 'Vertrauen & Geborgenheit', gegenpol: 8, baseRgb: new Array(239, 68, 68), freq: 130.81,
+    introHint: 'Ich wünsche mir tiefe Geborgenheit und das Gefühl, nicht alles allein kontrollieren zu müssen.',
+    expertHint: 'Pol 1 (Vertrauen) – Ausgleich für verzerrte 8 (Über-Kontrolle).',
+    keywords: ['vertrauen', 'geborgenheit', 'kontrolle', 'misstrauen', 'sicherheit', 'schutz', 'höhle', 'ruhe', 'loslassen'],
+    story: 'Stell dir eine geschützte Höhle oder Kissenburg vor: Das rötliche Licht, wenn Holzfeuer an die Wände tanzt.',
+    words: ['Urvertrauen', 'Geborgenheit', 'Geschützt', 'Fülle', 'Loslassen', 'Wärme'] },
+  2: { nr: 2, name: 'Hingabe & Sorgfalt', gegenpol: 7, baseRgb: new Array(59, 130, 246), freq: 146.83,
+    introHint: 'Ich sehne mich nach ruhiger Tiefe, Sammlung und innerem Sinn.',
+    expertHint: 'Pol 2 (Hingabe) – Ausgleich für verzerrte 7 (Verzettelung).',
+    keywords: ['hingabe', 'tiefe', 'sinn', 'stille', 'see', 'meer', 'fokus', 'berufung', 'sorgfalt'],
+    story: 'Spüre die ruhige, tragende Tiefe eines stillen Sees: Abgeschieden vom Lärm, klar und ganz bei dir.',
+    words: ['Hingabe', 'Tiefe', 'Stille', 'Sorgfalt', 'Berufung', 'Fokus'] },
+  3: { nr: 3, name: 'Tapferkeit & Würde', gegenpol: 6, baseRgb: new Array(236, 72, 153), freq: 155.56,
+    introHint: 'Ich möchte mutig zu meiner Eigenart stehen und meinen eigenen Weg gehen.',
+    expertHint: 'Pol 3 (Tapferkeit) – Ausgleich für verzerrte 6 (Selbstverleugnung).',
+    keywords: ['mut', 'tapferkeit', 'würde', 'einzigartig', 'zeigen', 'selbstwert', 'grenze', 'bühne'],
+    story: 'Sieh das Leuchten eines Sonnenuntergangs am Strand: Sich zeigen und im Meer spiegeln.',
+    words: ['Tapferkeit', 'Würde', 'Einzigartig', 'Mut', 'Selbstbestimmt', 'Präsenz'] },
+  4: { nr: 4, name: 'Standhaftigkeit & Halt', gegenpol: 5, baseRgb: new Array(24, 24, 27), freq: 174.61,
+    introHint: 'Ich brauche wieder festen Boden unter den Füssen und verlässlichen Halt.',
+    expertHint: 'Pol 4 (Standhaftigkeit) – Ausgleich für verzerrte 5 (Haltlosigkeit).',
+    keywords: ['halt', 'boden', 'wurzeln', 'erde', 'stabil', 'standhaft', 'ankommen', 'gespür'],
+    story: 'Tauche ein in die schützende Dunkelheit der Erde, wo tiefe Wurzeln verlässlichen Halt finden.',
+    words: ['Halt', 'Verwurzelt', 'Standhaft', 'Substanz', 'Bodenhaftung', 'Gespür'] },
+  5: { nr: 5, name: 'Weisheit & Klarheit', gegenpol: 4, baseRgb: new Array(248, 250, 252), freq: 185.00,
+    introHint: 'Ich wünsche mir klare Übersicht, frische Erkenntnis und Weitblick.',
+    expertHint: 'Pol 5 (Weisheit) – Ausgleich für verzerrte 4 (Erstarrung).',
+    keywords: ['klarheit', 'weisheit', 'erkenntnis', 'licht', 'überblick', 'lösung', 'verstehen', 'weitblick'],
+    story: 'Stell dir klares Sonnenlicht vor – wie ein heller Licht-Spot, der Nebel lichtet und Übersicht schenkt.',
+    words: ['Klarheit', 'Weisheit', 'Erkenntnis', 'Weitblick', 'Übersicht', 'Erneuerung'] },
+  6: { nr: 6, name: 'Verbundenheit & Gemeinschaft', gegenpol: 3, baseRgb: new Array(34, 197, 94), freq: 207.65,
+    introHint: 'Ich wünsche mir wohlwollende Verbundenheit und Rückhalt im Miteinander.',
+    expertHint: 'Pol 6 (Verbundenheit) – Ausgleich für verzerrte 3 (Isolation).',
+    keywords: ['gemeinschaft', 'verbunden', 'wald', 'zusammenhalt', 'zugehörigkeit', 'wir', 'team', 'nähe'],
+    story: 'Steh mitten in einem lebendigen, grünen Wald: Bäume, die sich über ihre Wurzeln halten.',
+    words: ['Verbundenheit', 'Zugehörigkeit', 'Zusammenhalt', 'Rückhalt', 'Miteinander', 'Resonanz'] },
+  7: { nr: 7, name: 'Zuversicht & Freiheit', gegenpol: 2, baseRgb: new Array(234, 179, 8), freq: 220.00,
+    introHint: 'Ich wünsche mir wieder Leichtigkeit, Spielraum und Lebensfreude.',
+    expertHint: 'Pol 7 (Zuversicht) – Ausgleich für verzerrte 2 (Schwere/Einengung).',
+    keywords: ['freiheit', 'leichtigkeit', 'freude', 'zuversicht', 'wind', 'spielraum', 'optimismus', 'luft'],
+    story: 'Spüre einen warmen Sommerwind: Gelbe Blätter und Blüten tanzen leicht durch die Luft.',
+    words: ['Freiheit', 'Leichtigkeit', 'Zuversicht', 'Freude', 'Spielraum', 'Optimismus'] },
+  8: { nr: 8, name: 'Gerechtigkeit & Wirksamkeit', gegenpol: 1, baseRgb: new Array(6, 182, 212), freq: 246.94,
+    introHint: 'Ich möchte wieder meine Tatkraft spüren und wirksam für mich einstehen.',
+    expertHint: 'Pol 8 (Gerechtigkeit) – Ausgleich für verzerrte 1 (Ohnmacht).',
+    keywords: ['kraft', 'wirksam', 'stärke', 'ohnmacht', 'handlung', 'führung', 'energie', 'schutz'],
+    story: 'Spüre klare, höchste Energie wie Plasma oder einen Blitz, der Handlungsfähigkeit schenkt.',
+    words: ['Wirksamkeit', 'Stärke', 'Selbstvertrauen', 'Schutz-Kraft', 'Verantwortung', 'Klarheit'] }
+};
+
+let state = { mode: 'einsteiger', step: 1, pole: null, level: 12, octaveOffset: 0, toneLinked: true, objekt: '', powerWord: '', audioOn: false };
+
+function getLevelColor(poleNr, level) {
+  const rgb = POLE_DATA[poleNr].baseRgb;
+  const t = Math.max(1, Math.min(18, level)) / 18;
+  const gray = 115;
+  const r = Math.round(gray + (rgb[0] - gray) * t);
+  const g = Math.round(gray + (rgb[1] - gray) * t);
+  const b = Math.round(gray + (rgb[2] - gray) * t);
+  const hex = '#' + [r, g, b].map(x => x.toString(16).padStart(2, '0')).join('');
+  return { hex: hex, text: (0.299 * r + 0.587 * g + 0.114 * b) > 155 ? '#1c1917' : '#ffffff' };
+}
+
+function getEffectiveFreq() {
+  if (!state.pole) return 220;
+  const base = POLE_DATA[state.pole].freq;
+  const levelOct = state.level <= 6 ? -1 : (state.level >= 13 ? 1 : 0);
+  return base * Math.pow(2, state.toneLinked ? levelOct : state.octaveOffset);
+}
+let audioCtx = null, oscMain = null, oscSub = null, gainNode = null;
+
+function setKnowledgeMode(m) {
+  state.mode = m;
+  document.getElementById('modeIntroBtn').className = m === 'einsteiger' ? 'btn active' : 'btn btn-soft';
+  document.getElementById('modeExpertBtn').className = m === 'vertraut' ? 'btn active' : 'btn btn-soft';
+  renderPoleChoices();
+  if (state.pole) updateLevelAndToneUI();
+}
+
+function setStepIndicator(s) {
+  state.step = s;
+  document.querySelectorAll('#stepIndicator .step-dot').forEach(el => {
+    const n = parseInt(el.dataset.step, 10);
+    el.className = 'step-dot' + (n === s ? ' active' : (n < s ? ' done' : ''));
+  });
+}
+
+function acceptContract() {
+  document.getElementById('secStep1').style.display = 'none';
+  document.getElementById('secStep2').style.display = 'block';
+  setStepIndicator(2);
+  renderPoleChoices();
+  const reason = document.getElementById('visitReason').value.trim();
+  if (reason) {
+    document.getElementById('freeKeywordInput').value = reason;
+    appendUserMsg('Mein Anliegen: ' + reason);
+    detectPoleFromText(true);
+  } else {
+    appendAiMsg('Wähle die Aussage, die heute am besten passt, oder gib 2–3 eigene Stichworte ein.');
+  }
+}
+
+function renderPoleChoices() {
+  document.getElementById('poleChoiceGrid').innerHTML = Object.values(POLE_DATA).map(p => {
+    const txt = state.mode === 'vertraut'
+      ? ('<b>Pol ' + p.nr + ' · ' + p.name + '</b><div class="muted" style="font-size:12px;margin-top:4px">' + p.expertHint + '</div>')
+      : ('<div style="font-size:13px">' + p.introHint + '</div>');
+    return '<button type="button" class="choice-tile' + (state.pole === p.nr ? ' selected' : '') + '" onclick="selectPole(' + p.nr + ')">' + txt + '</button>';
+  }).join('');
+}
+
+function detectPoleFromText(silent) {
+  const raw = document.getElementById('freeKeywordInput').value.trim().toLowerCase();
+  if (!raw) return;
+  if (!silent) appendUserMsg(document.getElementById('freeKeywordInput').value.trim());
+  let best = 1, maxHits = 0;
+  Object.values(POLE_DATA).forEach(p => {
+    let hits = 0;
+    p.keywords.forEach(kw => { if (raw.includes(kw)) hits++; });
+    if (hits > maxHits) { maxHits = hits; best = p.nr; }
+  });
+  selectPole(best);
+}
+function selectPole(nr) {
+  state.pole = nr; state.level = 12; state.toneLinked = true; state.octaveOffset = 0;
+  const p = POLE_DATA[nr];
+  renderPoleChoices();
+  document.getElementById('secStep3').style.display = 'block';
+  setStepIndicator(3);
+  document.getElementById('immersionGuideBox').innerHTML =
+    '<b>Zeitreise «Davor» · ' + p.name + '</b><p class="muted" style="margin:4px 0 0">Geh in deiner Vorstellung zurück in eine Zeit <b>davor</b>, als du <b>' + p.name.toLowerCase() + '</b> ganz selbstverständlich gespürt hast. Passe jetzt deinen Level (Farbe &amp; Klang), dein Kraft-Objekt und deinen Power-Begriff an.</p>';
+  document.getElementById('colorStoryText').textContent = p.story;
+  const chips = document.getElementById('powerChipsBox');
+  chips.innerHTML = p.words.map(w => '<span class="chip" onclick="pickPowerWord(\'' + w + '\', this)">' + w + '</span>').join('');
+  pickPowerWord(p.words[0], chips.firstChild);
+  updateLevelAndToneUI();
+  appendAiMsg('Wir stärken heute Pol ' + p.nr + ' (' + p.name + '). Level 12 (Farbe & Klang gekoppelt) ist vorbereitet – passe es über «Tiefer» oder «Höher» frei an dein Gefühl an.');
+}
+
+function shiftColorLevel(d) {
+  if (!state.pole) return;
+  state.level = Math.max(1, Math.min(18, state.level + d));
+  if (state.toneLinked) state.octaveOffset = state.level <= 6 ? -1 : (state.level >= 13 ? 1 : 0);
+  updateLevelAndToneUI();
+}
+
+function shiftOctave(d) {
+  if (!state.pole) return;
+  state.toneLinked = false;
+  state.octaveOffset = Math.max(-1, Math.min(1, state.octaveOffset + d));
+  updateLevelAndToneUI();
+}
+
+function syncOctaveToLevel() {
+  state.toneLinked = true;
+  state.octaveOffset = state.level <= 6 ? -1 : (state.level >= 13 ? 1 : 0);
+  updateLevelAndToneUI();
+}
+
+function updateLevelAndToneUI() {
+  if (!state.pole) return;
+  const p = POLE_DATA[state.pole]; const col = getLevelColor(state.pole, state.level);
+  document.getElementById('badgeDot').style.background = col.hex;
+  document.getElementById('badgeText').textContent = 'Pol ' + p.nr + ': ' + p.name + ' (Lvl ' + state.level + ')';
+  const box = document.getElementById('colorPreviewBox');
+  box.style.background = col.hex; box.style.color = col.text;
+  box.textContent = p.name + ' · Level ' + state.level + ' (' + col.hex.toUpperCase() + ')';
+  document.getElementById('levelBadge').textContent = 'Level ' + state.level + ' / 18';
+  const effOct = state.toneLinked ? (state.level <= 6 ? -1 : (state.level >= 13 ? 1 : 0)) : state.octaveOffset;
+  document.getElementById('octaveBadge').textContent = 'Oktave: ' + ({ '-1': 'Tief', '0': 'Mittel', '1': 'Hoch' }[String(effOct)]);
+  document.getElementById('syncToneBtn').className = state.toneLinked ? 'btn active' : 'btn btn-soft';
+  if (state.audioOn) startAmbientSound();
+}
+
+function toggleAmbientSound() { state.audioOn ? stopAmbientSound() : startAmbientSound(); }
+
+function startAmbientSound() {
+  if (!state.pole) return;
+  const freq = getEffectiveFreq();
+  const tex = document.getElementById('soundModTriangle').value;
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  stopAmbientSound(true);
+  oscMain = audioCtx.createOscillator(); oscSub = audioCtx.createOscillator(); gainNode = audioCtx.createGain();
+  oscMain.type = tex === 'clear' ? 'triangle' : 'sine'; oscSub.type = 'sine';
+  oscMain.frequency.setValueAtTime(freq, audioCtx.currentTime);
+  oscSub.frequency.setValueAtTime(tex === 'deep' ? freq * 0.5 : (tex === 'clear' ? freq * 1.5 : freq * 1.003), audioCtx.currentTime);
+  gainNode.gain.setValueAtTime(0.001, audioCtx.currentTime);
+  gainNode.gain.exponentialRampToValueAtTime(0.08, audioCtx.currentTime + 1.2);
+  oscMain.connect(gainNode); oscSub.connect(gainNode); gainNode.connect(audioCtx.destination);
+  oscMain.start(); oscSub.start();
+  state.audioOn = true;
+  document.getElementById('audioToggleBtn').textContent = '⏸ Klang pausieren';
+  document.getElementById('frAudioBtn').textContent = '⏸ Klang pausieren';
+}
+function stopAmbientSound(silent) {
+  if (oscMain) { try { oscMain.stop(); oscMain.disconnect(); } catch (e) {} oscMain = null; }
+  if (oscSub) { try { oscSub.stop(); oscSub.disconnect(); } catch (e) {} oscSub = null; }
+  if (!silent) {
+    state.audioOn = false;
+    document.getElementById('audioToggleBtn').textContent = '▶ Meditativen Klang starten';
+    document.getElementById('frAudioBtn').textContent = '▶ Klang starten';
+  }
+}
+
+function updateAmbientTexture() { if (state.audioOn) startAmbientSound(); }
+
+function pickPowerWord(w, el) {
+  state.powerWord = w;
+  document.getElementById('powerBegriffInput').value = w;
+  document.querySelectorAll('#powerChipsBox .chip').forEach(c => c.classList.remove('active'));
+  if (el) el.classList.add('active');
+}
+
+function syncSummary() {
+  state.objekt = document.getElementById('kraftObjektInput').value.trim();
+  state.powerWord = document.getElementById('powerBegriffInput').value.trim();
+}
+
+function openFarbraumMeditation() {
+  if (!state.pole) return;
+  syncSummary();
+  const p = POLE_DATA[state.pole]; const col = getLevelColor(state.pole, state.level);
+  const ov = document.getElementById('farbraumOverlay');
+  ov.style.background = 'radial-gradient(circle at center, ' + col.hex + ' 0%, #1c1917 145%)';
+  ov.style.color = col.text;
+  document.getElementById('frPoleLabel').textContent = 'Pol ' + p.nr + ' · ' + p.name + ' (Level ' + state.level + ')';
+  const wd = document.getElementById('frPowerWordDisplay');
+  wd.textContent = state.powerWord || p.words[0]; wd.style.color = col.text; wd.style.opacity = '1';
+  document.getElementById('frObjektReminder').textContent = state.objekt ? ('Kraft-Objekt: ' + state.objekt) : '';
+  ov.classList.add('open');
+}
+
+let loopTimer = null, loopIdx = 0, loopItems = new Array();
+
+function getSavedKraftSets() {
+  let list = new Array();
+  if (window.ProtaCore && typeof ProtaCore.getState === 'function') {
+    const rs = ProtaCore.getState().rucksack || new Array();
+    list = rs.filter(x => x && x.meta && x.meta.pole).map(x => x.meta);
+  }
+  if (!list.length && state.pole) {
+    const p = POLE_DATA[state.pole];
+    list.push({ pole: p.nr, poleName: p.name, level: state.level, colorHex: getLevelColor(p.nr, state.level).hex, freqHz: Math.round(getEffectiveFreq()), objekt: state.objekt || 'Inneres Symbol', powerBegriff: state.powerWord || p.words[0] });
+  }
+  return list;
+}
+
+function applyLoopSlide(item) {
+  const p = POLE_DATA[item.pole] || POLE_DATA[1];
+  const col = getLevelColor(p.nr, item.level || 12);
+  const ov = document.getElementById('farbraumOverlay');
+  ov.style.background = 'radial-gradient(circle at center, ' + col.hex + ' 0%, #1c1917 145%)';
+  ov.style.color = col.text;
+  document.getElementById('frPoleLabel').textContent = 'Loop · Pol ' + p.nr + ' · ' + p.name + ' (Level ' + (item.level || 12) + ')';
+  const wd = document.getElementById('frPowerWordDisplay');
+  wd.textContent = item.powerBegriff || p.words[0]; wd.style.color = col.text;
+  document.getElementById('frObjektReminder').textContent = item.objekt ? ('Kraft-Objekt: ' + item.objekt) : '';
+  if (state.audioOn && oscMain && oscSub && audioCtx) {
+    const f = item.freqHz || p.freq;
+    oscMain.frequency.setTargetAtTime(f, audioCtx.currentTime, 0.6);
+    oscSub.frequency.setTargetAtTime(f * 1.003, audioCtx.currentTime, 0.6);
+  }
+}
+
+function startMultiPolLoop() {
+  loopItems = getSavedKraftSets();
+  if (!loopItems.length) return;
+  loopIdx = 0;
+  openFarbraumMeditation();
+  applyLoopSlide(loopItems[0]);
+  document.getElementById('frLoopBtn').textContent = '∞ Pol-Loop: Aktiv (' + loopItems.length + ')';
+  if (loopTimer) clearInterval(loopTimer);
+  loopTimer = setInterval(() => {
+    loopIdx = (loopIdx + 1) % loopItems.length;
+    applyLoopSlide(loopItems[loopIdx]);
+  }, 8000);
+}
+
+function toggleLoopInOverlay() {
+  if (loopTimer) {
+    clearInterval(loopTimer); loopTimer = null;
+    document.getElementById('frLoopBtn').textContent = '∞ Pol-Loop: Aus';
+  } else {
+    startMultiPolLoop();
+  }
+}
+
+function closeFarbraumMeditation() {
+  if (loopTimer) { clearInterval(loopTimer); loopTimer = null; }
+  document.getElementById('frLoopBtn').textContent = '∞ Pol-Loop: Aus';
+  document.getElementById('farbraumOverlay').classList.remove('open');
+}
+function toggleFrWord() { const wd = document.getElementById('frPowerWordDisplay'); wd.style.opacity = wd.style.opacity === '0' ? '1' : '0'; }
+
+function goToStep4() {
+  if (!state.pole) return;
+  syncSummary();
+  const p = POLE_DATA[state.pole]; const col = getLevelColor(state.pole, state.level);
+  document.getElementById('secStep4').style.display = 'block';
+  setStepIndicator(4);
+  const reason = document.getElementById('visitReason').value.trim();
+  document.getElementById('presentCheckBox').style.display = reason ? 'block' : 'none';
+  if (reason) document.getElementById('presentReasonDisplay').innerHTML = 'Dein Anliegen zu Beginn: <b>«' + reason + '»</b>';
+  document.getElementById('fotoBridgeBtn').href = 'foto.html?sp=' + p.nr + '&fl=' + state.level;
+  document.getElementById('finalSetSummary').innerHTML =
+    '<b>Dein Kraft-Set (Pol ' + p.nr + ' · ' + p.name + '):</b><br>• <b>Farbe:</b> Level ' + state.level + ' / 18 (' + col.hex.toUpperCase() + ')<br>• <b>Klang:</b> ' + Math.round(getEffectiveFreq()) + ' Hz<br>• <b>Kraft-Objekt:</b> ' + (state.objekt || 'Inneres Symbol') + '<br>• <b>Power-Begriff:</b> ' + (state.powerWord || p.words[0]);
+  appendAiMsg('Schreite jetzt mit deinen vier Kraft-Elementen im Gepäck zurück nach vorne in deine Gegenwart. Speichere dein Set im Rucksack, sobald es sich stimmig anfühlt.');
+  document.getElementById('secStep4').scrollIntoView({ behavior: 'smooth' });
+}
+
+function saveToRucksack() {
+  if (!state.pole) return;
+  syncSummary();
+  const p = POLE_DATA[state.pole]; const col = getLevelColor(state.pole, state.level);
+  const power = state.powerWord || p.words[0];
+  const obj = state.objekt || 'Inneres Symbol';
+  const freq = Math.round(getEffectiveFreq());
+  const summaryTxt = 'Kraft-Anker Pol ' + p.nr + ' (' + p.name + ', Level ' + state.level + '): «' + power + '» · Objekt: ' + obj + ' · Klang: ' + freq + ' Hz';
+  const meta = { pole: p.nr, poleName: p.name, level: state.level, colorHex: col.hex, freqHz: freq, objekt: obj, powerBegriff: power };
+  if (window.ProtaCore && typeof ProtaCore.addResource === 'function') {
+    ProtaCore.addResource(summaryTxt, 'Zurück-nach-vorne', p.nr, meta);
+  } else {
+    const arr = JSON.parse(localStorage.getItem('prota_zurueck_rucksack') || '[]'); arr.push({ text: summaryTxt, source: 'Zurück-nach-vorne', pole: p.nr, meta: meta, at: new Date().toISOString() }); localStorage.setItem('prota_zurueck_rucksack', JSON.stringify(arr));
+  }
+  document.getElementById('closingStatement').textContent = 'Dein Kraft-Set (Pol ' + p.nr + ' · Level ' + state.level + ' · «' + power + '») ist im Rucksack gesichert. Geh mit dieser Stärke und Zuversicht in deinen Tag.';
+  appendAiMsg('Dein Kraft-Set ist sicher im Rucksack verankert. Du gehst gestärkt und klar in deinen Alltag.');
+}
+
+function downloadWallpaper() {
+  if (!state.pole) return;
+  syncSummary();
+  const p = POLE_DATA[state.pole]; const col = getLevelColor(state.pole, state.level);
+  const c = document.createElement('canvas'); c.width = 1080; c.height = 1920;
+  const ctx = c.getContext('2d');
+  const grad = ctx.createRadialGradient(540, 960, 80, 540, 960, 1100);
+  grad.addColorStop(0, col.hex); grad.addColorStop(1, '#1c1917');
+  ctx.fillStyle = grad; ctx.fillRect(0, 0, c.width, c.height);
+  ctx.fillStyle = col.text; ctx.font = 'bold 64px system-ui, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText((state.powerWord || p.words[0]).toUpperCase(), 540, 960);
+  ctx.font = '28px system-ui, sans-serif';
+  ctx.fillText('Pol ' + p.nr + ' · ' + p.name + ' · Level ' + state.level, 540, 1030);
+  const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = 'protagonistar-pol-' + p.nr + '-lvl-' + state.level + '.png'; a.click();
+}
+
+const AI_WORKER_URL = (() => {
+  const u = localStorage.getItem('prota_ai_url');
+  return (!u || u.indexOf('workers.dev') < 0) ? Array.of('https:/', 'prota-ai.stephan-mayenknecht.workers.dev').join('/') : u;
+})();
+let chatHistory = new Array();
+
+function appendAiMsg(txt) {
+  const clean = (txt || '').replace(/ß/g, 'ss').replace(/^(grüezi|hallo|guten tag|hey|hi)[,!.\s-]*/i, '').trim();
+  chatHistory.push({ role: 'assistant', content: clean });
+  const b = document.getElementById('chatLog'); const d = document.createElement('div'); d.className = 'msg-ai'; d.textContent = clean; b.appendChild(d); b.scrollTop = b.scrollHeight;
+}
+function appendUserMsg(txt) {
+  chatHistory.push({ role: 'user', content: txt });
+  const b = document.getElementById('chatLog'); const d = document.createElement('div'); d.className = 'msg-user'; d.textContent = txt; b.appendChild(d); b.scrollTop = b.scrollHeight;
+}
+
+async function askWorkerAI(userTxt) {
+  const p = state.pole ? POLE_DATA[state.pole] : null;
+  const sys = 'Du bist die systemische Begleitung im Raum «Zurück-nach-vorne» (Protagonistar-Kodex: Schweizer Hochdeutsch ss statt ß, Du-Form, KEINE Begrüssungsfloskeln, Prinzip Lila Elefant). ' +
+    (state.mode === 'vertraut' ? 'Modus VERTRAUT: Du darfst Pol-Zahlen, Gegenpol-Dynamik (Summe 9) und Level 1-18 nennen.' : 'Modus EINSTEIGER: Verwende KEIN Fachchinesisch, bleibe in Alltagssprache und Naturbildern.') +
+    ' Wir reisen ausschliesslich VOR den Verlust in die Ressource. Aktueller Schritt: ' + state.step + (p ? (' | Ziel-Pol: ' + p.nr + ' (' + p.name + '), Level ' + state.level) : '') +
+    '. Antworte in 2-3 klaren, stärkenden Sätzen und führe den Gast sanft durch den aktuellen Schritt (ohne offene Fragen am Ende von Schritt 4).';
+  try {
+    const res = await fetch(AI_WORKER_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify({ system: sys, messages: chatHistory.slice(-6) }) });
+    const d = await res.json().catch(() => ({}));
+    if (res.ok && d && d.reply && !d.reply.startsWith('{"error"')) return d.reply;
+  } catch (e) {}
+  return '';
+}
+
+async function sendChatTurn() {
+  const inp = document.getElementById('chatInput'); const txt = inp.value.trim(); if (!txt) return;
+  inp.value = ''; appendUserMsg(txt);
+  if (/(suizid|umbringen|nicht mehr leben|panik|trauma|missbrauch|gewalt)/i.test(txt)) { appendAiMsg('Ich halte hier bewusst inne: Bei tiefen Belastungen oder akuter Not ist ein Online-Werkzeug nicht der richtige Rahmen. Nutze bitte oben rechts den Button «Sofort-Hilfe».'); return; }
+  if (state.step === 1) { document.getElementById('visitReason').value = txt; acceptContract(); return; }
+  if (state.step === 2 && !state.pole) { document.getElementById('freeKeywordInput').value = txt; detectPoleFromText(true); return; }
+  if (state.step === 3 && !document.getElementById('kraftObjektInput').value.trim()) { document.getElementById('kraftObjektInput').value = txt; syncSummary(); }
+  if (state.step === 4) { document.getElementById('presentShiftInput').value = txt; }
+  const aiRep = await askWorkerAI(txt);
+  if (aiRep) { appendAiMsg(aiRep); }
+  else if (state.step === 3) { appendAiMsg('Dieses Element verstärkt deinen Anker spürbar. Gehe weiter zur Brücke ins Heute, sobald du bereit bist.'); }
+  else if (state.step === 4) { appendAiMsg('Stark wahrgenommen. Speichere dein Kraft-Set jetzt oben in deinem Rucksack – du gehst mit dieser Kraft gestärkt in deinen Tag.'); }
+}
+
+appendAiMsg('Wir starten direkt in deine Ressourcen-Brücke: Lies kurz den Sicherheitshinweis, notiere optional dein Anliegen und bestätige den Ablauf.');
+if (window.ProtaCore) { ProtaCore.logVisit('pro-zurueck-nach-vorne.html', 'Zurück-nach-vorne · Ressourcen-Brücke'); ProtaCore.renderSessionFooter('protaFooter', 'Zurück-nach-vorne · Ressourcen-Brücke'); }
+</script>
+</body>
+</html>
