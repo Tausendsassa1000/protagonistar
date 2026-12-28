@@ -127,12 +127,8 @@
             <option value="18">Atem-Zyklus: 18 Sek. (Weit)</option>
             <option value="24">Atem-Zyklus: 24 Sek. (Meister-Welle)</option>
           </select>
-          <select id="selOctave" onchange="octaveMult = parseFloat(this.value) || 1">
-            <option value="0.5">Oktave: Tief (Körper-Bass)</option>
-            <option value="1" selected>Oktave: Mittel (Warm &amp; geerdet)</option>
-            <option value="2">Oktave: Hoch (Sanft)</option>
-          </select>
           <button id="btnSound" class="btn active" onclick="toggleSound()">♪ Atem-Klang: Ein</button>
+          <label style="font-size:12px;color:var(--muted);display:inline-flex;align-items:center;gap:5px" title="Gesamtlautstärke anpassen">🔊 <input type="range" id="volRange" min="0.5" max="2.4" step="0.1" value="1.0" oninput="volMult = parseFloat(this.value) || 1" style="width:76px"></label>
         </div>
       </div>
     </div>
@@ -151,8 +147,8 @@
         <div id="gText" style="font-size:13.5px"></div>
       </div>
 
-      <div class="card-hi" style="font-size:12.5px;border-left:4px solid #0f766e">
-        <b>Verbundener Atem &amp; Graue Klang-Basis:</b> Der ruhige Grundton der Mitte 9 trägt dich durchgehend. Beim Ausatmen mischt sich die Pol-Klangfarbe sanft hinzu und blendet beim Einatmen wieder ins neutrale Zentrum aus.
+      <div id="introCycleCards" class="card-hi" style="font-size:12.5px;border-left:4px solid #0f766e">
+        <b>1/3 · Verbundener Atem – Spiegel der Seele:</b> Atmung beginnt mit dem bewussten Ausatmen – danach füllen sich die Lungen von selbst. Eine ruhige, vollständige Atmung führt deinen gesamten Organismus in tiefe Ausgeglichenheit.
       </div>
     </div>
   </div>
@@ -161,9 +157,9 @@
 </div>
 <script>
 const STATIONS = new Array(
-  { id: 0, pole: 9, name: '0 · Ausgangshaltung (Grau)', short: '0 · Start (Grau)', hex: '#737373', rgb: new Array(115,115,115), label: 'Mitte 9 · Neutrales Zentrum', virtue: 'Ruhe & Sammlung', waves: 3, freq: 110.00, text: 'Stehe aufrecht mit locker gebeugten Knien. Lenke deine Aufmerksamkeit in den Solar Plexus (Mitte 9) und finde in einen ruhigen, verbundenen Atem ohne Pausen.' },
+  { id: 0, pole: 9, name: '0 · Ausgangshaltung (Grau)', short: '0 · Start (Grau)', hex: '#737373', rgb: new Array(115,115,115), label: 'Mitte 9 · Neutrales Zentrum', virtue: 'Ruhe & Sammlung', waves: 3, freq: 110.00, text: 'Stehe aufrecht mit locker gebeugten Knien im Solar Plexus (Mitte 9). Starte mit einem tiefen Ausatmen – danach füllen sich die Lungen von selbst in fliessenden Kreisbahnen.' },
   { id: 1, pole: 1, name: '1 · Nabel & Bauchraum (Rot)', short: '1 · Nabel (Rot)', hex: '#dc2626', rgb: new Array(220,38,38), label: 'Pol 1 · Vertrauen & Geborgenheit', virtue: 'Urvertrauen & Verbundenheit', waves: 4, freq: 130.81, text: 'Beim Ausatmen strömt warme rote Energie wellenförmig in Nabel und Bauchraum. Beim Einatmen fliesst sie in Kreisbahnen zurück ins graue Zentrum.' },
-  { id: 2, pole: 2, name: '2 · Becken-Zentrum (Blau)', short: '2 · Becken (Blau)', hex: '#2563eb', rgb: new Array(37,99,235), label: 'Pol 2 · Hingabe & Sorgfalt', virtue: 'Hingabe & Tiefe', waves: 4, freq: 146.83, text: 'Der Atem sinkt tiefer ins Becken. Spüre ruhige blaue Tiefe, Sammlung und deine Bestimmung – ohne ins Grübeln abzuschweifen.' },
+  { id: 2, pole: 2, name: '2 · Becken-Zentrum (Blau)', short: '2 · Becken (Blau)', hex: '#2563eb', rgb: new Array(37,99,235), label: 'Pol 2 · Hingabe & Sorgfalt', virtue: 'Hingabe & Tiefe', waves: 4, freq: 146.83, text: 'Der Atem sinkt tiefer ins Becken. Spüre in der ruhigen blauen Tiefe deine Bestimmung. Verschmelze mit der Konzentration auf das Wesentliche.' },
   { id: 3, pole: 6, name: '3 · Knie & Erdung (Grün)', short: '3 · Knie (Grün)', hex: '#16a34a', rgb: new Array(22,163,74), label: 'Pol 6 · Verbundenheit & Gemeinschaft', virtue: 'Zugehörigkeit & Dankbarkeit', waves: 4, freq: 155.56, text: 'Die Aufmerksamkeit sinkt zu den leicht gebeugten Knien. Mit der Farbe Grün verbinden wir uns dankbar mit dem lebendigen Miteinander.' },
   { id: 4, pole: 4, name: '4 · Wurzeln & Füsse (Schwarz)', short: '4 · Wurzel (Schwarz)', hex: '#18181b', rgb: new Array(24,24,27), label: 'Pol 4 · Standhaftigkeit & Halt', virtue: 'Verwurzelung & Gespür', waves: 4, freq: 87.31, text: 'Spüre den festen Kontakt deiner Füsse mit dem Boden. Tiefe Wurzeln wachsen in die schützende dunkle Erde und schenken unerschütterlichen Halt.' },
   { id: 5, pole: 5, name: '5 · Scheitel & Licht (Weiss)', short: '5 · Scheitel (Weiss)', hex: '#f8fafc', rgb: new Array(248,250,252), label: 'Pol 5 · Weisheit & Klarheit', virtue: 'Weisheit & Erkenntnis', waves: 4, freq: 185.00, text: 'Der grosse Polsprung nach oben: Richte deine Aufmerksamkeit über den Scheitel ins klare weisse Licht und weite dein Bewusstsein.' },
@@ -175,9 +171,14 @@ const STATIONS = new Array(
   { id: 11, pole: 9, name: '11 · Rückkehr & Abschluss', short: '11 · Abschluss', hex: '#737373', rgb: new Array(115,115,115), label: 'Mitte 9 · Stille', virtue: 'Ruhende Balance', waves: 3, freq: 110.00, text: 'Entspanne alle Muskeln, spüre die gleichmässige Versorgung im ganzen Körper und nimm diese Ruhe mit in deinen Tag.' }
 );
 
-let curStep = 0, playing = false, cycleSec = 10, octaveMult = 1.0, phaseTime = 0, soundOn = true, useRucksack = true;
+let curStep = 0, playing = false, cycleSec = 10, volMult = 1.0, phaseTime = 0, soundOn = true, useRucksack = true;
+const GRAU_INTRO_SLIDES = new Array(
+  '<b>1/3 · Spiegel der Seele &amp; Ausatmen zuerst:</b> Ruhige Atmung erzeugt innere Gelassenheit. Beginne bewusst mit dem Ausatmen – danach füllen sich die Lungen mühelos von selbst.',
+  '<b>2/3 · Kreisbahnen statt Stillstand:</b> Anders als ein Kolben mit Totpunkten umkreisen wir Ein- und Ausatmung in sanften Bögen – gleichmässig und ohne die Luft anzuhalten.',
+  '<b>3/3 · Fliessende Wellen:</b> Die Luft sinkt vorne ruhig nach unten und steigt hinten im Bogen wieder auf. Je weiter und ruhiger deine Kreise werden, desto tiefer wird die Versenkung.'
+);
 let rucksackMap = {};
-let audioCtx = null, oscGray = null, oscGraySub = null, oscPole = null, gainGray = null, gainPole = null, filterNode = null;
+let audioCtx = null, oscGray = null, oscGraySub = null, oscPole = null, gainGrayMid = null, gainGrayDeep = null, gainPole = null, filterNode = null;
 
 function toggleBreathFullscreen(ev) {
   if (ev && ev.target && ev.target.tagName === 'BUTTON') return;
@@ -216,16 +217,20 @@ function ensureAudio() {
     filterNode.connect(audioCtx.destination);
 
     oscGray = audioCtx.createOscillator();
-    oscGraySub = audioCtx.createOscillator();
-    gainGray = audioCtx.createGain();
+    gainGrayMid = audioCtx.createGain();
     oscGray.type = 'sine';
-    oscGraySub.type = 'sine';
     oscGray.frequency.setValueAtTime(110, audioCtx.currentTime);
+    gainGrayMid.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+    oscGray.connect(gainGrayMid);
+    gainGrayMid.connect(filterNode);
+
+    oscGraySub = audioCtx.createOscillator();
+    gainGrayDeep = audioCtx.createGain();
+    oscGraySub.type = 'sine';
     oscGraySub.frequency.setValueAtTime(55, audioCtx.currentTime);
-    gainGray.gain.setValueAtTime(0.0001, audioCtx.currentTime);
-    oscGray.connect(gainGray);
-    oscGraySub.connect(gainGray);
-    gainGray.connect(filterNode);
+    gainGrayDeep.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+    oscGraySub.connect(gainGrayDeep);
+    gainGrayDeep.connect(filterNode);
 
     oscPole = audioCtx.createOscillator();
     gainPole = audioCtx.createGain();
@@ -241,23 +246,26 @@ function ensureAudio() {
   }
 }
 
-/* Graue Mitte (110 Hz) trägt durchgehend; Pol-Klangfarbe blendet mit der Atemwelle sanft ein und aus */
-function updateWaveAudio(poleFreq, smoothFactor) {
+/* Echtes Gegenwogen: Mittel (110 Hz) und Tiefe (55 Hz) schwellen entgegengesetzt; Pol-Klangfarbe blendet sanft ein/aus */
+function updateWaveAudio(poleFreq, smoothFactor, poleNr) {
   if (!soundOn || !playing) return;
   try {
     ensureAudio();
     const now = audioCtx.currentTime;
-    const baseGray = Math.max(45, 110.0 * octaveMult);
-    const targetPole = Math.max(45, poleFreq * octaveMult);
+    const baseGray = 110.0;
+    const targetPole = Math.max(45, poleFreq);
+    const whiteTrim = (poleNr === 5) ? 0.88 : 1.0;
 
     oscGray.frequency.setTargetAtTime(baseGray, now, 0.35);
     oscGraySub.frequency.setTargetAtTime(baseGray * 0.5, now, 0.35);
     oscPole.frequency.setTargetAtTime(targetPole, now, 0.65);
 
-    const grayLevel = 0.032 + (1 - smoothFactor) * 0.048;
-    const poleLevel = 0.004 + smoothFactor * 0.072;
+    const grayMidLevel = (0.018 + (1 - smoothFactor) * 0.048) * volMult;
+    const grayDeepLevel = (0.022 + smoothFactor * 0.068) * volMult;
+    const poleLevel = (0.004 + smoothFactor * 0.072) * whiteTrim * volMult;
 
-    gainGray.gain.setTargetAtTime(grayLevel, now, 0.12);
+    gainGrayMid.gain.setTargetAtTime(grayMidLevel, now, 0.12);
+    gainGrayDeep.gain.setTargetAtTime(grayDeepLevel, now, 0.12);
     gainPole.gain.setTargetAtTime(poleLevel, now, 0.12);
   } catch (e) {}
 }
@@ -265,7 +273,8 @@ function updateWaveAudio(poleFreq, smoothFactor) {
 function stopAudioSoft() {
   if (audioCtx) {
     try {
-      if (gainGray) gainGray.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.25);
+      if (gainGrayMid) gainGrayMid.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.25);
+      if (gainGrayDeep) gainGrayDeep.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.25);
       if (gainPole) gainPole.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.25);
     } catch (e) {}
   }
@@ -344,7 +353,15 @@ function loop(now) {
 
   if (playing) {
     const custom = useRucksack && rucksackMap[st.pole];
-    updateWaveAudio(custom ? custom.freqHz : st.freq, smoothFactor);
+    updateWaveAudio(custom ? custom.freqHz : st.freq, smoothFactor, st.pole);
+  }
+  const introCard = document.getElementById('introCycleCards');
+  if (introCard && curStep === 0) {
+    const slideIdx = Math.min(waveIdx, GRAU_INTRO_SLIDES.length - 1);
+    if (introCard.dataset.curSlide !== String(slideIdx)) {
+      introCard.dataset.curSlide = String(slideIdx);
+      introCard.innerHTML = GRAU_INTRO_SLIDES[slideIdx];
+    }
   }
 
   const custom = useRucksack && rucksackMap[st.pole];
