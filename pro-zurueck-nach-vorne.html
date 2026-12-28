@@ -64,6 +64,7 @@
     </div>
     <div class="row">
       <span class="pole-pill"><span class="pole-dot" id="badgeDot" style="background:#737373"></span><span id="badgeText">Pol: Wird im Gespräch geortet</span></span>
+      <button id="topAudioBtn" class="btn btn-soft" style="display:none" onclick="toggleAmbientSound()">♪ Klang: Aus</button>
       <button class="btn btn-soft" onclick="if(window.ProtaCore) ProtaCore.openEmergencyModal();">⛑ Sofort-Hilfe</button>
     </div>
   </div>
@@ -170,15 +171,15 @@
 
       <div style="margin-bottom:10px">
         <label class="muted" style="font-size:12px;font-weight:700;display:flex;justify-content:space-between">
-          <span>Wie stark stimmt deine ursprüngliche Aussage an diesem Bahnhof noch? (0 = gar nicht, 10 = voll)</span>
-          <b id="stScaleVal">7 / 10</b>
+          <span id="stScaleQuestion">Wie stark ist deine gewünschte Kraft-Qualität an diesem Bahnhof spürbar? (0 = gar nicht, 10 = voll &amp; frei)</span>
+          <b id="stScaleVal">3 / 10</b>
         </label>
-        <input type="range" id="stScaleInp" min="0" max="10" value="7" oninput="document.getElementById('stScaleVal').textContent = this.value + ' / 10'" style="width:100%">
+        <input type="range" id="stScaleInp" min="0" max="10" value="3" oninput="document.getElementById('stScaleVal').textContent = this.value + ' / 10'" style="width:100%">
       </div>
 
       <div class="row">
         <button class="btn btn-soft" onclick="recordStationAndGoBack()">🚂 Bahnhof notieren &amp; weiter zurückfahren →</button>
-        <button class="btn btn-teal" onclick="trainArrivedAtSource()">✓ Hier ist die Kraft frei (0–2) · Am Kraft-Ort anhalten →</button>
+        <button class="btn btn-teal" onclick="trainArrivedAtSource()">✓ Hier ist die Kraft voll spürbar (8–10) · Am Kraft-Ort anhalten →</button>
       </div>
     </div>
 
@@ -293,7 +294,7 @@
   </svg>
   <div class="row fr-layer" style="width:100%;justify-content:space-between">
     <span id="frPoleLabel" style="font-weight:700;padding:6px 12px;border-radius:999px;background:rgba(0,0,0,.45);color:#fff"></span>
-    <button class="btn" onclick="closeFarbraumMeditation()">✕ Raum verlassen</button>
+    <button class="btn btn-teal" onclick="closeFarbraumMeditation()">← Zurück zur Zugreise</button>
   </div>
   <div class="fr-layer" style="text-align:center">
     <div id="frPowerWordDisplay" class="fr-power-word">VERTRAUEN</div>
@@ -307,49 +308,49 @@
 </div>
 <script>
 const POLE_DATA = {
-  1: { nr: 1, name: 'Vertrauen & Geborgenheit', gegenpol: 8, baseRgb: new Array(239, 68, 68), freq: 65.41,
+  1: { nr: 1, name: 'Vertrauen & Geborgenheit', gegenpol: 8, baseRgb: new Array(255, 0, 0), freq: 65.41,
     introHint: 'Ich wünsche mir tiefe Geborgenheit und das Gefühl, nicht alles allein kontrollieren zu müssen.',
     expertHint: 'Pol 1 (Vertrauen) – Ausgleich für verzerrte 8 (Über-Kontrolle).',
     keywords: ['vertrauen', 'geborgenheit', 'kontrolle', 'misstrauen', 'sicherheit', 'schutz', 'höhle', 'ruhe', 'loslassen', 'genüge'],
     story: 'Stell dir eine geschützte Höhle, eine warme Kissenburg oder die Geborgenheit im Mutterleib vor: Das weiche, rötliche Licht, wenn Holzfeuer an die Wände tanzt.',
     words: new Array('Urvertrauen', 'Geborgenheit', 'Unschuld', 'Genährt-sein', 'Loslassen', 'Schutz', 'Wärme', 'Fülle') },
-  2: { nr: 2, name: 'Hingabe & Sorgfalt', gegenpol: 7, baseRgb: new Array(59, 130, 246), freq: 73.42,
+  2: { nr: 2, name: 'Hingabe & Sorgfalt', gegenpol: 7, baseRgb: new Array(0, 0, 255), freq: 73.42,
     introHint: 'Ich sehne mich nach ruhiger Tiefe, innerer Sammlung und dem Gefühl, ganz bei einer sinnvollen Sache zu sein.',
     expertHint: 'Pol 2 (Hingabe) – Ausgleich für verzerrte 7 (Verzettelung).',
     keywords: ['hingabe', 'tiefe', 'sinn', 'stille', 'see', 'meer', 'fokus', 'berufung', 'sorgfalt'],
     story: 'Spüre die ruhige, tragende Tiefe eines stillen Sees oder des Meeres: Abgeschieden vom Lärm der Oberfläche, komprimiert und klar.',
     words: new Array('Hingabe', 'Tiefe', 'Sorgfalt', 'Stille', 'Berufung', 'Fokus', 'Sammlung', 'Wesentlichkeit') },
-  3: { nr: 3, name: 'Tapferkeit & Würde', gegenpol: 6, baseRgb: new Array(236, 72, 153), freq: 77.78,
+  3: { nr: 3, name: 'Tapferkeit & Würde', gegenpol: 6, baseRgb: new Array(255, 0, 255), freq: 77.78,
     introHint: 'Ich möchte mutig zu meiner Eigenart stehen, auf meiner Bühne sichtbar sein und meinen eigenen Weg gehen.',
     expertHint: 'Pol 3 (Tapferkeit) – Ausgleich für verzerrte 6 (Selbstverleugnung).',
     keywords: ['mut', 'tapferkeit', 'würde', 'einzigartig', 'zeigen', 'selbstwert', 'grenze', 'bühne', 'typ'],
     story: 'Sieh das Leuchten eines Sonnenauf- oder -untergangs am Strand: Menschen zelebrieren den Moment, zeigen sich und spiegeln sich im Meer.',
     words: new Array('Tapferkeit', 'Würde', 'Einzigartigkeit', 'Mut', 'Selbstbestimmt', 'Präsenz', 'Strahlkraft', 'Reflexion') },
-  4: { nr: 4, name: 'Standhaftigkeit & Halt', gegenpol: 5, baseRgb: new Array(24, 24, 27), freq: 87.31,
+  4: { nr: 4, name: 'Standhaftigkeit & Halt', gegenpol: 5, baseRgb: new Array(0, 0, 0), freq: 87.31,
     introHint: 'Ich brauche wieder festen Boden unter den Füssen, innere Verankerung und verlässlichen Halt.',
     expertHint: 'Pol 4 (Standhaftigkeit) – Ausgleich für verzerrte 5 (Haltlosigkeit).',
     keywords: ['halt', 'boden', 'wurzeln', 'erde', 'stabil', 'standhaft', 'ankommen', 'gespür'],
     story: 'Tauche ein in die schützende Dunkelheit der Erde, wo tiefe Wurzeln verlässlichen Halt finden und ruhige Substanz wächst.',
     words: new Array('Standhaftigkeit', 'Halt', 'Verwurzelt', 'Substanz', 'Bodenhaftung', 'Gespür', 'Wertschätzung', 'Beständigkeit') },
-  5: { nr: 5, name: 'Weisheit & Klarheit', gegenpol: 4, baseRgb: new Array(248, 250, 252), freq: 92.50,
+  5: { nr: 5, name: 'Weisheit & Klarheit', gegenpol: 4, baseRgb: new Array(255, 255, 255), freq: 92.50,
     introHint: 'Ich wünsche mir klare Übersicht, frische Erkenntnis und einen Weg hinaus aus festgefahrenen Situationen.',
     expertHint: 'Pol 5 (Weisheit) – Ausgleich für verzerrte 4 (Erstarrung).',
     keywords: ['klarheit', 'weisheit', 'erkenntnis', 'licht', 'überblick', 'lösung', 'verstehen', 'weitblick'],
     story: 'Stell dir klares, warmes Sonnenlicht vor – wie ein heller Licht-Spot, der Nebel lichtet, Erkenntnis bringt und Übersicht schenkt.',
     words: new Array('Weisheit', 'Klarheit', 'Erkenntnis', 'Weitblick', 'Übersicht', 'Erneuerung', 'Voraussicht', 'Transzendenz') },
-  6: { nr: 6, name: 'Verbundenheit & Gemeinschaft', gegenpol: 3, baseRgb: new Array(34, 197, 94), freq: 103.83,
+  6: { nr: 6, name: 'Verbundenheit & Gemeinschaft', gegenpol: 3, baseRgb: new Array(0, 255, 0), freq: 103.83,
     introHint: 'Ich wünsche mir wohlwollende Verbundenheit, dazuzugehören und getragen zu sein in einem Miteinander.',
     expertHint: 'Pol 6 (Verbundenheit) – Ausgleich für verzerrte 3 (Isolation).',
     keywords: ['gemeinschaft', 'verbunden', 'wald', 'zusammenhalt', 'zugehörigkeit', 'wir', 'team', 'nähe', 'welt'],
     story: 'Steh mitten in einem lebendigen, grünen Wald: Bäume, die nebeneinander wachsen, sich unter der Erde über ihre Wurzeln nähren und stützen.',
     words: new Array('Verbundenheit', 'Zugehörigkeit', 'Zusammenhalt', 'Rückhalt', 'Miteinander', 'Resonanz', 'Nächstenliebe', 'Loyalität') },
-  7: { nr: 7, name: 'Zuversicht & Freiheit', gegenpol: 2, baseRgb: new Array(234, 179, 8), freq: 110.00,
+  7: { nr: 7, name: 'Zuversicht & Freiheit', gegenpol: 2, baseRgb: new Array(255, 255, 0), freq: 110.00,
     introHint: 'Ich wünsche mir wieder Leichtigkeit, Spielraum, Lebensfreude und das Gefühl, frei atmen zu können.',
     expertHint: 'Pol 7 (Zuversicht) – Ausgleich für verzerrte 2 (Schwere/Einengung).',
     keywords: ['freiheit', 'leichtigkeit', 'freude', 'zuversicht', 'wind', 'spielraum', 'optimismus', 'luft'],
     story: 'Spüre einen warmen Sommerwind: Gelbe Blätter, feiner Sand und Blüten tanzen leicht und frei durch die Luft.',
     words: new Array('Zuversicht', 'Freiheit', 'Leichtigkeit', 'Freude', 'Spielraum', 'Optimismus', 'Vielseitigkeit', 'Austausch') },
-  8: { nr: 8, name: 'Gerechtigkeit & Wirksamkeit', gegenpol: 1, baseRgb: new Array(6, 182, 212), freq: 123.47,
+  8: { nr: 8, name: 'Gerechtigkeit & Wirksamkeit', gegenpol: 1, baseRgb: new Array(0, 255, 255), freq: 123.47,
     introHint: 'Ich möchte wieder meine eigene Tatkraft spüren, wirksam handeln und mutig für mich einstehen.',
     expertHint: 'Pol 8 (Gerechtigkeit) – Ausgleich für verzerrte 1 (Ohnmacht).',
     keywords: ['kraft', 'wirksam', 'stärke', 'ohnmacht', 'handlung', 'führung', 'energie', 'schutz', 'verantwortung'],
@@ -424,11 +425,12 @@ function goStage(st) {
       : 'Prüfe auf der Rückfahrt, wie sich deine Stationen jetzt mit deiner verankerten Kraft anfühlen:';
     const evalBox = document.getElementById('returnStationEvalList');
     if (evalBox) {
-      evalBox.innerHTML = state.stations.length ? state.stations.map((s, idx) =>
-        '<div style="background:#f4f4f5;border-left:4px solid #0f766e;padding:8px 11px;border-radius:8px;font-size:13px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px">' +
-        '<span><b>Bahnhof ' + (idx + 1) + ': ' + s.name + '</b> (Hinfahrt: ' + s.score + '/10)</span>' +
-        '<span style="display:flex;align-items:center;gap:6px">Jetzt mit Kraft: <input type="range" min="0" max="10" value="' + Math.max(0, Math.min(2, s.score)) + '" oninput="this.nextElementSibling.textContent=this.value+\'/10\'" style="width:90px"><b>' + Math.max(0, Math.min(2, s.score)) + '/10</b></span></div>'
-      ).join('') : '';
+      evalBox.innerHTML = state.stations.length ? state.stations.map((s, idx) => {
+        const initVal = Math.max(8, s.score);
+        return '<div style="background:#f4f4f5;border-left:4px solid #0f766e;padding:8px 11px;border-radius:8px;font-size:13px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px">' +
+          '<span><b>Bahnhof ' + (idx + 1) + ': ' + s.name + '</b> · ' + p.name + ' auf Hinfahrt: <b>' + s.score + '/10</b></span>' +
+          '<span style="display:flex;align-items:center;gap:6px">Auf Rückfahrt mit Kraft: <input type="range" min="0" max="10" value="' + initVal + '" oninput="this.nextElementSibling.textContent=this.value+\'/10\'" style="width:90px"><b>' + initVal + '/10</b></span></div>';
+      }).join('') : '';
     }
     document.getElementById('forwardJourneyText').innerHTML =
       '<b>Jetzt fährt unser Zug wieder nach vorne in die Gegenwart.</b> Nimm deine vier Kraft-Elemente fest an dich. Während wir durch alle Stationen deines Lebens zurück ins Heute gleiten, schaust du aus dem Zugfenster – <b>so, als wäre diese Gabe von «' + p.name + '» schon immer bei dir gewesen</b>.<br><br>Dein Gehirn unterscheidet kaum zwischen realen Erlebnissen und intensiven Vorstellungen: Genau jetzt werden die stärkenden Botenstoffe neu verknüpft.';
@@ -482,11 +484,13 @@ function toggleConductorHelp() {
 
 function renderStationList() {
   const nr = state.stations.length + 1;
+  const pName = state.pole ? POLE_DATA[state.pole].name : 'Kraft-Qualität';
   document.getElementById('stationFormTitle').textContent = 'Halt an Bahnhof ' + nr + ' · Blick aus dem Zugfenster';
+  document.getElementById('stScaleQuestion').textContent = 'Wie stark ist «' + pName + '» an diesem Bahnhof spürbar? (0 = gar nicht, 10 = voll & frei)';
   document.getElementById('stationLogList').innerHTML = state.stations.map((s, idx) =>
     '<div style="background:#e4e4e4;border-left:4px solid #525252;padding:7px 11px;border-radius:8px;font-size:13px;display:flex;justify-content:space-between">' +
     '<span><b>Bahnhof ' + (idx + 1) + ':</b> ' + s.name + (s.age ? (' (' + s.age + ')') : '') + '</span>' +
-    '<span>Aussage-Stärke damals: <b>' + s.score + ' / 10</b></span></div>'
+    '<span>Kraft-Qualität damals: <b>' + s.score + ' / 10</b></span></div>'
   ).join('');
 }
 
@@ -497,10 +501,10 @@ function recordStationAndGoBack() {
   state.stations.push({ name: name, age: age, score: score });
   document.getElementById('stNameInp').value = '';
   document.getElementById('stAgeInp').value = '';
-  document.getElementById('stScaleInp').value = Math.max(0, score - 2);
+  document.getElementById('stScaleInp').value = Math.min(10, score + 2);
   document.getElementById('stScaleVal').textContent = document.getElementById('stScaleInp').value + ' / 10';
   renderStationList();
-  document.getElementById('trainStatusHint').textContent = 'Notiert (Stärke ' + score + '/10). Der Zug gleitet weiter zurück in eine frühere Zeit: Wo war dieses Gefühl noch schwächer – oder wo war die Kraft schon frei spürbar?';
+  document.getElementById('trainStatusHint').textContent = 'Notiert (Kraft-Qualität ' + score + '/10). Der Zug gleitet weiter zurück in eine frühere Zeit: Wo war «' + POLE_DATA[state.pole].name + '» noch deutlicher und freier spürbar?';
 }
 
 function trainArrivedAtSource() {
@@ -553,6 +557,8 @@ function startAmbientSound() {
   oscMain.connect(filterNode); oscSub.connect(filterNode); filterNode.connect(gainNode); gainNode.connect(audioCtx.destination);
   oscMain.start(); oscSub.start();
   state.audioOn = true;
+  const topBtn = document.getElementById('topAudioBtn');
+  if (topBtn) { topBtn.style.display = 'inline-flex'; topBtn.className = 'btn active'; topBtn.textContent = '♪ Klang: Ein'; }
   document.getElementById('audioToggleBtn').textContent = '⏸ Kraft-Klang pausieren';
   document.getElementById('frAudioBtn').textContent = '⏸ Klang pausieren';
 }
@@ -560,7 +566,13 @@ function startAmbientSound() {
 function stopAmbientSound(silent) {
   if (oscMain) { try { oscMain.stop(); oscMain.disconnect(); } catch (e) {} oscMain = null; }
   if (oscSub) { try { oscSub.stop(); oscSub.disconnect(); } catch (e) {} oscSub = null; }
-  if (!silent) { state.audioOn = false; document.getElementById('audioToggleBtn').textContent = '▶ Kraft-Klang anhören'; document.getElementById('frAudioBtn').textContent = '▶ Klang starten'; }
+  if (!silent) {
+    state.audioOn = false;
+    const topBtn = document.getElementById('topAudioBtn');
+    if (topBtn) { topBtn.className = 'btn btn-soft'; topBtn.textContent = '♪ Klang: Aus'; }
+    document.getElementById('audioToggleBtn').textContent = '▶ Kraft-Klang anhören';
+    document.getElementById('frAudioBtn').textContent = '▶ Klang starten';
+  }
 }
 
 function updateAmbientTexture() { if (state.audioOn) startAmbientSound(); }
@@ -578,9 +590,24 @@ function openFarbraumMeditation() {
   wd.textContent = state.powerWord || p.words[0]; wd.style.color = col.text; wd.style.opacity = '1';
   document.getElementById('frObjektReminder').textContent = (state.objekt ? ('Kraft-Objekt: ' + state.objekt) : '') + (state.ankerOrt ? (' · Anker-Ort: ' + state.ankerOrt) : '');
   ov.classList.add('open');
+  try { history.pushState({ farbraumOpen: true }, ''); } catch (e) {}
 }
 
-function closeFarbraumMeditation() { if (loopTimer) { clearInterval(loopTimer); loopTimer = null; } document.getElementById('farbraumOverlay').classList.remove('open'); }
+function closeFarbraumMeditation(fromPop) {
+  if (loopTimer) { clearInterval(loopTimer); loopTimer = null; }
+  const ov = document.getElementById('farbraumOverlay');
+  if (ov && ov.classList.contains('open')) {
+    ov.classList.remove('open');
+    if (!fromPop && history.state && history.state.farbraumOpen) {
+      try { history.back(); } catch (e) {}
+    }
+  }
+}
+window.addEventListener('popstate', () => {
+  const ov = document.getElementById('farbraumOverlay');
+  if (ov && ov.classList.contains('open')) closeFarbraumMeditation(true);
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeFarbraumMeditation(false); });
 function toggleFrWord() { const wd = document.getElementById('frPowerWordDisplay'); wd.style.opacity = wd.style.opacity === '0' ? '1' : '0'; }
 
 function startMultiPolLoop() {
