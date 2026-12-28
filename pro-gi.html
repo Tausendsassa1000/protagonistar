@@ -133,7 +133,6 @@
             <option value="2">Oktave: Hoch (Sanft)</option>
           </select>
           <button id="btnSound" class="btn active" onclick="toggleSound()">♪ Atem-Klang: Ein</button>
-          <button id="btnVoice" class="btn btn-soft" onclick="toggleVoice()">🗣 Stimme: Aus</button>
         </div>
       </div>
     </div>
@@ -153,15 +152,8 @@
       </div>
 
       <div class="card-hi" style="font-size:12.5px;border-left:4px solid #0f766e">
-        <b>Verbundener Atem &amp; Klang-Welle:</b> Beim Ausatmen fliesst der tiefe, ruhige Grundton als sanfte Meereswelle im Atemrhythmus und wechselt ohne Unterbruch von Pol zu Pol.
+        <b>Verbundener Atem &amp; Graue Klang-Basis:</b> Der ruhige Grundton der Mitte 9 trägt dich durchgehend. Beim Ausatmen mischt sich die Pol-Klangfarbe sanft hinzu und blendet beim Einatmen wieder ins neutrale Zentrum aus.
       </div>
-
-      <details style="font-size:12px;color:var(--muted);padding:2px 4px">
-        <summary style="cursor:pointer;font-weight:700">Tipp für noch weichere Sprachausgabe (Mac · iPad · iPhone)</summary>
-        <p style="margin:6px 0 0;line-height:1.45">
-          Für einen besonders natürlichen, meditativen Klang kannst du auf Apple-Geräten einmalig unter <b>Systemeinstellungen / Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Deutsch</b> eine <b>«Erweiterte»</b> Stimme (z. B. <i>Anna (Erweitert)</i> oder <i>Petra (Erweitert)</i>) laden. Safari nutzt diese Stimme danach automatisch.
-        </p>
-      </details>
     </div>
   </div>
 
@@ -183,103 +175,9 @@ const STATIONS = new Array(
   { id: 11, pole: 9, name: '11 · Rückkehr & Abschluss', short: '11 · Abschluss', hex: '#737373', rgb: new Array(115,115,115), label: 'Mitte 9 · Stille', virtue: 'Ruhende Balance', waves: 3, freq: 110.00, text: 'Entspanne alle Muskeln, spüre die gleichmässige Versorgung im ganzen Körper und nimm diese Ruhe mit in deinen Tag.' }
 );
 
-let curStep = 0, playing = false, cycleSec = 10, octaveMult = 1.0, phaseTime = 0, soundOn = true, voiceOn = false, useRucksack = true;
-let speechTimer = null, preferredVoice = null;
-
-function pickBestGermanVoice() {
-  if (!('speechSynthesis' in window)) return null;
-  const voices = window.speechSynthesis.getVoices() || new Array();
-  const de = voices.filter(v => /^de/i.test(v.lang));
-  if (!de.length) return null;
-  const rank = v => {
-    const n = (v.name || '').toLowerCase();
-    if (n.includes('natural') || n.includes('online')) return 10;
-    if (n.includes('google') || n.includes('katja') || n.includes('conrad') || n.includes('anna') || n.includes('petra')) return 8;
-    if (n.includes('microsoft') || n.includes('apple')) return 5;
-    return 1;
-  };
-  de.sort((a, b) => rank(b) - rank(a));
-  return de[0];
-}
-if ('speechSynthesis' in window) {
-  window.speechSynthesis.onvoiceschanged = () => { preferredVoice = pickBestGermanVoice(); };
-  preferredVoice = pickBestGermanVoice();
-}
-
-function phonetizeMeditative(raw) {
-  return (raw || '')
-    .replace(/Pro Gi/gi, 'Pro Tschi')
-    .replace(/Solar Plexus/gi, 'Solar-Pläxus')
-    .replace(/Cyan/gi, 'Zian')
-    .replace(/Yellow/gi, 'Jello')
-    .replace(/Zentrum/gi, 'Zäntrum')
-    .replace(/Energie/gi, 'Enärgie')
-    .replace(/Umkugel/gi, 'Umm-Kugel')
-    .replace(/Polsprung/gi, 'Pohl-Sprung')
-    .replace(/–/g, ', ');
-}
-
-function stopSpeech() {
-  if (speechTimer) { clearTimeout(speechTimer); speechTimer = null; }
-  if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
-}
-
-function speakMeditative(text) {
-  stopSpeech();
-  if (!voiceOn || !('speechSynthesis' in window)) return;
-  if (!preferredVoice) preferredVoice = pickBestGermanVoice();
-  const clean = phonetizeMeditative(text);
-  const chunks = clean.split(/(?<=[.!?])\s+/).map(s => s.trim()).filter(Boolean);
-  let idx = 0;
-  function nextChunk() {
-    if (!voiceOn || idx >= chunks.length) return;
-    const u = new SpeechSynthesisUtterance(chunks[idx]);
-    if (preferredVoice) u.voice = preferredVoice;
-    u.lang = preferredVoice ? preferredVoice.lang : 'de-DE';
-    u.rate = 0.86;
-    u.pitch = 0.96;
-    u.volume = 0.92;
-    u.onend = () => {
-      idx++;
-      if (voiceOn && idx < chunks.length) {
-        const dynamicPause = Math.round(cycleSec * 165);
-        speechTimer = setTimeout(nextChunk, dynamicPause);
-      }
-    };
-    window.speechSynthesis.speak(u);
-  }
-  nextChunk();
-}
-
-function unlockAppleMedia() {
-  try {
-    ensureAudio();
-    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-  } catch (e) {}
-  if ('speechSynthesis' in window) {
-    try {
-      window.speechSynthesis.resume();
-      const ping = new SpeechSynthesisUtterance(' ');
-      ping.volume = 0;
-      window.speechSynthesis.speak(ping);
-    } catch (e) {}
-  }
-}
-
-function toggleVoice() {
-  voiceOn = !voiceOn;
-  const b = document.getElementById('btnVoice');
-  b.classList.toggle('active', voiceOn);
-  b.textContent = voiceOn ? '🗣 Stimme: Ein' : '🗣 Stimme: Aus';
-  if (voiceOn) {
-    unlockAppleMedia();
-    setTimeout(() => speakMeditative(STATIONS[curStep].text), 80);
-  } else {
-    stopSpeech();
-  }
-}
+let curStep = 0, playing = false, cycleSec = 10, octaveMult = 1.0, phaseTime = 0, soundOn = true, useRucksack = true;
 let rucksackMap = {};
-let audioCtx = null, oscMain = null, oscHarm = null, filterNode = null, masterGain = null;
+let audioCtx = null, oscGray = null, oscGraySub = null, oscPole = null, gainGray = null, gainPole = null, filterNode = null;
 
 function toggleBreathFullscreen(ev) {
   if (ev && ev.target && ev.target.tagName === 'BUTTON') return;
@@ -307,44 +205,70 @@ function loadRucksackAnchors() {
 
 function toggleRucksackMode() { useRucksack = !useRucksack; loadRucksackAnchors(); selectStep(curStep); }
 function ensureAudio() {
-  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  if (!audioCtx) audioCtx = new AC();
   if (audioCtx.state === 'suspended') audioCtx.resume();
-  if (!oscMain) {
-    oscMain = audioCtx.createOscillator();
-    oscHarm = audioCtx.createOscillator();
+  if (!oscGray) {
     filterNode = audioCtx.createBiquadFilter();
-    masterGain = audioCtx.createGain();
     filterNode.type = 'lowpass';
-    filterNode.frequency.setValueAtTime(340, audioCtx.currentTime);
-    oscMain.type = 'sine';
-    oscHarm.type = 'sine';
-    oscMain.frequency.setValueAtTime(110, audioCtx.currentTime);
-    oscHarm.frequency.setValueAtTime(55, audioCtx.currentTime);
-    masterGain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
-    oscMain.connect(filterNode);
-    oscHarm.connect(filterNode);
-    filterNode.connect(masterGain);
-    masterGain.connect(audioCtx.destination);
-    oscMain.start();
-    oscHarm.start();
+    filterNode.frequency.setValueAtTime(320, audioCtx.currentTime);
+    filterNode.connect(audioCtx.destination);
+
+    oscGray = audioCtx.createOscillator();
+    oscGraySub = audioCtx.createOscillator();
+    gainGray = audioCtx.createGain();
+    oscGray.type = 'sine';
+    oscGraySub.type = 'sine';
+    oscGray.frequency.setValueAtTime(110, audioCtx.currentTime);
+    oscGraySub.frequency.setValueAtTime(55, audioCtx.currentTime);
+    gainGray.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+    oscGray.connect(gainGray);
+    oscGraySub.connect(gainGray);
+    gainGray.connect(filterNode);
+
+    oscPole = audioCtx.createOscillator();
+    gainPole = audioCtx.createGain();
+    oscPole.type = 'sine';
+    oscPole.frequency.setValueAtTime(110, audioCtx.currentTime);
+    gainPole.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+    oscPole.connect(gainPole);
+    gainPole.connect(filterNode);
+
+    oscGray.start();
+    oscGraySub.start();
+    oscPole.start();
   }
 }
 
-function updateWaveAudio(targetFreq, waveProgress) {
+/* Graue Mitte (110 Hz) trägt durchgehend; Pol-Klangfarbe blendet mit der Atemwelle sanft ein und aus */
+function updateWaveAudio(poleFreq, smoothFactor) {
   if (!soundOn || !playing) return;
   try {
     ensureAudio();
     const now = audioCtx.currentTime;
-    const f = Math.max(45, targetFreq * octaveMult);
-    oscMain.frequency.setTargetAtTime(f, now, 0.45);
-    oscHarm.frequency.setTargetAtTime(f * 0.5, now, 0.45);
-    const waveGain = 0.022 + 0.085 * Math.sin(waveProgress * Math.PI);
-    masterGain.gain.setTargetAtTime(waveGain, now, 0.08);
+    const baseGray = Math.max(45, 110.0 * octaveMult);
+    const targetPole = Math.max(45, poleFreq * octaveMult);
+
+    oscGray.frequency.setTargetAtTime(baseGray, now, 0.35);
+    oscGraySub.frequency.setTargetAtTime(baseGray * 0.5, now, 0.35);
+    oscPole.frequency.setTargetAtTime(targetPole, now, 0.65);
+
+    const grayLevel = 0.032 + (1 - smoothFactor) * 0.048;
+    const poleLevel = 0.004 + smoothFactor * 0.072;
+
+    gainGray.gain.setTargetAtTime(grayLevel, now, 0.12);
+    gainPole.gain.setTargetAtTime(poleLevel, now, 0.12);
   } catch (e) {}
 }
 
 function stopAudioSoft() {
-  if (masterGain && audioCtx) { try { masterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.25); } catch (e) {} }
+  if (audioCtx) {
+    try {
+      if (gainGray) gainGray.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.25);
+      if (gainPole) gainPole.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.25);
+    } catch (e) {}
+  }
 }
 
 function renderStepButtons() {
@@ -369,18 +293,15 @@ function selectStep(idx) {
   document.getElementById('hudPhase').textContent = st.name;
   document.getElementById('hudGuideShort').textContent = st.text;
   document.getElementById('orbPowerAnchor').textContent = custom ? ('«' + custom.powerBegriff + '»') : st.virtue;
-  if (voiceOn) speakMeditative(st.text);
 }
 
 function togglePlay() {
   playing = !playing;
   document.getElementById('btnPlay').textContent = playing ? '⏸ Pause' : '▶ Ablauf starten';
   if (playing) {
-    unlockAppleMedia();
-    if (voiceOn) setTimeout(() => speakMeditative(STATIONS[curStep].text), 80);
+    ensureAudio();
   } else {
     stopAudioSoft();
-    stopSpeech();
   }
 }
 function prevStep() { selectStep((curStep + STATIONS.length - 1) % STATIONS.length); }
@@ -423,7 +344,7 @@ function loop(now) {
 
   if (playing) {
     const custom = useRucksack && rucksackMap[st.pole];
-    updateWaveAudio(custom ? custom.freqHz : st.freq, waveProgress);
+    updateWaveAudio(custom ? custom.freqHz : st.freq, smoothFactor);
   }
 
   const custom = useRucksack && rucksackMap[st.pole];
