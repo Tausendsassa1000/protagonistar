@@ -178,7 +178,7 @@ const GRAU_INTRO_SLIDES = new Array(
   '<b>3/3 · Fliessende Wellen:</b> Die Luft sinkt vorne ruhig nach unten und steigt hinten im Bogen wieder auf. Je weiter und ruhiger deine Kreise werden, desto tiefer wird die Versenkung.'
 );
 let rucksackMap = {};
-let audioCtx = null, oscGray = null, oscGraySub = null, oscPole = null, gainGrayMid = null, gainGrayDeep = null, gainPole = null, filterNode = null;
+let audioCtx = null, oscGray = null, oscGraySub = null, oscPole = null, gainGrayMid = null, gainGrayDeep = null, gainPole = null, panMid = null, panDeep = null, filterNode = null;
 
 function toggleBreathFullscreen(ev) {
   if (ev && ev.target && ev.target.tagName === 'BUTTON') return;
@@ -218,19 +218,23 @@ function ensureAudio() {
 
     oscGray = audioCtx.createOscillator();
     gainGrayMid = audioCtx.createGain();
+    panMid = audioCtx.createStereoPanner ? audioCtx.createStereoPanner() : null;
     oscGray.type = 'sine';
     oscGray.frequency.setValueAtTime(110, audioCtx.currentTime);
     gainGrayMid.gain.setValueAtTime(0.0001, audioCtx.currentTime);
     oscGray.connect(gainGrayMid);
-    gainGrayMid.connect(filterNode);
+    if (panMid) { panMid.pan.setValueAtTime(0, audioCtx.currentTime); gainGrayMid.connect(panMid); panMid.connect(filterNode); }
+    else { gainGrayMid.connect(filterNode); }
 
     oscGraySub = audioCtx.createOscillator();
     gainGrayDeep = audioCtx.createGain();
+    panDeep = audioCtx.createStereoPanner ? audioCtx.createStereoPanner() : null;
     oscGraySub.type = 'sine';
     oscGraySub.frequency.setValueAtTime(55, audioCtx.currentTime);
     gainGrayDeep.gain.setValueAtTime(0.0001, audioCtx.currentTime);
     oscGraySub.connect(gainGrayDeep);
-    gainGrayDeep.connect(filterNode);
+    if (panDeep) { panDeep.pan.setValueAtTime(0, audioCtx.currentTime); gainGrayDeep.connect(panDeep); panDeep.connect(filterNode); }
+    else { gainGrayDeep.connect(filterNode); }
 
     oscPole = audioCtx.createOscillator();
     gainPole = audioCtx.createGain();
@@ -246,23 +250,27 @@ function ensureAudio() {
   }
 }
 
-/* Echtes Gegenwogen: Mittel (110 Hz) und Tiefe (55 Hz) schwellen entgegengesetzt; Pol-Klangfarbe blendet sanft ein/aus */
-function updateWaveAudio(poleFreq, smoothFactor, poleNr) {
+/* Räumliches Gegenwogen (±30° Stereo-Pendel für Mittel & Tiefe, Pol zentriert, Pole 3/5/7/8 sanft ausgeglichen) */
+function updateWaveAudio(poleFreq, smoothFactor, poleNr, stereoWave) {
   if (!soundOn || !playing) return;
   try {
     ensureAudio();
     const now = audioCtx.currentTime;
     const baseGray = 110.0;
     const targetPole = Math.max(45, poleFreq);
-    const whiteTrim = (poleNr === 5) ? 0.88 : 1.0;
+    const highPoleTrim = (poleNr === 3 || poleNr === 5 || poleNr === 7 || poleNr === 8) ? 0.85 : 1.0;
 
     oscGray.frequency.setTargetAtTime(baseGray, now, 0.35);
     oscGraySub.frequency.setTargetAtTime(baseGray * 0.5, now, 0.35);
     oscPole.frequency.setTargetAtTime(targetPole, now, 0.65);
 
+    const panVal = Math.max(-0.5, Math.min(0.5, stereoWave * 0.5));
+    if (panMid) panMid.pan.setTargetAtTime(-panVal, now, 0.15);
+    if (panDeep) panDeep.pan.setTargetAtTime(panVal, now, 0.15);
+
     const grayMidLevel = (0.018 + (1 - smoothFactor) * 0.048) * volMult;
     const grayDeepLevel = (0.022 + smoothFactor * 0.068) * volMult;
-    const poleLevel = (0.004 + smoothFactor * 0.072) * whiteTrim * volMult;
+    const poleLevel = (0.004 + smoothFactor * 0.072) * highPoleTrim * volMult;
 
     gainGrayMid.gain.setTargetAtTime(grayMidLevel, now, 0.12);
     gainGrayDeep.gain.setTargetAtTime(grayDeepLevel, now, 0.12);
@@ -302,6 +310,8 @@ function selectStep(idx) {
   document.getElementById('hudPhase').textContent = st.name;
   document.getElementById('hudGuideShort').textContent = st.text;
   document.getElementById('orbPowerAnchor').textContent = custom ? ('«' + custom.powerBegriff + '»') : st.virtue;
+  const ic = document.getElementById('introCycleCards');
+  if (ic && idx === 0) { ic.dataset.curSlide = ''; ic.innerHTML = GRAU_INTRO_SLIDES[0]; }
 }
 
 function togglePlay() {
@@ -351,9 +361,10 @@ function loop(now) {
   const waveProgress = isExhaling ? (localT * 2) : (1 - (localT - 0.5) * 2);
   const smoothFactor = 0.5 - 0.5 * Math.cos(waveProgress * Math.PI);
 
+  const stereoWave = playing ? Math.sin((phaseTime / (cycleDur * 2)) * Math.PI * 2) * Math.min(1, phaseTime / cycleDur) : 0;
   if (playing) {
     const custom = useRucksack && rucksackMap[st.pole];
-    updateWaveAudio(custom ? custom.freqHz : st.freq, smoothFactor, st.pole);
+    updateWaveAudio(custom ? custom.freqHz : st.freq, smoothFactor, st.pole, stereoWave);
   }
   const introCard = document.getElementById('introCycleCards');
   if (introCard && curStep === 0) {
@@ -361,6 +372,8 @@ function loop(now) {
     if (introCard.dataset.curSlide !== String(slideIdx)) {
       introCard.dataset.curSlide = String(slideIdx);
       introCard.innerHTML = GRAU_INTRO_SLIDES[slideIdx];
+      const cleanSlide = GRAU_INTRO_SLIDES[slideIdx].replace(/<[^>]+>/g, '');
+      document.getElementById('hudGuideShort').textContent = cleanSlide;
     }
   }
 
