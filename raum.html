@@ -23,15 +23,15 @@ select{width:100%;background:#f8fafc;color:#0f172a;border:1px solid #94a3b8;bord
       <a id="toFarbweltB" href="farbwelt.html" class="tbtn">❖ Farbanwendung</a>
       <a id="toFotoB" href="foto.html" class="tbtn">◉ Foto-App</a>
       <a href="https://protagonistar.ch" target="_blank" rel="noopener" class="tbtn" title="Grundlagen auf protagonistar.ch">ⓘ Grundlagen ↗</a>
-      <b style="font-size:14px;color:#38bdf8">⌂ 360°-Raum-Simulation</b>
+      <b style="font-size:14px;color:#0369a1">⌂ 360°-Raum-Simulation</b>
     </div>
-    <span style="font-size:11.5px;color:#cbd5e1">Ziehen = 360° umsehen · Tippen = Fläche wählen &amp; färben</span>
+    <span style="font-size:11.5px;color:#334155">Ziehen = 360° umsehen · Tippen = Fläche wählen &amp; färben</span>
   </div>
   <div class="pkCard">
     <div class="ctrlGrid">
-      <div><span style="font-size:11px;color:#94a3b8">Aktive Fläche (Klick im Raum):</span><select id="surfSel"></select></div>
-      <div><span style="font-size:11px;color:#94a3b8">Farbbereich (Pol 1–8):</span><select id="spSel"></select></div>
-      <div><span style="font-size:11px;color:#94a3b8">Intensität (LEVEL 1–18):</span><select id="flSel"></select></div>
+      <div><span style="font-size:11px;color:#334155;font-weight:600">Aktive Fläche (Klick im Raum):</span><select id="surfSel"></select></div>
+      <div><span style="font-size:11px;color:#334155;font-weight:600">Farbbereich (Pol 1–8):</span><select id="spSel"></select></div>
+      <div><span style="font-size:11px;color:#334155;font-weight:600">Intensität (LEVEL 1–18):</span><select id="flSel"></select></div>
     </div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
       <button id="splitHB" class="tbtn">⬓ Horizontal teilen</button>
@@ -199,8 +199,8 @@ function updateRoom(){
   document.getElementById('toFarbweltB').href='farbwelt.html'+q;
   document.getElementById('toFotoB').href='foto.html'+q;
   document.getElementById('swatchInfo').innerHTML=
-    '<div class="swChip"><span style="width:28px;height:28px;border-radius:6px;background:'+main.css+';border:1px solid #fff"></span><div><b>'+(act?surfNames.at(act.surf):'Fläche')+' (B'+(act?act.sp:curSp)+' L'+(act?act.fl:curFl)+')</b><br><span style="color:#94a3b8">C'+main.c+' M'+main.m+' Y'+main.y+'%</span></div></div>'
-    +'<div class="swChip"><span style="width:28px;height:28px;border-radius:6px;background:'+comp.css+';border:1px solid #fff"></span><div><b>Komplementär-Empfehlung</b><br><span style="color:#94a3b8">C'+comp.c+' M'+comp.m+' Y'+comp.y+'%</span></div></div>';
+    '<div class="swChip"><span style="width:28px;height:28px;border-radius:6px;background:'+main.css+';border:1px solid #64748b"></span><div><b>'+(act?surfNames.at(act.surf):'Fläche')+' (B'+(act?act.sp:curSp)+' L'+(act?act.fl:curFl)+')</b><br><span style="color:#475569">C'+main.c+' M'+main.m+' Y'+main.y+'%</span></div></div>'
+    +'<div class="swChip"><span style="width:28px;height:28px;border-radius:6px;background:'+comp.css+';border:1px solid #64748b"></span><div><b>Komplementär-Empfehlung</b><br><span style="color:#475569">C'+comp.c+' M'+comp.m+' Y'+comp.y+'%</span></div></div>';
 }
 let rDrag=false,rLx=0,rLy=0,rMv=0;
 rCv.onpointerdown=e=>{rDrag=true;rMv=0;rLx=e.clientX;rLy=e.clientY;rCv.setPointerCapture(e.pointerId);};
