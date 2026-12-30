@@ -30,19 +30,19 @@ canvas{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
     <button id="enoB" class="tbtn">∞ Eno-Loops: Aus</button>
     <button id="holdModeB" class="tbtn">📌 Töne halten</button>
     <button id="clrChordB" class="tbtn warn">✕ Stille</button>
-    <label style="display:flex;align-items:center;gap:4px;background:#334155;border:1px solid #64748b;border-radius:7px;padding:4px 8px;font-size:11.5px">Mod <input id="modRng" type="range" min="0" max="200" value="100" style="width:65px;accent-color:#38bdf8"/><span id="modVal">100%</span></label>
+    <label style="display:flex;align-items:center;gap:4px;background:#e2e8f0;color:#0f172a;border:1px solid #94a3b8;border-radius:7px;padding:4px 8px;font-size:11.5px">Mod <input id="modRng" type="range" min="0" max="200" value="100" style="width:65px;accent-color:#0284c7"/><span id="modVal">100%</span></label>
   </div>
   <div id="stage">
     <div id="cvBox">
       <canvas id="cv"></canvas>
       <div id="hud">
         <button id="rotLockB" class="tbtn">🔓 Frei drehbar</button>
-        <span style="background:rgba(15,23,42,0.82);padding:4px 9px;border-radius:7px;font-size:11px">Pol im Stern berühren &amp; ziehen für FM-/Chorus-Modulation</span>
+        <span style="background:rgba(15,23,42,0.82);color:#f8fafc;padding:4px 9px;border-radius:7px;font-size:11px">Pol im Stern berühren &amp; ziehen für FM-/Chorus-Modulation</span>
       </div>
     </div>
     <div id="side">
-      <b style="color:#38bdf8;font-size:13px">Oktatonik · 8 Grundtöne &amp; Tritonus-Achsen</b>
-      <div style="font-size:11.5px;color:#cbd5e1">Zentrum (Level 0) = C3 (130.81 Hz) · Aussenpol (Level 18) = reine Pol-Frequenz:</div>
+      <b style="color:#0369a1;font-size:13px">Oktatonik · 8 Grundtöne &amp; Tritonus-Achsen</b>
+      <div style="font-size:11.5px;color:#334155">Zentrum (Level 0) = C3 (130.81 Hz) · Aussenpol (Level 18) = reine Pol-Frequenz:</div>
       <div id="poleList" style="display:flex;flex-direction:column;gap:5px"></div>
     </div>
   </div>
@@ -196,7 +196,7 @@ function scheduleTape(tape){
 const pList=document.getElementById('poleList');
 for(let p=1;p<=8;p++){
   const nt=octNotes.at(p),row=document.createElement('div');row.className='poleRow';
-  row.innerHTML='<div style="display:flex;align-items:center;gap:8px"><span style="width:12px;height:12px;border-radius:50%;background:'+poleCols.at(p)+';border:1px solid #fff"></span><div><b>Pol '+p+' ('+nt.col+') · '+nt.n+'</b><br><span style="font-size:10.5px;color:#94a3b8">'+nt.f+' Hz · '+nt.desc+' ↔ Tritonus Pol '+nt.opp+'</span></div></div><button class="tbtn" data-p="'+p+'">♪ Spielen</button>';
+  row.innerHTML='<div style="display:flex;align-items:center;gap:8px"><span style="width:12px;height:12px;border-radius:50%;background:'+poleCols.at(p)+';border:1px solid #64748b"></span><div><b>Pol '+p+' ('+nt.col+') · '+nt.n+'</b><br><span style="font-size:10.5px;color:#475569">'+nt.f+' Hz · '+nt.desc+' ↔ Tritonus Pol '+nt.opp+'</span></div></div><button class="tbtn" data-p="'+p+'">♪ Spielen</button>';
   row.querySelector('button').onclick=()=>{playTone(p,1.1,18);};
   pList.appendChild(row);
 }
