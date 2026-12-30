@@ -20,7 +20,7 @@
   button.primary { background: #10b981; border-color: #059669; color: #052e16; font-weight: 700; }
   .context-box { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
   .context-box input { flex: 1; min-width: 210px; background: #f8fafc; }
-  .grid-main { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; margin-bottom: 18px; }
+  .grid-main { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 16px; margin-bottom: 18px; }
   .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
   .svg-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 8px; display: flex; justify-content: center; align-items: center; }
   .svg-box svg { width: 100%; max-width: 390px; height: auto; display: block; }
@@ -35,6 +35,15 @@
   .b-warn { background: #fecaca; color: #7f1d1d; }
   .b-under { background: #bfdbfe; color: #1e3a8a; }
   .summary-out { background: #e2e8f0; color: var(--text); padding: 12px; border-radius: 8px; margin: 10px 0; font-size: 0.88rem; white-space: pre-wrap; border-left: 3px solid #10b981; }
+  .ai-box { background: #f8fafc; color: var(--text); border: 1px solid var(--border); border-left: 4px solid #0284c7; border-radius: 8px; padding: 11px 13px; margin: 10px 0; font-size: 0.88rem; white-space: pre-wrap; line-height: 1.5; }
+  @page { size: A4; margin: 14mm; }
+  @media print {
+    html, body { background: #fff !important; padding: 0; max-width: 100%; }
+    .toolbar, .context-box, #btnLoadProfile, #protaFooter, #aiReqStatus { display: none !important; }
+    .grid-main { grid-template-columns: 1fr 1fr; gap: 12px; }
+    .card, .svg-box, .summary-out, .ai-box { background: #fff !important; border-color: #cbd5e1 !important; page-break-inside: avoid; }
+    .sliders input[type="range"] { display: none; }
+  }
 </style>
 </head>
 <body>
@@ -62,7 +71,9 @@
     <option value="admin">Administration, Treuhand & Recht</option>
   </select>
   <input type="text" id="roleInput" placeholder="Konkrete Stelle, Tätigkeit oder Berufswunsch eintragen..." />
+  <button id="btnAiReq" title="Anforderungen für diese Tätigkeit als Startvorschlag schätzen">✨ Anforderungen schätzen</button>
   <button id="btnSearchJob" title="Öffentliche Berufs- & Belastungsprofile im Web prüfen">Beruf online nachschlagen ↗</button>
+  <span id="aiReqStatus" class="sub" style="width:100%;display:none"></span>
 </div>
 
 <div class="grid-main">
@@ -92,7 +103,10 @@
     <span id="saveStatus" class="sub">Lokal gespeichert</span>
   </div>
   <div id="summaryPreview" class="summary-out"></div>
+  <div id="aiBalanceBox" class="ai-box" style="display:none"></div>
   <div class="toolbar">
+    <button id="btnAiBalance">🧭 Ausgleichs-Impulse (Mitte 9)</button>
+    <button id="btnPrint" onclick="window.print()">🖨 Drucken / PDF</button>
     <button id="btnCopy">Analyse kopieren</button>
     <button id="btnToRT" class="primary">Ans Reflecting Team übergeben →</button>
   </div>
@@ -231,9 +245,38 @@ function save() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   const summary = buildSummary();
   localStorage.setItem(EXPORT_KEY, summary);
+  if (window.ProtaCore) {
+    ProtaCore.update(st => {
+      st.apps = st.apps || {};
+      st.apps.faehigkeitSummary = summary;
+    });
+  }
   document.getElementById('summaryPreview').textContent = summary;
   document.getElementById('saveStatus').textContent = 'Gespeichert · ' + new Date().toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' });
   renderSvg();
+}
+
+const FAEH_WORKER = (() => {
+  const u = localStorage.getItem('prota_ai_url');
+  return (!u || u.indexOf('workers.dev') < 0) ? ['https:/', 'prota-ai.stephan-mayenknecht.workers.dev'].join('/') : u;
+})();
+
+async function askFaehAi(sys, msg) {
+  const body = JSON.stringify({ system: cleanCH(sys), messages: [{ role: 'user', content: cleanCH(msg) }] });
+  for (let i = 1; i <= 4; i++) {
+    try {
+      const r = await fetch(FAEH_WORKER, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      let t = await r.text();
+      try { const j = JSON.parse(t); if (j && j.error) throw new Error('OVERLOAD'); t = j.reply || j.text || t; } catch (pe) { if (pe.message === 'OVERLOAD') throw pe; }
+      if (/"status"\s*:\s*"UNAVAILABLE"|"code"\s*:\s*503/i.test(t)) throw new Error('OVERLOAD');
+      t = cleanCH(t).trim();
+      if (t && /[.!?}"\]]$/.test(t)) return t;
+    } catch (e) {
+      if (i === 4) throw new Error(e.message === 'OVERLOAD' ? 'KI ist gerade kurz ausgelastet – bitte in 5 Sekunden nochmals klicken.' : e.message);
+      await new Promise(res => setTimeout(res, i * 1500));
+    }
+  }
 }
 
 function render() {
@@ -275,6 +318,40 @@ document.getElementById('presetSelect').onchange = e => {
 document.getElementById('btnLoadProfile').onclick = () => {
   if (loadProfileFromUrlOrStorage()) render();
   else alert('Kein gespeichertes Kompass-/Würfel-Profil gefunden. Stelle deine Fähigkeiten direkt über die Regler ein.');
+};
+
+document.getElementById('btnAiReq').onclick = async () => {
+  const role = cleanCH(document.getElementById('roleInput').value).trim();
+  if (!role) return alert('Bitte gib zuerst eine Stelle, Tätigkeit oder einen Berufswunsch ein.');
+  const st = document.getElementById('aiReqStatus');
+  st.style.display = 'block';
+  st.textContent = 'Schätze typische Anforderungen auf den 8 Polen für «' + role + '» …';
+  const sys = 'Berufs- & Kompetenz-Analyst nach dem 8-Pol-Modell von Protagonistar (ss statt ß, keine Begrüssung). Schätze realistische Anforderungen (ganze Zahlen 1 bis 9) für die genannte Tätigkeit auf allen 8 Polen: 1=Körper/Ausdauer, 2=Fachwissen/Analyse, 3=Präsenz/Auftritt, 4=Sorgfalt/Routine, 5=Reflexion/Abgrenzung, 6=Team/Empathie, 7=Flexibilität/Kreativität, 8=Führung/Entscheidungsdruck. Antworte NUR als JSON ohne Backticks: {"1":5,"2":5,"3":5,"4":5,"5":5,"6":5,"7":5,"8":5,"note":"Ein knapper Satz zur Einordnung"}';
+  try {
+    const raw = await askFaehAi(sys, 'Tätigkeit: ' + role);
+    const d = JSON.parse(raw.replace(/```json|```/gi, '').match(/\{[\s\S]*\}/)[0]);
+    POLES.forEach((p, i) => {
+      const v = Math.round(Number(d[String(p.id)]));
+      if (v >= 1 && v <= 9) state.req[i] = v;
+    });
+    render();
+    st.textContent = '✓ Startvorschlag übernommen (du kannst jeden Regler frei nachjustieren). ' + cleanCH(d.note || '');
+  } catch (e) {
+    st.textContent = cleanCH(e.message);
+  }
+};
+
+document.getElementById('btnAiBalance').onclick = async () => {
+  const box = document.getElementById('aiBalanceBox');
+  box.style.display = 'block';
+  box.textContent = 'Erstelle alltagstaugliche Ausgleichs-Impulse aus Mitte 9 …';
+  const sys = 'Ressourcenorientierter Protagonistar-Begleiter (ss statt ß, Du-Form, KEINE Begrüssung, keine Diagnose, kein Defizit-Ton). Schau auf den Abgleich von Fähigkeiten und Anforderungen. Zeige in 3 knappen, konkreten Impulsen (mit •), wie vorhandene Reserven oder benachbarte Pole mögliche Überforderungen abfedern können und was eine gute Balance in Mitte 9 stärkt. Maximal 120 Wörter.';
+  try {
+    const txt = await askFaehAi(sys, buildSummary());
+    box.textContent = txt;
+  } catch (e) {
+    box.textContent = cleanCH(e.message);
+  }
 };
 
 document.getElementById('btnSearchJob').onclick = () => {
