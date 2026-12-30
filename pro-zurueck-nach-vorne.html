@@ -51,6 +51,16 @@
   .fr-layer { position: relative; z-index: 2; }
   .fr-power-word { font-size: clamp(26px, 5vw, 56px); font-weight: 800; letter-spacing: 2px; text-transform: uppercase; text-align: center; padding: 18px 34px; border-radius: 16px; background: rgba(0,0,0,0.22); border: 1px solid rgba(255,255,255,0.28); backdrop-filter: blur(4px); }
   .fr-controls { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; background: rgba(28, 25, 23, 0.82); padding: 10px 14px; border-radius: 14px; }
+  .pact-card { background: #f8fafc; border: 1.5px solid #525252; border-left: 5px solid #0f766e; border-radius: 12px; padding: 16px 18px; margin-bottom: 12px; }
+  .sig-box { background: #ffffff; border: 1px solid #8c8c8c; border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+  .sig-pad { width: 100%; height: 130px; background: #fafaf9; border: 1.5px dashed #737373; border-radius: 8px; cursor: crosshair; touch-action: none; display: block; }
+  .exkurs-box { background: #f4f4f5; border: 1px solid #a8a29e; border-radius: 9px; padding: 10px 13px; margin: 10px 0; font-size: 13.5px; }
+  .exkurs-box summary { cursor: pointer; font-weight: 700; color: #1c1917; }
+  @media print {
+    .topbar, #trackBar, .btn, #protaFooter, #farbraumOverlay { display: none !important; }
+    html, body { background: #fff !important; }
+    .card, .card-hi, .pact-card { background: #fff !important; border-color: #cbd5e1 !important; page-break-inside: avoid; }
+  }
 </style>
 </head>
 <body>
@@ -116,6 +126,7 @@
     <div class="guide-prose" style="margin-bottom:12px">
       <p style="margin:0 0 8px"><b>Unsere Grund-These:</b> Bei unserer Geburt sind alle menschlichen Qualitäten und Stärken angelegt. Erst durch spätere Erfahrungen im Leben entsteht manchmal der Eindruck, eine bestimmte Qualität sei verloren gegangen oder «gefährlich». Unser Gehirn speichert diese Erfahrung als scheinbar sicheren Wert ab – und verstärkt stattdessen das Gegenteil als Schutz-Programm.</p>
       <p style="margin:0 0 8px"><b>Warum wir nicht in den Schmerz gehen:</b> Andere Methoden suchen oft den schmerzvollsten Moment des Verlusts auf. Wir drehen das um. Zu einem früheren Zeitpunkt war diese Qualität in dir noch frei und unbeschwert da. Genau dorthin reisen wir – chronologisch <b>vor</b> die Enttäuschung.</p>
+      <p style="margin:0 0 8px"><b>Kein Entweder-oder – Versöhnung der Pole:</b> Wenn wir heute eine lange vernachlässigte Fähigkeit wieder wecken, bedeutet das <b>nicht</b>, dass dein bisher starker Gegenpol falsch wäre oder abgelehnt werden muss. Beide Pole haben je nach Situation ihren Wert. Wie zwei Hände ergänzen sie sich zu echter Wahlfreiheit in deiner Mitte.</p>
       <p style="margin:0"><b>Das Bild der Zugreise:</b> Stell dir vor, wir sitzen gemeinsam in einem geschützten Zug. <b>Der Zug bestimmt die Richtung und die Route</b>, du bestimmst das Tempo und kannst jederzeit aussteigen. Wenn wir gleich zurückfahren, blicken wir neutral aus dem Zugfenster auf frühere Stationen: <i>«Ah, an diesem Bahnhof liegt noch ein altes Nein – fahren wir ruhig weiter zurück.»</i> Bist du bereit für dieses Experiment?</p>
     </div>
     <div class="warn-box" style="margin-bottom:12px">
@@ -269,6 +280,44 @@
         <a id="fotoBridgeBtn" class="btn btn-soft" href="foto.html">📷 Foto-App Abgleich</a>
         <a class="btn btn-soft" href="pro-gi.html" onclick="saveToRucksack()">◎ In Pro Gi übertragen</a>
         <button class="btn btn-soft" onclick="downloadWallpaper()">🖼 Bildschirmschoner</button>
+      </div>
+    </div>
+
+    <div class="pact-card" id="selfPactBox">
+      <span class="sec-lbl">Versöhnung &amp; Handreichen der Pole · Dokument für deine Zukunft</span>
+      <h2 style="margin:0 0 6px">🤝 Selbst-Vertrag: Beide Pole reichen sich die Hand</h2>
+      <p class="muted" id="pactIntroText" style="margin:0 0 10px"></p>
+
+      <textarea id="pactTextInput" rows="3" style="margin-bottom:8px"></textarea>
+
+      <details class="exkurs-box">
+        <summary>🧠 Exkurs: Warum wir mit beiden Händen unterschreiben (und warum kein Nachkritzeln nötig ist)</summary>
+        <p style="margin:8px 0 6px">Unsere vertraute Hand steht für eingeübte, automatische Muster – sie funktionieren schnell und sicher, folgen aber oft denselben Bahnen. Wenn wir bewusst die <b>ungewohnte (nicht-dominante) Hand</b> zum Zeichnen oder Schreiben nutzen, passiert im Gehirn etwas Besonderes: Vertraute Automatismen werden unterbrochen, neue Nervenverbindungen werden angeregt (<b>Neuroplastizität</b>), und die Kommunikation zwischen linker und rechter Gehirnhälfte wird gezielt gefördert. Regelmässiges freies Zeichnen oder Schreiben mit der anderen Hand kann die geistige Beweglichkeit und Kreativität spürbar stärken.</p>
+        <p style="margin:0"><b>Wichtig für deine Unterschrift rechts:</b> Versuche <i>nicht</i>, deine gewohnte Schreibschrift mühsam und krakelig nachzuzeichnen – das würde nur das alte Gefühl von «unfähig» bedienen. Schenke deiner anderen Hand stattdessen ein <b>eigenes, ihr angemessenes Zeichen</b>: einen klaren Schwung, ein Symbol, eine kraftvolle Linie oder geometrische Form – genauso stark und gültig wie deine gewohnte Unterschrift.</p>
+      </details>
+
+      <div class="grid2" style="margin-top:10px">
+        <div class="sig-box">
+          <div class="row" style="justify-content:space-between">
+            <b style="font-size:13px" id="sigLeftLabel">✋ Vertraute Hand (Bisheriger Pol)</b>
+            <button type="button" class="btn btn-soft" style="padding:3px 8px;font-size:11.5px" onclick="clearSigPad('sigCanvasLeft')">↺ Leeren</button>
+          </div>
+          <span class="muted" style="font-size:11.5px">Deine gewohnte Unterschrift – als Wertschätzung deiner bewährten Kraft.</span>
+          <canvas id="sigCanvasLeft" class="sig-pad" width="420" height="140"></canvas>
+        </div>
+        <div class="sig-box">
+          <div class="row" style="justify-content:space-between">
+            <b style="font-size:13px" id="sigRightLabel">🤚 Andere Hand (Wiederentdeckter Pol)</b>
+            <button type="button" class="btn btn-soft" style="padding:3px 8px;font-size:11.5px" onclick="clearSigPad('sigCanvasRight')">↺ Leeren</button>
+          </div>
+          <span class="muted" style="font-size:11.5px">Dein eigenes, kraftvolles Zeichen dieser Hand (kein Nachkritzeln – frei &amp; stark).</span>
+          <canvas id="sigCanvasRight" class="sig-pad" width="420" height="140"></canvas>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:12px">
+        <button type="button" class="btn btn-teal" onclick="downloadPactCertificate()">📜 Selbst-Vertrag als Zukunfts-Urkunde (.png) sichern</button>
+        <button type="button" class="btn btn-soft" onclick="window.print()">🖨 Vertrag drucken / PDF</button>
       </div>
     </div>
 
@@ -437,6 +486,7 @@ function goStage(st) {
     document.getElementById('fotoBridgeBtn').href = 'foto.html?sp=' + p.nr + '&fl=' + state.level;
     document.getElementById('finalSetSummary').innerHTML =
       '<b>Dein verankertes Kraft-Set (Pol ' + p.nr + ' · ' + p.name + '):</b><br>• <b>Farbe:</b> Level ' + state.level + ' / 18 (' + col.hex.toUpperCase() + ')<br>• <b>Klang:</b> Ruhiger Grundton (' + Math.round(getEffectiveFreq()) + ' Hz)<br>• <b>Kraft-Objekt:</b> ' + (state.objekt || 'Inneres Kraft-Bild') + '<br>• <b>Power-Begriff:</b> ' + (state.powerWord || p.words[0]) + (state.ankerOrt ? ('<br>• <b>Anker-Ort im Alltag:</b> ' + state.ankerOrt) : '');
+    initPactSection();
     refineWithAI(6, ms);
   }
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -653,6 +703,125 @@ function downloadWallpaper() {
   ctx.font = '28px system-ui, sans-serif';
   ctx.fillText('Pol ' + p.nr + ' · ' + p.name + ' · Level ' + state.level, 540, 1030);
   const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = 'protagonistar-pol-' + p.nr + '-lvl-' + state.level + '.png'; a.click();
+}
+
+function setupSigPad(id, strokeColor) {
+  const cv = document.getElementById(id);
+  if (!cv) return;
+  cv.dataset.strokeCol = strokeColor || '#1c1917';
+  if (cv.dataset.bound) return;
+  cv.dataset.bound = '1';
+  const ctx = cv.getContext('2d');
+  let drawing = false;
+  const pos = e => {
+    const r = cv.getBoundingClientRect();
+    return { x: (e.clientX - r.left) * (cv.width / r.width), y: (e.clientY - r.top) * (cv.height / r.height) };
+  };
+  cv.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    drawing = true;
+    cv.setPointerCapture(e.pointerId);
+    const p = pos(e);
+    ctx.strokeStyle = cv.dataset.strokeCol || '#1c1917';
+    ctx.lineWidth = 3.2;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y);
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!drawing) return;
+    e.preventDefault();
+    const p = pos(e);
+    ctx.lineTo(p.x, p.y);
+    ctx.stroke();
+  });
+  const end = () => { drawing = false; };
+  cv.addEventListener('pointerup', end);
+  cv.addEventListener('pointercancel', end);
+}
+
+function clearSigPad(id) {
+  const cv = document.getElementById(id);
+  if (cv) cv.getContext('2d').clearRect(0, 0, cv.width, cv.height);
+}
+
+function initPactSection() {
+  if (!state.pole) return;
+  const p = POLE_DATA[state.pole];
+  const opp = POLE_DATA[p.gegenpol];
+  const pCol = getLevelColor(p.nr, state.level).hex;
+  const oCol = getLevelColor(opp.nr, 12).hex;
+  const power = state.powerWord || p.words[0];
+
+  document.getElementById('pactIntroText').innerHTML =
+    'Deine bisher gewohnte Kraft <b>«' + opp.name + '»</b> und deine heute wiederentdeckte Qualität <b>«' + p.name + '»</b> sind keine Gegner, sondern Partner für verschiedene Lebenslagen. Besiegle diese Versöhnung für deine Zukunft mit beiden Händen:';
+  document.getElementById('sigLeftLabel').textContent = '✋ Vertraute Hand · ' + opp.name;
+  document.getElementById('sigRightLabel').textContent = '🤚 Andere Hand · ' + p.name;
+
+  const ta = document.getElementById('pactTextInput');
+  if (!ta.value.trim() || ta.dataset.autoPole !== String(p.nr)) {
+    ta.value = 'Ich schliesse heute eine wertschätzende Vereinbarung mit mir selbst: Sowohl «' + opp.name + '» als auch «' + p.name + '» gehören zu meinem Potenzial und dürfen je nach Situation ihren Platz einnehmen. Mit meinem Kraft-Anker «' + power + '» nehme ich diese innere Wahlfreiheit mit in meine Zukunft.';
+    ta.dataset.autoPole = String(p.nr);
+  }
+  setupSigPad('sigCanvasLeft', oCol === '#ffffff' ? '#334155' : oCol);
+  setupSigPad('sigCanvasRight', pCol === '#ffffff' ? '#0f766e' : pCol);
+}
+
+function downloadPactCertificate() {
+  if (!state.pole) return;
+  syncSummary();
+  const p = POLE_DATA[state.pole], opp = POLE_DATA[p.gegenpol];
+  const pCol = getLevelColor(p.nr, state.level).hex;
+  const oCol = getLevelColor(opp.nr, 12).hex;
+  const power = state.powerWord || p.words[0];
+  const pactTxt = (document.getElementById('pactTextInput').value || '').replace(/ß/g, 'ss').trim();
+
+  const c = document.createElement('canvas'); c.width = 1240; c.height = 880;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#fafaf9'; ctx.fillRect(0, 0, c.width, c.height);
+  const bar = ctx.createLinearGradient(0, 0, c.width, 0);
+  bar.addColorStop(0, oCol); bar.addColorStop(0.5, '#737373'); bar.addColorStop(1, pCol);
+  ctx.fillStyle = bar; ctx.fillRect(0, 0, c.width, 18); ctx.fillRect(0, c.height - 18, c.width, 18);
+  ctx.strokeStyle = '#a8a29e'; ctx.lineWidth = 2; ctx.strokeRect(32, 36, c.width - 64, c.height - 72);
+
+  ctx.fillStyle = '#57534e'; ctx.font = 'bold 18px system-ui, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('PROTAGONISTAR · ZURÜCK-NACH-VORNE · VERTRAG FÜR DIE ZUKUNFT', c.width / 2, 86);
+  ctx.fillStyle = '#1c1917'; ctx.font = 'bold 34px system-ui, sans-serif';
+  ctx.fillText('Handreichen der Pole: ' + opp.name + '  ↔  ' + p.name, c.width / 2, 136);
+
+  ctx.font = '22px Georgia, serif'; ctx.fillStyle = '#292524'; ctx.textAlign = 'left';
+  const words = pactTxt.split(/\s+/);
+  let line = '', y = 210, maxW = 1040;
+  for (let i = 0; i < words.length; i++) {
+    const test = line ? (line + ' ' + words[i]) : words[i];
+    if (ctx.measureText(test).width > maxW && line) {
+      ctx.fillText(line, 100, y); line = words[i]; y += 34;
+    } else { line = test; }
+  }
+  if (line) ctx.fillText(line, 100, y);
+
+  ctx.fillStyle = '#f1f5f9'; ctx.fillRect(100, 415, 1040, 84);
+  ctx.strokeStyle = '#cbd5e1'; ctx.strokeRect(100, 415, 1040, 84);
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 20px system-ui, sans-serif';
+  ctx.fillText('Power-Begriff: «' + power + '»   ·   Kraft-Objekt: ' + (state.objekt || 'Inneres Kraft-Bild') + (state.ankerOrt ? ('   ·   Anker-Ort: ' + state.ankerOrt) : ''), 125, 464);
+
+  const cvL = document.getElementById('sigCanvasLeft'), cvR = document.getElementById('sigCanvasRight');
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(100, 540, 480, 175); ctx.fillRect(660, 540, 480, 175);
+  ctx.strokeStyle = '#94a3b8'; ctx.strokeRect(100, 540, 480, 175); ctx.strokeRect(660, 540, 480, 175);
+  if (cvL) ctx.drawImage(cvL, 110, 550, 460, 155);
+  if (cvR) ctx.drawImage(cvR, 670, 550, 460, 155);
+
+  ctx.fillStyle = '#44403c'; ctx.font = 'bold 17px system-ui, sans-serif';
+  ctx.fillText('Vertraute Hand · ' + opp.name, 100, 744);
+  ctx.fillText('Andere Hand (eigenes starkes Zeichen) · ' + p.name, 660, 744);
+  ctx.font = '15px system-ui, sans-serif'; ctx.fillStyle = '#78716c';
+  ctx.fillText('Ausgestellt am ' + new Date().toLocaleDateString('de-CH') + ' · Ausgewogen in Mitte 9', 100, 804);
+
+  const a = document.createElement('a');
+  a.href = c.toDataURL('image/png');
+  a.download = 'protagonistar-selbstvertrag-pol-' + p.nr + '.png';
+  a.click();
 }
 
 const AI_WORKER_URL = (() => {
