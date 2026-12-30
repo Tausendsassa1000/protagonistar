@@ -188,7 +188,8 @@
       '.prota-btn{border:1px solid #404040;background:var(--p-btn);color:var(--p-btn-txt);padding:8px 14px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}' +
       '.prota-btn:hover{background:var(--p-btn-hi)}.prota-btn-ghost{background:var(--p-surface-hi);color:var(--p-text);border:1px solid var(--p-border)}' +
       '.prota-modal-bg{position:fixed;inset:0;background:rgba(28,25,23,.65);display:none;align-items:center;justify-content:center;padding:14px;z-index:9999}.prota-modal-bg.open{display:flex}' +
-      '.prota-modal{background:#dcdcdc;color:var(--p-text);border:1px solid #737373;border-radius:14px;max-width:640px;width:100%;max-height:88dvh;overflow-y:auto;padding:18px}';
+      '.prota-modal{background:#dcdcdc;color:var(--p-text);border:1px solid #737373;border-radius:14px;max-width:640px;width:100%;max-height:88dvh;overflow-y:auto;padding:18px}' +
+      '.prota-fs-active{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;z-index:9990!important;border-radius:0!important;margin:0!important}';
     document.head.appendChild(s);
   }
   function openEmergencyModal() {
@@ -284,5 +285,43 @@
       '<span><b>' + (title || 'Raum') + '</b> · Stand automatisch gesichert</span>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="prota-btn prota-btn-ghost" onclick="ProtaCore.exportJSON()">↓ Reisepass</button><a class="prota-btn prota-btn-ghost" href="index.html">⌂ Rezeption / Ausgang</a><a class="prota-btn" href="index.html#abschluss">Sitzungs-Abschluss →</a></div></div>';
   }
-  global.ProtaCore = { VERSION: VERSION, POLES: POLES, TRAKTE: TRAKTE, ROOMS: ROOMS, METHODS: METHODS, EMERGENCY_CONTACTS: EMERGENCY_CONTACTS, getState: loadState, saveState: saveState, update: update, logVisit: logVisit, addResource: addResource, setBegleitzettel: setBegleitzettel, completeBegleitStep: completeBegleitStep, addToBasket: addToBasket, removeFromBasket: removeFromBasket, applyBasketToBegleitzettel: applyBasketToBegleitzettel, encodeShareHash: encodeShareHash, decodeShareHash: decodeShareHash, buildShareUrl: buildShareUrl, exportJSON: exportJSON, importJSONFile: importJSONFile, buildFeedbackMailto: buildFeedbackMailto, openEmergencyModal: openEmergencyModal, closeEmergencyModal: closeEmergencyModal, renderSessionFooter: renderSessionFooter, injectSharedStyles: injectSharedStyles };
+  function toggleFullscreen(targetEl, btnEl) {
+    injectSharedStyles();
+    const el = targetEl || document.documentElement;
+    const setLbl = function (active) {
+      if (!btnEl) return;
+      btnEl.textContent = active ? '✕ Vollbild' : '⛶ Vollbild';
+      btnEl.classList.toggle('on', active);
+    };
+    const isCssFs = el.classList.contains('prota-fs-active');
+    const isNativeFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+    if (isNativeFs) {
+      (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      el.classList.remove('prota-fs-active');
+      setLbl(false);
+    } else if (isCssFs) {
+      el.classList.remove('prota-fs-active');
+      setLbl(false);
+    } else if (el.requestFullscreen) {
+      el.requestFullscreen().then(function () {
+        setLbl(true);
+      }).catch(function () {
+        el.classList.add('prota-fs-active');
+        setLbl(true);
+      });
+    } else {
+      el.classList.add('prota-fs-active');
+      setLbl(true);
+    }
+    if (!el._protaFsBound) {
+      el._protaFsBound = true;
+      document.addEventListener('fullscreenchange', function () {
+        const on = Boolean(document.fullscreenElement) || el.classList.contains('prota-fs-active');
+        setLbl(on);
+        setTimeout(function () { global.dispatchEvent(new Event('resize')); }, 80);
+      });
+    }
+    setTimeout(function () { global.dispatchEvent(new Event('resize')); }, 80);
+  }
+  global.ProtaCore = { VERSION: VERSION, POLES: POLES, TRAKTE: TRAKTE, ROOMS: ROOMS, METHODS: METHODS, EMERGENCY_CONTACTS: EMERGENCY_CONTACTS, getState: loadState, saveState: saveState, update: update, logVisit: logVisit, addResource: addResource, setBegleitzettel: setBegleitzettel, completeBegleitStep: completeBegleitStep, addToBasket: addToBasket, removeFromBasket: removeFromBasket, applyBasketToBegleitzettel: applyBasketToBegleitzettel, encodeShareHash: encodeShareHash, decodeShareHash: decodeShareHash, buildShareUrl: buildShareUrl, exportJSON: exportJSON, importJSONFile: importJSONFile, buildFeedbackMailto: buildFeedbackMailto, openEmergencyModal: openEmergencyModal, closeEmergencyModal: closeEmergencyModal, renderSessionFooter: renderSessionFooter, injectSharedStyles: injectSharedStyles, toggleFullscreen: toggleFullscreen };
 })(window);
