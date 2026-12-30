@@ -32,6 +32,11 @@
   .rucksack-grid { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
   .rucksack-tag { background: #e5e5e5; color: #1c1917; border: 1px solid #525252; padding: 6px 12px; border-radius: 99px; font-size: 0.86rem; font-weight: 600; }
   .summary-out { background: #e2e2e2; color: #1c1917; padding: 12px; border-radius: 8px; margin: 10px 0; font-size: 0.88rem; white-space: pre-wrap; border-left: 4px solid #525252; }
+  .ai-res-box { background: #f5f5f4; border: 1px solid #a8a29e; border-left: 4px solid #15803d; border-radius: 8px; padding: 10px 12px; font-size: 0.86rem; display: flex; flex-direction: column; gap: 7px; }
+  .ai-chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ai-chip { background: #e2e2e2; color: #1c1917; border: 1px solid #737373; border-radius: 99px; padding: 5px 11px; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+  .ai-chip:hover { background: #1c1917; color: #fafafa; }
+  .future-box { background: #e2e2e2; border: 1px solid #8c8c8c; border-left: 4px solid #2563eb; border-radius: 9px; padding: 10px 12px; margin: 10px 0; display: flex; flex-direction: column; gap: 6px; }
   @media print {
     body { background: #fff; color: #000; padding: 0; }
     .no-print, button, select { display: none !important; }
@@ -108,6 +113,10 @@
   <strong>4. Dein Ressourcen-Rucksack (Abgeschlossene Integration)</strong>
   <p class="sub" style="margin-top:4px;">Sobald du eine Station bewusst begangen und den Abschluss-Haken gesetzt hast, wandert deine gewonnene Stärke fest in deinen Rucksack:</p>
   <div id="rucksackContainer" class="rucksack-grid"></div>
+  <div class="future-box">
+    <label for="futureStepInput" style="font-size:0.86rem;font-weight:700">Erster kleiner Schritt in meine Zukunft (mit diesem Rucksack · optional):</label>
+    <input type="text" id="futureStepInput" placeholder="Wofür setze ich eine meiner geborgenen Stärken diese Woche konkret ein?" />
+  </div>
   <div id="summaryPreview" class="summary-out"></div>
   <div class="toolbar no-print">
     <button id="btnSaveNow" class="accent">✓ Stand &amp; Rucksack sichern</button>
@@ -140,6 +149,7 @@ function cleanCH(str) { return (str || '').replace(/ß/g, 'ss'); }
 
 let state = {
   currentAge: 40,
+  futureStep: '',
   stations: [
     {
       id: 101, sortVal: 16, timeLabel: 'Alter 16', type: 'pos', poleId: 7,
@@ -196,6 +206,7 @@ function renderTimelineSvg() {
     const pole = POLES.find(p => p.id === st.poleId) || POLES[0];
     const rowShift = (idx % 2) * 16;
 
+    html += `<g style="cursor:pointer" onclick="const el=document.getElementById('st-card-${idx}');if(el)el.scrollIntoView({behavior:'smooth',block:'center'});">`;
     html += `<line x1="${x}" y1="${lifeY}" x2="${x}" y2="${resY}" stroke="${st.integrated ? '#1c1917' : '#737373'}" stroke-width="1.8"/>`;
     html += `<circle cx="${x}" cy="${lifeY}" r="8" fill="${evColor}" stroke="#e4e4e4" stroke-width="2"/>`;
     html += `<text x="${x}" y="${lifeY - 16 - rowShift}" text-anchor="middle" fill="#1c1917" font-size="10.5" font-weight="700">${cleanCH(st.timeLabel || st.sortVal)}</text>`;
@@ -205,6 +216,7 @@ function renderTimelineSvg() {
     lines.forEach((ln, li) => {
       html += `<text x="${x}" y="${resY + 22 + rowShift + (li * 13)}" text-anchor="middle" fill="#1c1917" font-size="10" font-weight="600">${ln}</text>`;
     });
+    html += `</g>`;
   });
 
   svg.innerHTML = html;
@@ -219,7 +231,50 @@ function init() {
   } catch (e) {}
 
   document.getElementById('currentAge').value = state.currentAge;
+  document.getElementById('futureStepInput').value = cleanCH(state.futureStep || '');
+  document.getElementById('futureStepInput').oninput = save;
   render();
+}
+
+const PL_WORKER = (() => {
+  const u = localStorage.getItem('prota_ai_url');
+  return (!u || u.indexOf('workers.dev') < 0) ? ['https:/', 'prota-ai.stephan-mayenknecht.workers.dev'].join('/') : u;
+})();
+
+async function harvestResourceAi(idx) {
+  const st = state.stations[idx];
+  const box = document.getElementById('ai-res-box-' + idx);
+  if (!st || !box) return;
+  box.style.display = 'flex';
+  box.innerHTML = '<span>Spiegle deine Station und suche passende Ressourcen …</span>';
+  const sys = 'Ressourcenorientierter Protagonistar-Begleiter (ss statt ß, Du-Form, KEINE Begrüssung, keine Belehrung, keine Diagnose). Spiegle die Lebensstation kurz und wertschätzend in 1-2 Sätzen (Fokus auf die eigene Kraft, mit der die Situation gemeistert oder erlebt wurde) und schlage 3 konkrete Ressourcen/Fähigkeiten mit passender Pol-Nummer (1..8) vor. Antworte NUR als JSON ohne Backticks: {"mirror":"1-2 Sätze Wertschätzung","options":[{"label":"Kurze Stärke (2-4 Wörter)","poleId":4}]}';
+  const msg = 'Station: ' + cleanCH(st.title) + '\nZeitpunkt: ' + cleanCH(st.timeLabel) + '\nCharakter: ' + st.type + '\nNotizen: ' + cleanCH(st.notes || '(noch keine Notizen)');
+  try {
+    let raw = '';
+    for (let i = 1; i <= 3; i++) {
+      const r = await fetch(PL_WORKER, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify({ system: sys, messages: [{ role: 'user', content: msg }] }) });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      raw = await r.text();
+      try { const j = JSON.parse(raw); if (j && j.error) throw new Error('OVERLOAD'); raw = j.reply || j.text || raw; } catch (pe) { if (pe.message === 'OVERLOAD') throw pe; }
+      if (!/"status"\s*:\s*"UNAVAILABLE"|"code"\s*:\s*503/i.test(raw)) break;
+      await new Promise(res => setTimeout(res, i * 1500));
+    }
+    const d = JSON.parse(raw.replace(/```json|```/gi, '').match(/\{[\s\S]*\}/)[0]);
+    const opts = Array.isArray(d.options) ? d.options : [];
+    box.innerHTML = '<div>' + cleanCH(d.mirror || '') + '</div>' +
+      '<div class="ai-chip-row">' + opts.map((o, oi) => '<button type="button" class="ai-chip" data-pick-res="' + oi + '">+ ' + cleanCH(o.label || '') + '</button>').join('') + '</div>';
+    box.querySelectorAll('[data-pick-res]').forEach(btn => {
+      btn.onclick = () => {
+        const chosen = opts[Number(btn.dataset.pickRes)];
+        if (!chosen) return;
+        state.stations[idx].resource = cleanCH(chosen.label || '');
+        if (chosen.poleId >= 1 && chosen.poleId <= 8) state.stations[idx].poleId = Number(chosen.poleId);
+        render();
+      };
+    });
+  } catch (e) {
+    box.innerHTML = '<span>KI gerade kurz ausgelastet – versuche es gleich nochmals oder trage deine Stärke direkt ins Feld ein.</span>';
+  }
 }
 
 function renderStations() {
@@ -240,7 +295,7 @@ function renderStations() {
       ? 'Belastung in der Vergangenheit zurückgelassen & gewonnene Fähigkeit auf die Ressourcen-Linie gelegt'
       : 'Stärke bewusst aufgenommen & auf die parallele Ressourcen-Linie gelegt';
 
-    return `<div class="station-card ${cls}">
+    return `<div id="st-card-${idx}" class="station-card ${cls}">
       <div class="st-head">
         <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; flex:1;">
           <input type="text" data-tlabel="${idx}" value="${cleanCH(st.timeLabel)}" style="width:115px; font-weight:700;" title="Zeitpunkt" />
@@ -258,9 +313,11 @@ function renderStations() {
       </div>
       <textarea data-notes="${idx}" placeholder="Was ist damals geschehen? Wie hast du die Situation gemeistert?">${cleanCH(st.notes)}</textarea>
       <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-        <strong style="font-size:0.86rem; color:#10b981;">Ressource / Fähigkeit:</strong>
+        <strong style="font-size:0.86rem; color:#15803d;">Ressource / Fähigkeit:</strong>
         <input type="text" data-res="${idx}" value="${cleanCH(st.resource)}" style="flex:1; min-width:220px;" placeholder="Welche Kraft oder Fähigkeit wurde hier sichtbar?" />
+        <button type="button" class="no-print" data-ai-res="${idx}" style="padding:6px 10px;font-size:0.82rem">✨ Ressource bergen</button>
       </div>
+      <div id="ai-res-box-${idx}" class="ai-res-box no-print" style="display:none"></div>
       <div class="ritual-box">
         <span class="sub">${guideText}</span>
         <label class="ritual-check">
@@ -278,6 +335,7 @@ function renderStations() {
   container.querySelectorAll('[data-notes]').forEach(el => el.oninput = e => { state.stations[e.target.dataset.notes].notes = cleanCH(e.target.value); save(); });
   container.querySelectorAll('[data-res]').forEach(el => el.oninput = e => { state.stations[e.target.dataset.res].resource = cleanCH(e.target.value); save(); });
   container.querySelectorAll('[data-int]').forEach(el => el.onchange = e => { state.stations[e.target.dataset.int].integrated = e.target.checked; render(); });
+  container.querySelectorAll('[data-ai-res]').forEach(el => el.onclick = e => harvestResourceAi(Number(e.target.dataset.aiRes)));
   container.querySelectorAll('[data-del]').forEach(el => el.onclick = e => { state.stations.splice(Number(e.target.dataset.del), 1); render(); });
 }
 function renderRucksack() {
@@ -305,11 +363,16 @@ function buildSummary() {
   if (packed.length) {
     lines.push('\nGesammelte Kräfte im Rucksack: ' + packed.join(', '));
   }
+  if ((state.futureStep || '').trim()) {
+    lines.push('Erster Schritt in die Zukunft: ' + cleanCH(state.futureStep).trim());
+  }
   return lines.join('\n');
 }
 
 function save() {
   state.currentAge = Number(document.getElementById('currentAge').value) || 40;
+  const fEl = document.getElementById('futureStepInput');
+  if (fEl) state.futureStep = cleanCH(fEl.value);
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   const summary = buildSummary();
   localStorage.setItem(EXPORT_KEY, summary);
