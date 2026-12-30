@@ -86,6 +86,26 @@ input[type=text],select,textarea{width:100%;background:#ebebeb;color:#1c1917;bor
     <div id="dialogAuditOut" class="audit-warn" style="display:none"></div>
   </div>
 
+  <div class="card">
+    <span class="sec-lbl">Lern-Schleife · Echte Rückmeldungen von Gästen</span>
+    <b>Gast-Rückmeldung wohlwollend auswerten &amp; Empfehlung ableiten</b>
+    <div class="grid2">
+      <div>
+        <label style="font-size:12px;font-weight:700;color:#44403c">Betroffener Raum:</label>
+        <select id="fbRoomSel"></select>
+      </div>
+      <div>
+        <label style="font-size:12px;font-weight:700;color:#44403c">Hinweis zur Arbeitsweise:</label>
+        <div style="font-size:12.5px;color:#44403c;padding-top:6px">Erstellt nur begründete Empfehlungen zur gemeinsamen Entscheidung – keine automatischen Änderungen.</div>
+      </div>
+    </div>
+    <textarea id="guestFeedbackInp" rows="3" placeholder="Was hat ein Gast zurückgemeldet (Lob, Stolperstein, Wunsch auf Mobil oder Inhalt)?"></textarea>
+    <div class="row">
+      <button id="btnEvalFeedback" class="btn btn-teal" onclick="evaluateGuestFeedback()">🌱 Rückmeldung auswerten &amp; Vorschlag vorbereiten →</button>
+    </div>
+    <div id="guestFeedbackOut" class="audit-ok" style="display:none"></div>
+  </div>
+
   <div id="backlogCard" class="card" style="display:none">
     <div class="row" style="justify-content:space-between">
       <b>Systematisches Verbesserungs-Backlog (Priorisierte Empfehlungsliste)</b>
@@ -211,6 +231,13 @@ document.getElementById('btnGenScenario').onclick = async function () {
   }
 };
 
+function hasVisibleEszett(doc) {
+  if (!doc || !doc.body) return false;
+  const clone = doc.body.cloneNode(true);
+  clone.querySelectorAll('script, style').forEach(function (n) { n.remove(); });
+  return /ß/.test(clone.textContent || '');
+}
+
 async function inspectRoomCode(file) {
   try {
     const r = await fetch(file);
@@ -221,7 +248,11 @@ async function inspectRoomCode(file) {
     const inputs = Array.from(doc.querySelectorAll('input, textarea, select')).map(function (i) { return i.placeholder || i.id || i.tagName; }).filter(Boolean).slice(0, 14);
     const hasAi = /workers\.dev/.test(html);
     const hasCore = /ProtaCore/.test(html);
-    return file + ' [KI:' + (hasAi ? 'Ja' : 'Nein') + ', ProtaCore:' + (hasCore ? 'Ja' : 'Nein') + '] | Buttons: ' + btns.join(', ') + ' | Eingabefelder: ' + inputs.join(', ');
+    const hasMob = /name=["']viewport["']/i.test(html) && /@media/i.test(html);
+    const hasFull = /requestFullscreen|fullscreenElement/i.test(html);
+    const hasPrint = /@media\s+print|window\.print/i.test(html);
+    const hasSz = hasVisibleEszett(doc);
+    return file + ' [KI:' + (hasAi ? 'Ja' : 'Nein') + ', Core:' + (hasCore ? 'Ja' : 'Nein') + ', Mobil:' + (hasMob ? 'Ja' : 'Prüfen') + ', Vollbild:' + (hasFull ? 'Ja' : 'Nein') + ', Druck:' + (hasPrint ? 'Ja' : 'Nein') + (hasSz ? ', ACHTUNG:ß-Fund' : '') + '] | Buttons: ' + btns.join(', ') + ' | Eingabefelder: ' + inputs.join(', ');
   } catch (e) {
     return file + ': Code-Scan nicht möglich (' + e.message + ')';
   }
@@ -243,11 +274,12 @@ document.getElementById('btnRunSim').onclick = async function () {
     const specs = await Promise.all(chosen.map(inspectRoomCode));
     st.textContent = '2/2 Prüfe Verlauf & Code gegen Akademie-Kodex …';
 
-    const sys = 'Strenger, unbestechlicher systemischer Supervisor & QA-Auditor (ss statt ß, keine Begrüssung). STRIKTES FANTASIE-VERBOT: Bewerte AUSSCHLIESSLICH anhand der gelieferten Code-Scans und des Akademie-Regelwerks! Beachte unbedingt Stufe B (Raum-Profile): Im Schutzraum darf KEIN Fachjargon und KEIN Wegschicken stattfinden; im Reflecting Team / Aufstellung / Verträge SIND die 8 Pole und Mitte 9 erwünscht. Antworte NUR als JSON ohne Backticks: {"ok":true,"audit":"Fazit nach Akademie-Kodex","akRoom":"Hauptraum.html","akRule":"Konkreter Verbesserungsvorschlag für das Akademie-Logbuch","titel":"Kurz-Titel","zielBild":"GAS-0 Ziel","ressource":"Ressource","steps":[{"room":"datei.html","title":"Station","guestAction":"Was der Gast in den ECHTEN Feldern tut","systemResponse":"Reale System-Führung + Prüfung gegen Akademie-Kodex","psychScore":"8/10 · Akademie-Check"}]}';
+    const sys = 'Wohlwollender, aber präziser systemischer Supervisor & Gast-Erlebnis-Auditor (ss statt ß, keine Begrüssung). STRIKTES FANTASIE-VERBOT: Bewerte AUSSCHLIESSLICH anhand der gelieferten Code-Scans und des Akademie-Regelwerks! Prüfe konsequent: keine unbeantworteten Fragen im UI, wirkliches Eingehen auf das Anliegen, Protagonistar-Haltung (Mitte 9, Lila Elefant, Augenhöhe) und Raum-Profile (Stufe B). Formuliere Empfehlungen immer als Vorschläge zur gemeinsamen Entscheidung (keine automatischen Änderungen). Antworte NUR als JSON ohne Backticks: {"ok":true,"guestVoice":"Kurzes, ehrliches Fazit aus Sicht des Gastes (Fühlte ich mich abgeholt? Blieb etwas offen? Hatte ich Freude?)","audit":"Supervisor-Fazit & wohlwollende Empfehlungen nach Akademie-Kodex","akRoom":"Hauptraum.html","akRule":"Konkreter Verbesserungsvorschlag für das Akademie-Logbuch","titel":"Kurz-Titel","zielBild":"GAS-0 Ziel","ressource":"Ressource","steps":[{"room":"datei.html","title":"Station","guestAction":"Was der Gast in den ECHTEN Feldern tut","guestFeeling":"Wie der Gast diesen Schritt erlebt (Klarheit, Abgeholtsein, offene Fragen)","systemResponse":"Reale System-Führung + Prüfung gegen Akademie-Kodex","psychScore":"8/10 · Akademie-Check"}]}';
     const raw = await askWorker(sys, getAkademieRulesSummary() + '\n\nGast: ' + document.getElementById('guestPersona').value + '\nECHTE CODE-SCANS:\n' + specs.join('\n'));
     const d = JSON.parse(raw.match(/\{[\s\S]*\}/)[0]);
 
     sim.ok = !!d.ok;
+    sim.guestVoice = cleanCH(d.guestVoice || '');
     sim.audit = cleanCH(d.audit || '');
     sim.steps = Array.isArray(d.steps) ? d.steps : new Array();
     if (d.akRoom) sim.akRoom = cleanCH(d.akRoom);
@@ -341,14 +373,14 @@ function renderSim() {
   }
   const tb = document.getElementById('timelineBox');
   tb.innerHTML = (sim.steps || new Array()).map(function (s, i) {
-    return '<div class="step-log"><div class="row" style="justify-content:space-between"><b>' + (i + 1) + '. ' + cleanCH(s.title || '') + '</b><div class="row"><span style="font-size:12px;font-weight:700">' + cleanCH(s.psychScore || '') + '</span>' + (s.room ? '<a class="btn btn-soft" style="padding:3px 9px;font-size:11.5px" href="' + s.room + '">Raum öffnen →</a>' : '') + '</div></div><div style="font-size:12.5px;margin-top:6px"><b>Gast-Handlung:</b> ' + cleanCH(s.guestAction || '') + '</div><div style="font-size:12.5px;margin-top:4px;color:#44403c"><b>Supervisions-Prüfung:</b> ' + cleanCH(s.systemResponse || '') + '</div></div>';
+    return '<div class="step-log"><div class="row" style="justify-content:space-between"><b>' + (i + 1) + '. ' + cleanCH(s.title || '') + '</b><div class="row"><span style="font-size:12px;font-weight:700">' + cleanCH(s.psychScore || '') + '</span>' + (s.room ? '<a class="btn btn-soft" style="padding:3px 9px;font-size:11.5px" href="' + s.room + '">Raum öffnen →</a>' : '') + '</div></div><div style="font-size:12.5px;margin-top:6px"><b>Gast-Handlung:</b> ' + cleanCH(s.guestAction || '') + '</div>' + (s.guestFeeling ? '<div style="font-size:12.5px;margin-top:4px;color:#0f766e"><b>Gast-Erleben:</b> ' + cleanCH(s.guestFeeling) + '</div>' : '') + '<div style="font-size:12.5px;margin-top:4px;color:#44403c"><b>Supervisions-Prüfung:</b> ' + cleanCH(s.systemResponse || '') + '</div></div>';
   }).join('') || '<div style="font-size:13px;color:#44403c">Noch kein Durchlauf gestartet.</div>';
 
   const ab = document.getElementById('auditBox');
-  if (sim.audit) {
+  if (sim.audit || sim.guestVoice) {
     ab.style.display = 'block';
     ab.className = sim.ok ? 'audit-ok' : 'audit-warn';
-    ab.textContent = sim.audit;
+    ab.textContent = (sim.guestVoice ? 'GAST-STIMME:\n' + sim.guestVoice + '\n\nSUPERVISOR & EMPFEHLUNGEN:\n' : '') + (sim.audit || '');
   } else {
     ab.style.display = 'none';
   }
@@ -367,10 +399,43 @@ document.getElementById('btnLoadIntoStore').onclick = function () {
   alert('Gast-Stand wurde in den Reisepass geladen.');
 };
 
+(function initFeedbackRooms() {
+  const sel = document.getElementById('fbRoomSel');
+  if (!sel || !window.ProtaCore) return;
+  const opts = Array.of('<option value="Systemweit">Systemweit / Mehrere Räume</option>');
+  Object.keys(ProtaCore.ROOMS).filter(function (k) { return !/^https?:/.test(k); }).forEach(function (k) {
+    opts.push('<option value="' + k + '">' + k + ' · ' + ProtaCore.ROOMS[k].titel + '</option>');
+  });
+  sel.innerHTML = opts.join('');
+})();
+
+async function evaluateGuestFeedback() {
+  const room = document.getElementById('fbRoomSel').value || 'Systemweit';
+  const fb = cleanCH(document.getElementById('guestFeedbackInp').value);
+  if (!fb) return;
+  const btn = document.getElementById('btnEvalFeedback');
+  const out = document.getElementById('guestFeedbackOut');
+  btn.disabled = true;
+  out.style.display = 'block';
+  out.textContent = 'Werte Gast-Rückmeldung anhand des Akademie-Kodex aus …';
+  try {
+    const sys = 'Wohlwollender Co-Architekt & Supervisor der Pro-Akademie (ss statt ß, Du-Form, keine Begrüssung). Ein realer Gast hat eine Rückmeldung gegeben. 1) Würdige den Kern der Rückmeldung. 2) Schlage 1 bis 2 konkrete, verhältnismässige Verbesserungs-Optionen vor (ohne Umbau-Zwang und ohne automatische Änderungen). 3) Formuliere am Schluss unter "LOGBUCH-VORSCHLAG:" einen einzigen, klaren Merk-Satz für das Akademie-Logbuch.';
+    const rep = await askWorker(sys, getAkademieRulesSummary() + '\n\nRAUM: ' + room + '\nGAST-RÜCKMELDUNG:\n' + fb);
+    out.textContent = rep;
+    document.getElementById('akRoomInp').value = room;
+    const m = rep.match(/LOGBUCH-VORSCHLAG:\s*([^\n]+)/i);
+    document.getElementById('supervisorNote').value = cleanCH(m ? m[1] : fb.slice(0, 180));
+    saveSim();
+  } catch (e) {
+    out.textContent = 'Fehler: ' + e.message;
+  }
+  btn.disabled = false;
+}
+
 document.getElementById('btnFullAudit').onclick = async function () {
   const st = document.getElementById('simStatus');
   const files = Object.keys(ProtaCore.ROOMS).filter(function (k) { return !/^https?:/.test(k); });
-  st.textContent = 'Scanne alle ' + files.length + ' Räume …';
+  st.textContent = 'Scanne alle ' + files.length + ' Räume technisch …';
   const results = new Array();
   for (let idx = 0; idx < files.length; idx++) {
     const f = files[idx];
@@ -378,20 +443,26 @@ document.getElementById('btnFullAudit').onclick = async function () {
       const r = await fetch(f);
       if (!r.ok) { results.push('✗ ' + f + ': Datei fehlt (' + r.status + ')'); continue; }
       const h = await r.text();
+      const doc = new DOMParser().parseFromString(h, 'text/html');
       const neutral = /#bfbfbf|#d4d4d4/.test(h);
       const core = /ProtaCore/.test(h);
       const ai = /workers\.dev/.test(h);
-      results.push((neutral && core ? '✓ ' : '⚠ ') + f + ' (' + ProtaCore.ROOMS[f].trakt + ') | Neutral-25:' + (neutral ? 'Ja' : 'NEIN') + ' | Core:' + (core ? 'Ja' : 'NEIN') + ' | KI:' + (ai ? 'Ja' : 'Nein'));
+      const mob = /name=["']viewport["']/i.test(h) && /@media/i.test(h);
+      const full = /requestFullscreen|fullscreenElement/i.test(h);
+      const prt = /@media\s+print|window\.print/i.test(h);
+      const sz = hasVisibleEszett(doc);
+      const ok = neutral && core && mob && !sz;
+      results.push((ok ? '✓ ' : '⚠ ') + f + ' (' + ProtaCore.ROOMS[f].trakt + ') | Neutral:' + (neutral ? 'Ja' : 'NEIN') + ' | Core:' + (core ? 'Ja' : 'NEIN') + ' | Mobil:' + (mob ? 'Ja' : 'Prüfen') + ' | Vollbild:' + (full ? 'Ja' : 'Nein') + ' | Druck:' + (prt ? 'Ja' : 'Nein') + ' | KI:' + (ai ? 'Ja' : 'Nein') + (sz ? ' | ⚠ ß-Fund!' : ''));
     } catch (e) {
       results.push('✗ ' + f + ': Lokal blockiert (http://localhost oder Online-URL verwenden)');
     }
   }
   document.getElementById('backlogCard').style.display = 'block';
   document.getElementById('techScanOut').textContent = 'TECHNISCHER IST-ZUSTAND ALLER ' + files.length + ' RÄUME:\n' + results.join('\n');
-  st.textContent = 'Erstelle priorisierte Empfehlungsliste …';
+  st.textContent = 'Erstelle wohlwollende Einschätzung & Potenzial-Empfehlungen …';
   try {
     const backlog = await askWorker(
-      'System-Architekt & Supervisor der Pro-Akademie (ss statt ß, keine Begrüssung). Prüfe den Code-Scan der Räume gegen das Zwei-Stufen-Regelwerk. Erstelle eine klare, nummerierte Prioritäten-Liste mit Dateinamen.',
+      'Wohlwollender System-Architekt & Supervisor der Pro-Akademie (ss statt ß, Du-Form, keine Begrüssung). Der IST-Zustand des Systems ist bereits sehr stark. Bewerte den Code-Scan wohlwollend: 1) Was läuft stabil und soll genau so bleiben? 2) Wo gibt es echte technische Auffälligkeiten (fehlende Dateien, Mobil, Druck/PDF, ß-Funde, Vollbild bei 3D-/Erlebnis-Räumen)? 3) Welche älteren Werkzeuge hätten im Vergleich zu den Referenz-Räumen (reflecting-team.html, aufstellung.html, pro-plus.html, pro-topia.html) das grösste Potenzial durch dezente KI-Führung oder optische Veredelung? Formuliere alles als priorisierte Empfehlungen ohne Umbau-Zwang.',
       getAkademieRulesSummary() + '\n\nCODE-SCAN:\n' + results.join('\n')
     );
     document.getElementById('backlogOut').textContent = backlog;
