@@ -38,6 +38,15 @@ select{width:100%;background:#f8fafc;color:#0f172a;border:1px solid #94a3b8;bord
       <button id="splitVB" class="tbtn">⬒ Vertikal teilen</button>
       <button id="mergeSurfB" class="tbtn">↺ Fläche vereinen</button>
       <button id="applyAllSameB" class="tbtn on">◈ Wand-Variante: Nachbarn (1/6) ↻</button>
+      <select id="chordSel" style="width:auto;padding:5px 8px;font-size:12.5px" title="Monochord Klang-Harmonie (alle 4 Wände auf gleichem Level)">
+        <option value="">♪ Monochord-Klang (gleiches Level) …</option>
+        <option value="dur">♪ Dur-Klang (hell &amp; offen)</option>
+        <option value="moll">♪ Moll-Klang (warm &amp; tief)</option>
+        <option value="schwebend">♪ Quart-/Vierklang (schwebend)</option>
+        <option value="sym">♪ Oktatonik-Symmetrie (4er-Klang)</option>
+        <option value="tritonus">♪ Tritonus-Achse (Gegenpol-Spannung)</option>
+      </select>
+      <button id="playRoomB" class="tbtn">♪ Raum anhören</button>
       <button id="gridTogB" class="tbtn on">✦ Kanten</button>
     </div>
     <div style="position:relative;width:100%;height:50dvh;min-height:280px;border-radius:10px;overflow:hidden;background:#334155">
@@ -50,6 +59,46 @@ select{width:100%;background:#f8fafc;color:#0f172a;border:1px solid #94a3b8;bord
 const secNames=Array.of('','1 Rot','2 Blau','3 Magenta','4 Schwarz','5 Weiss','6 Grün','7 Yellow','8 Cyan');
 const famMap=Array.of(null,Array.of(1,3,4,7),Array.of(2,3,4,8),Array.of(3,1,2,5),Array.of(4,1,2,6),Array.of(5,3,7,8),Array.of(6,4,7,8),Array.of(7,1,5,6),Array.of(8,2,5,6));
 const tipCmy=Array.of(null,{c:0,m:100,y:100},{c:100,m:100,y:0},{c:0,m:100,y:0},{c:100,m:100,y:100},{c:0,m:0,y:0},{c:100,m:0,y:100},{c:0,m:0,y:100},{c:100,m:0,y:0});
+const octNotes=Array.of(null,
+  {n:'C4',f:261.63,pc:0,opp:8},{n:'F3',f:174.61,pc:5,opp:7},
+  {n:'D4',f:293.66,pc:2,opp:6},{n:'Eb3',f:155.56,pc:3,opp:5},
+  {n:'A4',f:440.00,pc:9,opp:4},{n:'Ab3',f:207.65,pc:8,opp:3},
+  {n:'B3',f:246.94,pc:11,opp:2},{n:'Gb3',f:185.00,pc:6,opp:1}
+);
+const pcToPole={0:1,2:3,3:4,5:2,6:8,8:6,9:5,11:7};
+let roomAc=null;
+function levelFreq(sp,fl){
+  const nt=octNotes.at(sp);if(!nt)return 130.81;
+  return 130.81*Math.pow(nt.f/130.81,Math.max(0,Math.min(1,(fl||18)/18)));
+}
+function getMonochordWalls(baseSp,kind){
+  const nt=octNotes.at(baseSp);if(!nt)return Array.of(baseSp,baseSp,baseSp,baseSp);
+  const pc=nt.pc,hasFifth=(pc===2||pc===5||pc===8||pc===11);
+  const atP=d=>pcToPole[(pc+d)%12]||baseSp;
+  if(kind==='dur')return hasFifth?Array.of(baseSp,atP(4),atP(7),baseSp):Array.of(baseSp,atP(5),atP(9),baseSp);
+  if(kind==='moll')return hasFifth?Array.of(baseSp,atP(3),atP(7),baseSp):Array.of(baseSp,atP(3),atP(8),baseSp);
+  if(kind==='schwebend')return hasFifth?Array.of(baseSp,atP(3),atP(7),atP(10)):Array.of(baseSp,atP(2),atP(5),atP(9));
+  if(kind==='sym')return Array.of(baseSp,atP(3),atP(6),atP(9));
+  return Array.of(baseSp,atP(6),baseSp,atP(6));
+}
+function playRoomChord(){
+  const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+  if(!roomAc)roomAc=new C();
+  if(roomAc.state==='suspended')roomAc.resume();
+  const wallTiles=Array.of(0,1,2,3).map(s=>tiles.find(t=>t.surf===s)).filter(Boolean);
+  const now=roomAc.currentTime+0.03;
+  wallTiles.forEach((wt,idx)=>{
+    const f0=levelFreq(wt.sp,wt.fl),t0=now+idx*0.16,dur=1.7;
+    const g=roomAc.createGain();
+    g.gain.setValueAtTime(0.0008,t0);
+    g.gain.exponentialRampToValueAtTime(0.09,t0+0.12);
+    g.gain.exponentialRampToValueAtTime(0.0006,t0+dur);
+    g.connect(roomAc.destination);
+    const o=roomAc.createOscillator();
+    o.type='triangle';o.frequency.setValueAtTime(f0,t0);
+    o.connect(g);o.start(t0);o.stop(t0+dur+0.05);
+  });
+}
 
 let curSp=5,curFl=14,peerIdx=0,backParam='';
 (()=>{
@@ -198,9 +247,10 @@ function updateRoom(){
   const q='?'+pass.toString();
   document.getElementById('toFarbweltB').href='farbwelt.html'+q;
   document.getElementById('toFotoB').href='foto.html'+q;
+  const aSp=act?act.sp:curSp,aFl=act?act.fl:curFl,aNt=octNotes.at(aSp),oppNt=aNt?octNotes.at(aNt.opp):null;
   document.getElementById('swatchInfo').innerHTML=
-    '<div class="swChip"><span style="width:28px;height:28px;border-radius:6px;background:'+main.css+';border:1px solid #64748b"></span><div><b>'+(act?surfNames.at(act.surf):'Fläche')+' (B'+(act?act.sp:curSp)+' L'+(act?act.fl:curFl)+')</b><br><span style="color:#475569">C'+main.c+' M'+main.m+' Y'+main.y+'%</span></div></div>'
-    +'<div class="swChip"><span style="width:28px;height:28px;border-radius:6px;background:'+comp.css+';border:1px solid #64748b"></span><div><b>Komplementär-Empfehlung</b><br><span style="color:#475569">C'+comp.c+' M'+comp.m+' Y'+comp.y+'%</span></div></div>';
+    '<div class="swChip"><span style="width:28px;height:28px;border-radius:6px;background:'+main.css+';border:1px solid #64748b"></span><div><b>'+(act?surfNames.at(act.surf):'Fläche')+' (B'+aSp+' L'+aFl+(aNt?' · ♪ '+aNt.n:'')+')</b><br><span style="color:#475569">C'+main.c+' M'+main.m+' Y'+main.y+'%</span></div></div>'
+    +'<div class="swChip"><span style="width:28px;height:28px;border-radius:6px;background:'+comp.css+';border:1px solid #64748b"></span><div><b>Komplementär-Empfehlung'+(oppNt?' (♪ '+oppNt.n+' · Tritonus)':'')+'</b><br><span style="color:#475569">C'+comp.c+' M'+comp.m+' Y'+comp.y+'%</span></div></div>';
 }
 let rDrag=false,rLx=0,rLy=0,rMv=0;
 rCv.onpointerdown=e=>{rDrag=true;rMv=0;rLx=e.clientX;rLy=e.clientY;rCv.setPointerCapture(e.pointerId);};
@@ -236,7 +286,17 @@ document.getElementById('mergeSurfB').onclick=()=>{
   tiles=tiles.filter(x=>x.surf!==s);
   tiles.push({id:nid,surf:s,u0:0,v0:0,u1:1,v1:1,sp,fl});selTileId=nid;updateRoom();
 };
-document.getElementById('applyAllSameB').onclick=()=>{varIdx++;applyWallVariant(false);updateRoom();};
+document.getElementById('applyAllSameB').onclick=()=>{varIdx++;document.getElementById('chordSel').value='';applyWallVariant(false);updateRoom();};
+document.getElementById('chordSel').onchange=e=>{
+  const kind=e.target.value;if(!kind)return;
+  const walls=getMonochordWalls(curSp,kind);
+  tiles=tiles.filter(t=>t.surf>=4);
+  let maxId=tiles.reduce((m,t)=>Math.max(m,t.id),0);
+  for(let s=0;s<4;s++)tiles.unshift({id:++maxId,surf:s,u0:0,v0:0,u1:1,v1:1,sp:walls.at(s),fl:curFl});
+  selTileId=tiles.at(0).id;
+  updateRoom();playRoomChord();
+};
+document.getElementById('playRoomB').onclick=playRoomChord;
 document.getElementById('gridTogB').onclick=e=>{showEdges=!showEdges;e.target.classList.toggle('on',showEdges);};
 applyWallVariant(true);updateRoom();requestAnimationFrame(drawRoomLoop);
 </script></body></html>
