@@ -3,6 +3,7 @@
 <title>Business Plan & Persönlicher Vorhaben-Check · PROTAGONISTAR</title>
 <meta name="description" content="Bankenfähiges Konzept nach Schweizer Standard & persönlicher Stresstest mit Elevator Pitch, Kostenrechnung, Energie-Haushalt und druckfertigem Dossier.">
 <script src="prota-core.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;min-height:100dvh;background:#bfbfbf;font-family:system-ui,-apple-system,sans-serif;color:#1c1917;line-height:1.45}
@@ -29,8 +30,62 @@ textarea{min-height:78px;resize:vertical}
 .doc-head{border-bottom:2px solid #1c1917;padding-bottom:12px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
 .doc-sec{margin-bottom:14px;page-break-inside:avoid}
 .doc-sec h3{font-family:system-ui,sans-serif;font-size:15px;color:#1c1917;border-bottom:1px solid #cbd5e1;padding-bottom:3px;margin:0 0 5px}
-.doc-sec p{font-size:14px;line-height:1.55;white-space:pre-wrap;margin:0}
-@media print{body{background:#fff!important}#app{max-width:100%;padding:0}.no-print,#sessionFooter{display:none!important}.doc-preview{display:block!important;border:none;padding:0}}
+.doc-sec p{font-size:13.5px;line-height:1.6;white-space:pre-wrap;margin:0}
+.fin-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.fin-kpi{background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;font-family:system-ui,sans-serif}
+.fin-kpi span{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.4px;color:#475569;font-weight:700}
+.fin-kpi strong{display:block;font-size:15px;color:#0f172a;margin-top:2px}
+.fin-kpi.ok strong{color:#15803d}
+.fin-kpi.warn strong{color:#b91c1c}
+.fin-table{width:100%;border-collapse:collapse;margin:10px 0;font-family:system-ui,sans-serif;font-size:12.5px}
+.fin-table th,.fin-table td{border:1px solid #cbd5e1;padding:6px 8px;text-align:right}
+.fin-table th:first-child,.fin-table td:first-child{text-align:left}
+.fin-table thead th{background:#f1f5f9;color:#0f172a;font-weight:700}
+.fin-table tr.fin-sum td{background:#f8fafc;font-weight:700;border-top:2px solid #64748b}
+.fin-chart-wrap{background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;margin:10px 0;font-family:system-ui,sans-serif;page-break-inside:avoid}
+.fin-chart-title{font-size:12px;font-weight:700;color:#1e293b;margin-bottom:6px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.doc-meta-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;font-family:system-ui,sans-serif;font-size:11.5px}
+.doc-meta-pill{background:#f1f5f9;border:1px solid #cbd5e1;border-radius:999px;padding:3px 10px;color:#334155;font-weight:600}
+.doc-foot{margin-top:22px;padding-top:10px;border-top:1px solid #cbd5e1;font-family:system-ui,sans-serif;font-size:11px;color:#64748b;display:flex;justify-content:space-between}
+@media(max-width:700px){.fin-kpis{grid-template-columns:repeat(2,1fr)}}
+.mode-banner{background:#e2e2e2;border:1px solid #737373;border-left:5px solid #404040;border-radius:10px;padding:10px 13px;font-size:12.5px}
+.bank-lens-box{background:#f8fafc;color:#0f172a;border:1px solid #64748b;border-left:5px solid #0f172a;border-radius:10px;padding:13px 15px;font-size:13px;white-space:pre-wrap;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.doc-cover{border:1px solid #cbd5e1;border-radius:8px;padding:24px 26px;margin-bottom:18px;background:#f8fafc;page-break-after:always;break-after:page}
+.doc-cover h1{margin:0 0 6px;font-size:24px;color:#0f172a;font-family:system-ui,sans-serif}
+.doc-cover-meta{width:100%;border-collapse:collapse;margin-top:16px;font-family:system-ui,sans-serif;font-size:12.5px}
+.doc-cover-meta td{padding:5px 8px;border-bottom:1px solid #cbd5e1}
+.doc-cover-meta td:first-child{font-weight:700;width:32%;color:#334155}
+.doc-toc{margin:14px 0 18px;padding:12px 16px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;font-family:system-ui,sans-serif;font-size:12.5px;page-break-inside:avoid}
+.doc-toc ol{margin:6px 0 0;padding-left:20px;columns:2;column-gap:24px}
+.doc-toc li{margin-bottom:3px}
+.doc-sec{margin-bottom:16px;page-break-inside:auto}
+.doc-sec h3{page-break-after:avoid;break-after:avoid}
+.doc-page-break{page-break-before:always;break-before:page}
+.fin-kpis,.fin-table,.fin-chart-wrap{page-break-inside:avoid;break-inside:avoid}
+@page{size:A4;margin:16mm 15mm}
+@media print{
+  html,body{height:auto!important;min-height:0!important;background:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #app{max-width:100%;padding:0;margin:0}
+  .no-print,#sessionFooter{display:none!important}
+  .card{background:#fff!important;border:none!important;padding:0!important;margin:0!important}
+  .doc-preview{display:block!important;border:none!important;padding:0!important;margin:0!important}
+}
+.demo-bar{background:#e2e2e2;border:1px dashed #737373;border-radius:10px;padding:9px 12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px}
+.dialog-card{background:#dcdcdc;border:2px solid #525252;border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.prog-wrap{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700}
+.prog-track{flex:1;height:9px;background:#bfbfbf;border-radius:999px;overflow:hidden;border:1px solid #8c8c8c}
+.prog-fill{height:100%;background:#404040;transition:width .3s}
+.prog-fill.warn{background:#dc2626}
+.prog-fill.go{background:#16a34a}
+.chat-feed{max-height:380px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:10px;background:#ebebeb;border:1px solid #8c8c8c;border-radius:10px}
+.msg{padding:10px 13px;border-radius:10px;font-size:13.5px;line-height:1.5;white-space:pre-wrap;max-width:92%}
+.msg-ai{background:#ffffff;border:1px solid #cbd5e1;border-left:4px solid #404040;align-self:flex-start}
+.msg-ai.warn{border-left-color:#dc2626;background:#fef2f2}
+.msg-ai.go{border-left-color:#16a34a;background:#f0fdf4}
+.msg-user{background:#e2e2e2;border:1px solid #8c8c8c;align-self:flex-end}
+.msg-meta{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#525252;margin-bottom:4px}
+.proposal-card{background:#eff6ff;border:1px solid #93c5fd;border-left:5px solid #2563eb;border-radius:10px;padding:11px 13px;font-size:13px;display:flex;flex-direction:column;gap:8px}
+.dialog-input-wrap{display:flex;flex-direction:column;gap:7px;background:#e2e2e2;border:1px solid #737373;border-radius:10px;padding:10px 12px}
 </style></head><body>
 <div id="app">
   <div class="card no-print">
@@ -54,9 +109,9 @@ textarea{min-height:78px;resize:vertical}
       <div>
         <label style="font-size:12px;font-weight:700;color:#44403c">Prüf- &amp; Planungs-Modus:</label>
         <select id="planType">
-          <option value="business">Business Plan (Klassisches Unternehmen &amp; Budget)</option>
-          <option value="fairpay">Projekt / Verein / Stiftung (Fair-Pay, Spenden &amp; Kampagnen-Budget)</option>
-          <option value="personal">Persönliches Vorhaben (Energie-Haushalt, Alltag &amp; Schutz-Check)</option>
+          <option value="business">1. Banken-Businessplan (Unternehmen · nüchtern, SGKB-Standard)</option>
+          <option value="fairpay">2. Projekt / Verein / Stiftung (Ohne Bank · Wirkung &amp; Budget)</option>
+          <option value="personal">3. Persönliches Anliegen (Protagonistar-Sprache · inkl. Banken-Brille)</option>
         </select>
       </div>
       <div>
@@ -64,28 +119,66 @@ textarea{min-height:78px;resize:vertical}
         <input type="text" id="briefingInput" placeholder="Titel / Kernaussage des Vorhabens...">
       </div>
     </div>
-
-    <div class="card-hi">
-      <div class="row" style="justify-content:space-between;margin-bottom:6px">
-        <b>🎤 Elevator Pitch (Markante 60-Sekunden-Kurzfassung)</b>
-        <button id="btnGenPitch" class="btn btn-soft">✨ Elevator Pitch aus Dossiers verdichten</button>
+    <div id="modeBanner" class="mode-banner"></div>
+    <details id="metaDetails" class="card-hi">
+      <summary style="cursor:pointer;font-size:12.5px;font-weight:700">📇 Deckblatt- &amp; Kontaktangaben (für Banken- &amp; Projekt-Dossier)</summary>
+      <div class="grid3" style="margin-top:8px">
+        <input type="text" id="metaCompany" placeholder="Firma / Organisation / Projektname">
+        <input type="text" id="metaLegal" placeholder="Rechtsform (z. B. Einzelfirma, GmbH, Verein)">
+        <input type="text" id="metaAddress" placeholder="Strasse, PLZ, Ort">
+        <input type="text" id="metaContact" placeholder="Kontaktperson / Projektleitung">
+        <input type="text" id="metaPhone" placeholder="Telefon">
+        <input type="text" id="metaEmail" placeholder="E-Mail">
       </div>
-      <textarea id="pitchInput" rows="3" placeholder="In 3–4 Sätzen glasklar auf den Punkt: Worum geht es, welcher Mehrwert entsteht und warum trägt das Vorhaben?"></textarea>
+    </details>
+
+    <div class="demo-bar">
+      <b>💡 Beispiel laden (zum Ausprobieren):</b>
+      <button type="button" class="btn btn-soft" style="padding:4px 9px;font-size:12px" onclick="loadDemo('business')">🏦 Bank-Beispiel: Holz-Atelier (Nachfolge)</button>
+      <button type="button" class="btn btn-soft" style="padding:4px 9px;font-size:12px" onclick="loadDemo('fairpay')">🤝 Projekt-Beispiel: Quartier-Werkstatt</button>
+      <button type="button" class="btn btn-soft" style="padding:4px 9px;font-size:12px" onclick="loadDemo('personal')">🌱 Persönliches Beispiel: 70 %-Pensum &amp; Buch</button>
+    </div>
+  </div>
+
+  <div class="dialog-card no-print">
+    <div class="row" style="justify-content:space-between">
+      <div>
+        <span class="sec-lbl">Zentraler Begleit-Dialog · Laufende Prüfung &amp; Protagonistar-Balance</span>
+        <div style="font-weight:800;font-size:16px">Im Gespräch klären – Dossier &amp; Rechner wachsen im Hintergrund mit</div>
+      </div>
+      <span id="goStatusBadge" class="badge">Status: Startbereit</span>
     </div>
 
-    <div class="row">
-      <button id="btnAskClarify" class="btn">🧭 1. Fehlende Eckpunkte &amp; Budget abfragen</button>
-      <button id="btnGeneratePlan" class="btn btn-soft">✨ 2. Dossier aus meinen Fakten erstellen</button>
-      <button id="btnGenerateTpl" class="btn btn-soft">📋 Als unverbindliche Muster-Vorlage entwerfen</button>
-      <span id="aiStatus" style="font-size:12.5px;color:#44403c"></span>
+    <div class="prog-wrap">
+      <span id="progLabel">Reifegrad &amp; Balance-Check: 0 %</span>
+      <div class="prog-track"><div id="progFill" class="prog-fill" style="width:0%"></div></div>
     </div>
-    <div id="inquiryPanel" class="card-hi" style="display:none;border-left:5px solid #2563eb">
-      <div id="inquiryText" style="font-size:13px;white-space:pre-wrap;margin-bottom:8px"></div>
-      <textarea id="inquiryAnswers" rows="3" placeholder="Schreibe hier deine Antworten auf die Fragen..."></textarea>
-      <div class="row" style="margin-top:8px">
-        <button type="button" id="btnSubmitInquiry" class="btn">✓ Antworten absenden → Rechner &amp; Dossier erstellen</button>
+
+    <div id="chatFeed" class="chat-feed"></div>
+
+    <div id="proposalCard" class="proposal-card" style="display:none">
+      <div><b>📥 Vorschlag zur Übernahme ins Dossier &amp; den Rechner:</b></div>
+      <div id="proposalText" style="white-space:pre-wrap"></div>
+      <div class="row">
+        <button type="button" id="btnAcceptProposal" class="btn">✓ Ja, in Rechner &amp; Dossier übernehmen</button>
+        <button type="button" id="btnRejectProposal" class="btn btn-soft">✕ Nicht übernehmen</button>
       </div>
     </div>
+
+    <div class="dialog-input-wrap">
+      <div id="guideBar" style="background:#f5f5f4;border:1px solid #a8a29e;border-left:4px solid #404040;border-radius:7px;padding:7px 10px;font-size:12.5px;color:#1c1917"></div>
+      <label for="dialogInput" style="font-size:12.5px;font-weight:700">Deine Antwort, Ergänzung oder Frage (hier eingeben):</label>
+      <textarea id="dialogInput" rows="3" autocomplete="off" placeholder="Beschreibe kurz dein Vorhaben oder beantworte die aktuelle Frage oben …"></textarea>
+      <div class="row" style="justify-content:space-between">
+        <div class="row">
+          <button type="button" id="btnSendDialog" class="btn">➤ Antwort senden &amp; prüfen</button>
+          <button type="button" id="btnStartDialog" class="btn btn-soft">🧭 Nächste Frage anfordern</button>
+          <button type="button" id="btnBankLens" class="btn btn-soft" style="display:none">🧐 Harte Banken-Brille (Humor-Check)</button>
+        </div>
+        <span id="aiStatus" style="font-size:12px;color:#44403c"></span>
+      </div>
+    </div>
+    <div id="bankLensBox" class="bank-lens-box" style="display:none"></div>
   </div>
 
   <div class="card no-print">
@@ -95,6 +188,7 @@ textarea{min-height:78px;resize:vertical}
     </div>
     <div id="calcGrid" class="grid3"></div>
     <div id="calcResultBox" class="ok-box"></div>
+    <div id="calcVisualBox" style="display:none"></div>
   </div>
 
   <div class="card no-print">
@@ -107,50 +201,23 @@ textarea{min-height:78px;resize:vertical}
 
   <div class="card no-print">
     <div class="row" style="justify-content:space-between">
-      <b>Stresstest, Widerspruchs-Check &amp; Go-Schleife</b>
-      <span id="goStatusBadge" class="badge">Status: Noch nicht geprüft</span>
+      <b>🎤 Elevator Pitch (60-Sekunden-Kurzfassung)</b>
+      <button id="btnGenPitch" class="btn btn-soft">✨ Aus Dossier verdichten</button>
     </div>
-    <div class="row">
-      <button id="btnEvaluate" class="btn">🔍 Stresstest &amp; Widerspruchs-Check starten</button>
-      <button id="btnAutoRefine" class="btn btn-soft" style="display:none">🛠 Widersprüche &amp; Engpässe mit KI nachschleifen</button>
-    </div>
-    <div id="evalResultBox" class="ok-box" style="display:none"></div>
-    <div id="collisionBox" class="alert-box" style="display:none"></div>
-    <div id="stressReplyBox" class="card-hi" style="display:none;border-left:5px solid #dc2626">
-      <label style="font-size:12.5px;font-weight:700;display:block;margin-bottom:5px">Deine Antwort auf die offenen Stresstest-Fragen:</label>
-      <textarea id="stressReplyInput" rows="2" placeholder="Beschreibe hier deine Lösung oder Kurskorrektur (z. B. zweites Standbein, Pausen, neue Aufgabenverteilung)..."></textarea>
-      <div class="row" style="margin-top:6px">
-        <button type="button" id="btnSubmitStressReply" class="btn">✓ Antwort prüfen &amp; systemisch einschätzen</button>
-      </div>
-    </div>
-    <div id="pivotConfirmBox" class="card-hi" style="display:none;border-left:5px solid #2563eb">
-      <div id="pivotFeedbackText" style="font-size:13px;white-space:pre-wrap;margin-bottom:8px"></div>
-      <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px">1. Deine neue Ausrichtung (bleibt gesichert):</label>
-      <textarea id="pivotBudgetNote" rows="2" placeholder="Deine neue Lösung (z. B. Kurse & Werkstatt-Vermietung als Fundament, Skulpturen als Kür)..."></textarea>
-      <div class="row" style="margin-top:6px">
-        <button type="button" id="btnApplyPivot" class="btn">✨ Gesamtes Dossier auf dieses neue Modell umschreiben</button>
-      </div>
-      <div style="margin-top:10px;padding-top:8px;border-top:1px solid #8c8c8c">
-        <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px">2. Rückfrage stellen oder neue Kosten-/Einnahmen-Zahlen klären:</label>
-        <input type="text" id="pivotQuestionInput" placeholder="Stelle hier eine Rückfrage ODER gib neue Zahlen (z. B. Kurs-Einnahmen, Miete, Kosten) ein...">
-        <div class="row" style="margin-top:6px">
-          <button type="button" id="btnAskPivotQ" class="btn btn-soft">💬 Rückfrage beantworten</button>
-          <button type="button" id="btnUpdatePivotFinance" class="btn btn-soft">💰 Neue Kostenstruktur in Rechner &amp; Kapitel 9 übernehmen</button>
-        </div>
-        <div id="pivotReplyBox" style="display:none;margin-top:8px;padding:8px 10px;background:#ebebeb;border-radius:8px;font-size:13px;white-space:pre-wrap"></div>
-      </div>
-    </div>
-    <div id="alternativesBox" style="display:flex;flex-direction:column;gap:8px"></div>
+    <textarea id="pitchInput" rows="2" autocomplete="off" placeholder="Wird im Dialog mitgefüllt oder kann hier frei angepasst werden …"></textarea>
   </div>
 
   <div class="card">
     <div class="no-print">
       <div class="row" style="justify-content:space-between">
-        <b>Finales Dossier, Druck / PDF &amp; Weiterarbeit im Kompetenzzentrum</b>
+        <b>Finales Dossier, Export (PDF / Word) &amp; Weiterarbeit</b>
         <div class="row">
-          <button id="btnRenderFinalDoc" class="btn">📄 Dossier-Vorschau aktualisieren</button>
-          <button id="btnPrintDoc" class="btn btn-soft">🖨 Drucken / PDF</button>
-          <button id="btnCopy" class="btn btn-soft">📋 Text kopieren</button>
+          <button id="btnExpandBank" class="btn" style="display:none">📚 Schritt 2: Auf Banken-Niveau ausbauen (3 Etappen)</button>
+          <button id="btnRenderFinalDoc" class="btn btn-soft">📄 Vorschau aktualisieren</button>
+          <button id="btnDownloadPdf" class="btn">⬇ PDF herunterladen</button>
+          <button id="btnDownloadWord" class="btn btn-soft">⬇ Word (.doc)</button>
+          <button id="btnPrintDoc" class="btn btn-soft">🖨 Drucken</button>
+          <button id="btnCopy" class="btn btn-soft">📋 Kopieren</button>
         </div>
       </div>
       <div class="card-hi" style="margin-top:12px;border-left:5px solid #16a34a">
@@ -185,16 +252,29 @@ const STORAGE_KEY = 'prota_businessplan_v2';
 function cleanCH(s){ return (s||'').replace(/ß/g,'ss'); }
 
 const SECTIONS_BIZ = [
-  { key:'summary', title:'1. Executive Summary & Elevator Pitch', hint:'Kernaussage, Vorhaben, Kapitalbedarf & Nutzen auf einen Blick' },
-  { key:'intro', title:'2. Ausgangslage & Gründer-Kompetenz', hint:'Warum jetzt? Erfahrung, Roter Faden & bisheriger Stand' },
-  { key:'goal', title:'3. Zielsetzung & R-A-M-P-E-Profil', hint:'Messbare Haupt- und Teilziele auf allen 8 Polen' },
-  { key:'milestones', title:'4. Meilensteine & Etappenplan', hint:'Themen-Spuren, Stop/Go-Punkte & Zeitplan (Step by Step)' },
-  { key:'market', title:'5. Markt, Zielgruppe & Kundenbedarf', hint:'Konkrete Nische, Nachfrage & Zahlungsbereitschaft' },
-  { key:'usp', title:'6. Alleinstellungsmerkmal (USP)', hint:'Klare Abgrenzung und besonderer Mehrwert' },
-  { key:'content', title:'7. Angebot, Abläufe & Organisation', hint:'Leistungen, Partner, Infrastruktur & Vereinbarungen' },
-  { key:'swotCram', title:'8. SWOT & CRAM (System-Auswirkung)', hint:'Chancen/Risiken sowie Einsatz, Zusatz, Ertrag & Verzicht' },
-  { key:'finance', title:'9. Kostenrechnung, Budget & 24-Mt.-Liquidität', hint:'Investitionen, Fix-/variable Kosten, Break-Even & Reserve (CHF)' },
-  { key:'contradictions', title:'10. Dokumentierte Widersprüche & Risikopuffer', hint:'Offen benannte Knackpunkte, Kollisionen & Plan-B-Massnahmen' }
+  { key:'summary', title:'1. Zusammenfassung (Management Summary)', hint:'Geschäftsidee, Marktchance, Kapitalbedarf, Sicherheiten & Rentabilität auf einen Blick' },
+  { key:'intro', title:'2. Unternehmung, Rechtsform & Organisation', hint:'Entwicklung, Rechtsform, Eigentümer/Management, Standort, Sachmittel & Stärken/Schwächen' },
+  { key:'content', title:'3. Produkte, Dienstleistungen & Kundennutzen', hint:'Portfolio, Lebenszyklus, konkreter Kundenbedarf, Weiterentwicklung & Technologie' },
+  { key:'market', title:'4. Markt, Zielgruppen & Kunden', hint:'Kundensegmente, geografischer Markt, eigene Marktstellung, Marktchancen & -gefahren' },
+  { key:'usp', title:'5. Konkurrenz & Wettbewerbsvorteile', hint:'Hauptkonkurrenten, Substitutionsprodukte, klare Wettbewerbsvorteile/-nachteile & Strategie' },
+  { key:'operations', title:'6. Produktion, Beschaffung & Vertrieb', hint:'Produktionsmittel, Kapazitäten, Lieferanten, Abhängigkeiten, Vertrieb & Qualität' },
+  { key:'milestones', title:'7. Unternehmensstrategie & Meilensteine', hint:'Vision, Kernkompetenzen, Marketing, Prozesse & terminierte Etappen' },
+  { key:'goal', title:'8. Führungsinstrumente & Controlling', hint:'Strategische/operative Führung, Kennzahlen (MIS), Finanz- & Qualitäts-Kontrolle' },
+  { key:'finance', title:'9. Operative & finanzielle Planung (CHF)', hint:'Absatz, Investitionen, Finanzierungsstruktur, Sicherheiten, Erfolgs- & 24-Mt.-Liquiditätsrechnung' },
+  { key:'swotCram', title:'10. Risikoanalyse & Notfall-Szenarien', hint:'Markt-, Produktions-, Personen- & Umweltrisiken sowie konkrete Absicherung & Plan B' },
+  { key:'appendix', title:'11. Beilagen-Checkliste', hint:'Lebenslauf, Handelsregister/Statuten, Miet-/Kaufverträge, Offerten, Versicherungen, Bilanzen' }
+];
+const SECTIONS_PROJ = [
+  { key:'summary', title:'1. Kurzprofil & Projekt-Kern', hint:'Worum geht es, welcher Mehrwert entsteht und wen erreicht das Projekt?' },
+  { key:'intro', title:'2. Ausgangslage & Trägerschaft', hint:'Bisheriger Stand, Team, Verein/Stiftung & vorhandene Erfahrung' },
+  { key:'goal', title:'3. Projektziele & R-A-M-P-E-Profil', hint:'Messbare Haupt- und Teilziele auf allen 8 Polen' },
+  { key:'milestones', title:'4. Etappenplan & Meilensteine', hint:'Zeitplan, Stop/Go-Punkte & nächste Schritte (Step by Step)' },
+  { key:'market', title:'5. Zielgruppe, Partner & Netzwerk', hint:'Wer profitiert, wer trägt mit und welche Partner sind an Bord?' },
+  { key:'usp', title:'6. Besonderheit & Haltung', hint:'Was macht dieses Projekt unverwechselbar und glaubwürdig?' },
+  { key:'content', title:'7. Angebot, Abläufe & Fair-Pay-Organisation', hint:'Konkrete Umsetzung, Rollen, Infrastruktur & klare Vereinbarungen' },
+  { key:'swotCram', title:'8. SWOT & CRAM (System-Auswirkung)', hint:'Chancen/Risiken sowie Einsatz, Zusatzbedarf, Ertrag & bewusster Verzicht' },
+  { key:'finance', title:'9. Kampagnen-, Spenden- & Kosten-Budget (CHF)', hint:'Fix-/variable Kosten, Beiträge, Deckungsziel & Reserve' },
+  { key:'contradictions', title:'10. Offene Risiken & Puffer', hint:'Klumpenrisiken, Abhängigkeiten & realistische Absicherung' }
 ];
 const SECTIONS_PERS = [
   { key:'summary', title:'1. Kern-Statement & Persönlicher Pitch', hint:'Wofür trete ich an? Positives Zielbild ohne Verneinung' },
@@ -210,12 +290,28 @@ const SECTIONS_PERS = [
 ];
 
 let state = {
-  mode: 'business', briefing: '', pitch: '', inquiryText: '', inquiryAnswers: '', closingQ: '', closingAns: '', closingDone: false, isGo: false, evalText: '', collisionText: '', alternatives: [],
+  mode: 'business', briefing: '', pitch: '', inquiryAnswers: '', closingQ: '', closingAns: '', closingDone: false, isGo: false, evalText: '', collisionText: '', bankLensText: '',
+  readiness: 0, dialogStatus: 'offen', chat: [], pendingProposal: null,
+  meta: { company:'', legalForm:'', address:'', contact:'', phone:'', email:'' },
   bizCalc: { invest: '', fixCost: '', varPct: '', revenue: '', reserve: '' },
   persCalc: { freeHours: '', needHours: '', energyLevel: '', stressLoad: '', extremeCheck: 'nein' },
-  fields: { summary:'', intro:'', goal:'', milestones:'', market:'', usp:'', content:'', swotCram:'', finance:'', contradictions:'' }
+  fields: { summary:'', intro:'', goal:'', milestones:'', market:'', usp:'', content:'', operations:'', swotCram:'', finance:'', appendix:'', contradictions:'' }
 };
-try { const sv = JSON.parse(localStorage.getItem(STORAGE_KEY)); if(sv && sv.fields) state = Object.assign(state, sv); } catch(e){}
+try {
+  const sv = JSON.parse(localStorage.getItem(STORAGE_KEY));
+  if(sv && sv.fields){
+    state = Object.assign(state, sv);
+    state.chat = Array.isArray(sv.chat) ? sv.chat : [];
+    state.meta = Object.assign({ company:'', legalForm:'', address:'', contact:'', phone:'', email:'' }, sv.meta || {});
+    state.fields = Object.assign({ summary:'', intro:'', goal:'', milestones:'', market:'', usp:'', content:'', operations:'', swotCram:'', finance:'', appendix:'', contradictions:'' }, sv.fields || {});
+  }
+} catch(e){}
+
+function getActiveSections(){
+  if(state.mode === 'business') return SECTIONS_BIZ;
+  if(state.mode === 'fairpay') return SECTIONS_PROJ;
+  return SECTIONS_PERS;
+}
 
 function collectDossiers(){
   const st = ProtaCore.getState(), p = st.projekt || {};
@@ -238,20 +334,106 @@ async function callWorker(system, prompt){
       if(!r.ok) throw new Error('HTTP '+r.status);
       const raw = await r.text();
       let txt = raw;
-      try { const j = JSON.parse(raw); txt = j.reply || j.text || j.content || raw; } catch(_){}
+      try {
+        const j = JSON.parse(raw);
+        if(j && j.error) throw new Error('OVERLOAD');
+        txt = j.reply || j.text || j.content || raw;
+      } catch(pe){ if(pe.message === 'OVERLOAD') throw pe; }
+      if(/"status"\s*:\s*"UNAVAILABLE"|"code"\s*:\s*503/i.test(txt)) throw new Error('OVERLOAD');
       txt = cleanCH(txt).replace(/(Grüezi|Hallo|Guten Tag)[!.,:\s]*/gi, '').trim();
       if(txt && /[.!?}"\]]$/.test(txt)) return txt;
-    }catch(e){ if(i===4) throw e; }
+    }catch(e){
+      if(i===4) throw new Error(e.message === 'OVERLOAD' ? 'Die KI ist gerade kurz ausgelastet – bitte in 5 Sekunden nochmals klicken.' : e.message);
+      await new Promise(res => setTimeout(res, i * 1600));
+    }
   }
-  throw new Error('KI-Antwort unvollständig');
+  throw new Error('KI-Antwort unvollständig – bitte erneut versuchen.');
 }
-function extractJson(t){ const m = t.match(/\{[\s\S]*\}/); if(!m) throw new Error('JSON-Format nicht lesbar'); return JSON.parse(m[0]); }
+function extractJson(t){
+  const clean = String(t||'').replace(/```json|```/gi, '').trim();
+  const m = clean.match(/\{[\s\S]*\}/);
+  if(!m) throw new Error('NO_JSON');
+  return JSON.parse(m[0].replace(/,\s*([}\]])/g, '$1'));
+}
+
+function fmtCHF(n){ return 'CHF ' + Math.round(n).toLocaleString('de-CH'); }
+
+function buildFinanceVisuals(){
+  if(state.mode === 'personal') return '';
+  const c = state.bizCalc;
+  if(c.invest==='' && c.fixCost==='' && c.revenue==='' && c.reserve==='') return '';
+  const inv=+c.invest||0, fix=+c.fixCost||0, vp=+c.varPct||0, rev=+c.revenue||0, rsv=+c.reserve||0;
+  const varM = Math.round(rev * (vp / 100));
+  const dbM = rev - varM;
+  const dbQuote = 1 - (vp / 100);
+  const breakEven = dbQuote > 0 ? Math.round(fix / dbQuote) : 0;
+  const netM = dbM - fix;
+  const startCash = rsv - inv;
+  const cash12 = startCash + netM * 12;
+  const cash24 = startCash + netM * 24;
+  const lblRev = state.mode === 'fairpay' ? 'Beiträge / Spenden' : 'Umsatz / Einnahmen';
+  const lblBE = state.mode === 'fairpay' ? 'Deckungs-Ziel / Mt.' : 'Break-Even / Mt.';
+
+  const pts = [];
+  for(let m=0; m<=24; m++) pts.push({ m, v: startCash + netM * m });
+  const vals = pts.map(p => p.v).concat([0]);
+  const minV = Math.min.apply(null, vals), maxV = Math.max.apply(null, vals);
+  const span = (maxV - minV) || 1000;
+  const padL = 62, padR = 16, padT = 14, padB = 24, W = 620, H = 170;
+  const xOf = m => padL + (m / 24) * (W - padL - padR);
+  const yOf = v => padT + (1 - (v - minV) / span) * (H - padT - padB);
+  const yZero = yOf(0);
+  const linePts = pts.map(p => xOf(p.m).toFixed(1) + ',' + yOf(p.v).toFixed(1)).join(' ');
+  const strokeCol = cash24 >= 0 && netM >= 0 ? '#15803d' : '#b91c1c';
+  const fillCol = cash24 >= 0 && netM >= 0 ? 'rgba(21,128,61,0.12)' : 'rgba(185,28,28,0.12)';
+  const areaPts = xOf(0).toFixed(1)+','+yZero.toFixed(1)+' '+linePts+' '+xOf(24).toFixed(1)+','+yZero.toFixed(1);
+
+  const svg = '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;display:block">' +
+    '<line x1="'+padL+'" y1="'+yZero.toFixed(1)+'" x2="'+(W-padR)+'" y2="'+yZero.toFixed(1)+'" stroke="#64748b" stroke-width="1.2" stroke-dasharray="4,3"/>' +
+    '<text x="'+(padL-6)+'" y="'+(yZero+4).toFixed(1)+'" text-anchor="end" font-size="10" fill="#475569">0</text>' +
+    '<text x="'+(padL-6)+'" y="'+(padT+8)+'" text-anchor="end" font-size="10" fill="#475569">'+Math.round(maxV).toLocaleString('de-CH')+'</text>' +
+    '<text x="'+(padL-6)+'" y="'+(H-padB)+'" text-anchor="end" font-size="10" fill="#475569">'+Math.round(minV).toLocaleString('de-CH')+'</text>' +
+    '<polygon points="'+areaPts+'" fill="'+fillCol+'"/>' +
+    '<polyline fill="none" stroke="'+strokeCol+'" stroke-width="2.5" points="'+linePts+'"/>' +
+    '<circle cx="'+xOf(0).toFixed(1)+'" cy="'+yOf(startCash).toFixed(1)+'" r="3.5" fill="'+strokeCol+'"/>' +
+    '<circle cx="'+xOf(12).toFixed(1)+'" cy="'+yOf(cash12).toFixed(1)+'" r="3.5" fill="'+strokeCol+'"/>' +
+    '<circle cx="'+xOf(24).toFixed(1)+'" cy="'+yOf(cash24).toFixed(1)+'" r="4" fill="'+strokeCol+'"/>' +
+    '<text x="'+xOf(0).toFixed(1)+'" y="'+(H-6)+'" text-anchor="middle" font-size="10" fill="#475569">Start</text>' +
+    '<text x="'+xOf(6).toFixed(1)+'" y="'+(H-6)+'" text-anchor="middle" font-size="10" fill="#475569">Mt. 6</text>' +
+    '<text x="'+xOf(12).toFixed(1)+'" y="'+(H-6)+'" text-anchor="middle" font-size="10" fill="#475569">Mt. 12</text>' +
+    '<text x="'+xOf(18).toFixed(1)+'" y="'+(H-6)+'" text-anchor="middle" font-size="10" fill="#475569">Mt. 18</text>' +
+    '<text x="'+xOf(24).toFixed(1)+'" y="'+(H-6)+'" text-anchor="middle" font-size="10" fill="#475569">Mt. 24</text>' +
+    '</svg>';
+
+  return '<div class="fin-kpis">' +
+    '<div class="fin-kpi"><span>Startkapital / Reserve</span><strong>'+fmtCHF(rsv)+'</strong></div>' +
+    '<div class="fin-kpi"><span>Startinvestition</span><strong>'+fmtCHF(inv)+'</strong></div>' +
+    '<div class="fin-kpi"><span>'+lblBE+'</span><strong>'+fmtCHF(breakEven)+'</strong></div>' +
+    '<div class="fin-kpi"><span>Deckungsbeitrag</span><strong>'+Math.round(dbQuote*100)+' %</strong></div>' +
+    '<div class="fin-kpi '+(netM>=0?'ok':'warn')+'"><span>Monats-Saldo</span><strong>'+fmtCHF(netM)+'</strong></div>' +
+    '<div class="fin-kpi '+(cash24>=0?'ok':'warn')+'"><span>Liquidität nach 24 Mt.</span><strong>'+fmtCHF(cash24)+'</strong></div>' +
+    '</div>' +
+    '<table class="fin-table"><thead><tr><th>Position (Planrechnung)</th><th>Pro Monat</th><th>Jahr 1 (12 Mt.)</th><th>Jahr 2 (kum. 24 Mt.)</th></tr></thead><tbody>' +
+    '<tr><td>'+lblRev+'</td><td>'+fmtCHF(rev)+'</td><td>'+fmtCHF(rev*12)+'</td><td>'+fmtCHF(rev*24)+'</td></tr>' +
+    '<tr><td>./. Variable Kosten ('+vp+' %)</td><td>'+fmtCHF(-varM)+'</td><td>'+fmtCHF(-varM*12)+'</td><td>'+fmtCHF(-varM*24)+'</td></tr>' +
+    '<tr><td>Deckungsbeitrag</td><td>'+fmtCHF(dbM)+'</td><td>'+fmtCHF(dbM*12)+'</td><td>'+fmtCHF(dbM*24)+'</td></tr>' +
+    '<tr><td>./. Fixkosten</td><td>'+fmtCHF(-fix)+'</td><td>'+fmtCHF(-fix*12)+'</td><td>'+fmtCHF(-fix*24)+'</td></tr>' +
+    '<tr class="fin-sum"><td>Operativer Saldo</td><td>'+fmtCHF(netM)+'</td><td>'+fmtCHF(netM*12)+'</td><td>'+fmtCHF(netM*24)+'</td></tr>' +
+    '<tr class="fin-sum"><td>Liquidität (inkl. Reserve ./. Inv.)</td><td>'+fmtCHF(startCash+netM)+'</td><td>'+fmtCHF(cash12)+'</td><td>'+fmtCHF(cash24)+'</td></tr>' +
+    '</tbody></table>' +
+    '<div class="fin-chart-wrap"><div class="fin-chart-title"><span>24-Monats-Liquiditätsverlauf (CHF)</span><span>Start nach Investition: '+fmtCHF(startCash)+' → Monat 24: '+fmtCHF(cash24)+'</span></div>'+svg+'</div>';
+}
 
 function updateCalcSummary(){
   const res = document.getElementById('calcResultBox');
+  const vis = document.getElementById('calcVisualBox');
   if(state.mode !== 'personal'){
     const c = state.bizCalc;
-    if(c.invest==='' && c.fixCost==='' && c.revenue==='' && c.reserve===''){ res.className='ok-box'; res.textContent='Noch keine Zahlen eingetragen – gib deine eigenen Werte ein (alle Felder starten bewusst leer).'; return; }
+    if(c.invest==='' && c.fixCost==='' && c.revenue==='' && c.reserve===''){
+      res.className='ok-box'; res.textContent='Noch keine Zahlen eingetragen – gib deine eigenen Werte ein (alle Felder starten bewusst leer).';
+      if(vis){ vis.style.display='none'; vis.innerHTML=''; }
+      return;
+    }
     const inv=+c.invest||0, fix=+c.fixCost||0, vp=+c.varPct||0, rev=+c.revenue||0, rsv=+c.reserve||0;
     const dbQuote = 1 - (vp / 100), breakEven = dbQuote > 0 ? Math.round(fix / dbQuote) : 0;
     const monthNet = Math.round(rev * dbQuote - fix), cash24 = rsv - inv + monthNet * 24;
@@ -260,7 +442,9 @@ function updateCalcSummary(){
     res.textContent = (ok ? '✓ Tragfähige Budget-Basis: ' : '⚠ Deckungslücke im Budget: ') +
       'Investition: CHF ' + inv.toLocaleString('de-CH') + ' | Fixkosten: CHF ' + fix.toLocaleString('de-CH') + '/Mt. | Deckungsbeitrag: ' + Math.round(dbQuote*100) + ' % | ' +
       lbl + ': CHF ' + breakEven.toLocaleString('de-CH') + '/Mt. | Monats-Saldo: CHF ' + monthNet.toLocaleString('de-CH') + ' | Cash-Saldo nach 24 Mt.: CHF ' + cash24.toLocaleString('de-CH') + '.';
+    if(vis){ vis.style.display='block'; vis.innerHTML = buildFinanceVisuals(); }
   } else {
+    if(vis){ vis.style.display='none'; vis.innerHTML=''; }
     const p = state.persCalc;
     if(p.freeHours==='' && p.needHours===''){ res.className='ok-box'; res.textContent='Noch keine Zeit- und Energiewerte eingetragen – gib deine eigenen Werte ein.'; return; }
     const fh=+p.freeHours||0, nh=+p.needHours||0, en=+p.energyLevel||5, st=+p.stressLoad||5;
@@ -309,34 +493,109 @@ function save(){
   state.mode = document.getElementById('planType').value;
   state.briefing = cleanCH(document.getElementById('briefingInput').value);
   state.pitch = cleanCH(document.getElementById('pitchInput').value);
-  state.inquiryAnswers = cleanCH(document.getElementById('inquiryAnswers').value);
+  state.meta = {
+    company: cleanCH(document.getElementById('metaCompany').value),
+    legalForm: cleanCH(document.getElementById('metaLegal').value),
+    address: cleanCH(document.getElementById('metaAddress').value),
+    contact: cleanCH(document.getElementById('metaContact').value),
+    phone: cleanCH(document.getElementById('metaPhone').value),
+    email: cleanCH(document.getElementById('metaEmail').value)
+  };
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   ProtaCore.update(s => { s.projekt = s.projekt || {}; if(state.briefing) s.projekt.titel = state.briefing; s.projekt.businessPlan = state; });
   document.getElementById('saveStatus').textContent = 'Gespeichert · ' + new Date().toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'});
+}
+
+function renderDialog(){
+  const feed = document.getElementById('chatFeed');
+  if(!state.chat.length){
+    const intro = state.mode === 'business'
+      ? 'Beschreibe unten dein Vorhaben (oder wähle oben ein Beispiel). Ich prüfe mit dir Schritt für Schritt alle Bank-Kriterien – und achte gleichzeitig nach Protagonistar-Haltung darauf, dass das Modell für dich gesund und tragfähig bleibt.'
+      : (state.mode === 'fairpay'
+        ? 'Beschreibe unten dein Projekt oder wähle oben ein Beispiel. Wir klären gemeinsam Nutzen, Trägerschaft, Budget und Überlastungs-Schutz – direkt hier im Dialog.'
+        : 'Beschreibe unten dein persönliches Anliegen oder lade das Beispiel. Wir prüfen es gemeinsam in Ruhe auf Energie, Balance und Machbarkeit – und auf Wunsch mit der humoristischen Banken-Brille.');
+    feed.innerHTML = '<div class="msg msg-ai"><div class="msg-meta">Begleit-Dialog</div>'+intro+'</div>';
+  } else {
+    feed.innerHTML = state.chat.map(m => {
+      const cls = m.role === 'user' ? 'msg msg-user' : ('msg msg-ai' + (m.status === 'warnung' ? ' warn' : (m.status === 'go' ? ' go' : '')));
+      const lbl = m.role === 'user' ? 'Du' : (m.status === 'warnung' ? '⚠ Balance- & Realitäts-Intervention' : (m.status === 'go' ? '✓ Prüfung bestanden (GO)' : 'Prüf-Dialog'));
+      return '<div class="'+cls+'"><div class="msg-meta">'+lbl+'</div>'+cleanCH(m.text)+'</div>';
+    }).join('');
+    feed.scrollTop = feed.scrollHeight;
+  }
+  const pct = Math.max(0, Math.min(100, Number(state.readiness)||0));
+  document.getElementById('progLabel').textContent = 'Reifegrad & Balance-Check: ' + pct + ' %';
+  const pf = document.getElementById('progFill');
+  pf.style.width = pct + '%';
+  pf.className = 'prog-fill' + (state.dialogStatus === 'warnung' ? ' warn' : (state.isGo ? ' go' : ''));
+  document.getElementById('goStatusBadge').textContent = state.isGo
+    ? '✓ Status: GO (Tragfähig & in Balance)'
+    : (state.dialogStatus === 'warnung' ? '⚠ Intervention: Balance / Machbarkeit prüfen' : '◎ Im Gespräch ('+pct+' %)');
+
+  const pc = document.getElementById('proposalCard');
+  if(state.pendingProposal && state.pendingProposal.summary){
+    pc.style.display = 'flex';
+    document.getElementById('proposalText').textContent = cleanCH(state.pendingProposal.summary);
+  } else {
+    pc.style.display = 'none';
+  }
+
+  const gb = document.getElementById('guideBar');
+  if(gb){
+    if(state.pendingProposal && state.pendingProposal.summary){
+      gb.style.borderLeftColor = '#2563eb';
+      gb.innerHTML = '<b>Nächster Schritt:</b> Prüfe oben den blauen Vorschlag und klicke auf <b>«✓ Ja, in Rechner &amp; Dossier übernehmen»</b> (oder verwerfen).';
+    } else if(state.isGo){
+      gb.style.borderLeftColor = '#16a34a';
+      gb.innerHTML = '<b>✓ Prüfung bestanden (GO):</b> Dein Vorhaben ist rund. Scrolle jetzt nach unten zu <b>«📚 Schritt 2: Auf Banken-Niveau ausbauen»</b> oder <b>«⬇ PDF herunterladen»</b>.';
+    } else if(!state.chat.length){
+      gb.style.borderLeftColor = '#404040';
+      gb.innerHTML = '<b>Start:</b> Beschreibe unten kurz dein Vorhaben (oder wähle oben ein Beispiel) und klicke auf <b>«➤ Antwort senden &amp; prüfen»</b>.';
+    } else {
+      gb.style.borderLeftColor = state.dialogStatus === 'warnung' ? '#dc2626' : '#404040';
+      gb.innerHTML = '<b>Aktueller Schritt:</b> Beantworte die letzte Frage oben direkt hier im Feld – oder klicke auf <b>«🧭 Nächste Frage anfordern»</b>, um weiterzugehen.';
+    }
+  }
 }
 
 function render(){
   document.getElementById('planType').value = state.mode;
   document.getElementById('briefingInput').value = state.briefing;
   document.getElementById('pitchInput').value = state.pitch;
-  document.getElementById('inquiryAnswers').value = state.inquiryAnswers || '';
-  const inq = document.getElementById('inquiryPanel'); inq.style.display = state.inquiryText ? 'block' : 'none';
-  document.getElementById('inquiryText').textContent = state.inquiryText;
-  document.getElementById('importBadgeBox').innerHTML = collectDossiers() ? '<b>Verknüpfte Vorarbeiten erkannt:</b> Rampe / SWOT-CRAM / Step-by-Step stehen bereit.' : '<b>Hinweis:</b> Beschreibe oben dein Vorhaben und starte mit «1. KI-Fragen zu Verständnis &amp; Abgrenzung».';
+  document.getElementById('metaCompany').value = state.meta.company || '';
+  document.getElementById('metaLegal').value = state.meta.legalForm || '';
+  document.getElementById('metaAddress').value = state.meta.address || '';
+  document.getElementById('metaContact').value = state.meta.contact || '';
+  document.getElementById('metaPhone').value = state.meta.phone || '';
+  document.getElementById('metaEmail').value = state.meta.email || '';
+  document.getElementById('metaDetails').style.display = state.mode === 'personal' ? 'none' : 'block';
+
+  const mb = document.getElementById('modeBanner');
+  if(state.mode === 'business'){
+    mb.style.borderLeftColor = '#0f172a';
+    mb.innerHTML = '<b>Banken-Standard (nüchtern &amp; distanziert):</b> 11 Kapitel nach Schweizer Banken-Vorlage. Kein Schönreden – Fakten, Konkurrenz, Sicherheiten und Liquidität entscheiden. Gleichzeitig greift Protagonistar ein, falls die persönliche Balance gefährdet ist.';
+  } else if(state.mode === 'fairpay'){
+    mb.style.borderLeftColor = '#0f766e';
+    mb.innerHTML = '<b>Projekt- &amp; Vereins-Modus (ohne Bank):</b> 10 Kapitel für Partner, Stiftungen oder Spender – Fokus auf Wirkung, Fair-Pay, Budget und Schutz vor Ehrenamt-Überlastung.';
+  } else {
+    mb.style.borderLeftColor = '#ca8a04';
+    mb.innerHTML = '<b>Persönliches Anliegen (Protagonistar-Sprache):</b> 10 Kapitel für dein privates Vorhaben mit Fokus auf Energie-Haushalt und Mitte 9. Optional oben im Dialog: die humoristische <b>«Harte Banken-Brille»</b>.';
+  }
+
+  document.getElementById('importBadgeBox').innerHTML = collectDossiers()
+    ? '<b>Verknüpfte Vorarbeiten erkannt:</b> Rampe / SWOT-CRAM / Step-by-Step stehen bereit (klicke oben auf «Alle Vorarbeiten einlesen» oder starte direkt den Dialog).'
+    : '<b>Komfort-Hinweis:</b> Bleibe einfach hier im Dialog-Feld – Rechner und alle Kapitel darunter füllen sich nach deiner Bestätigung automatisch mit.';
+
+  renderDialog();
   renderCalc();
-  const secs = state.mode === 'business' ? SECTIONS_BIZ : SECTIONS_PERS;
+  const secs = getActiveSections();
   const sc = document.getElementById('sectionsContainer');
-  sc.innerHTML = secs.map(s => '<div class="sec-block"><div><div class="row" style="justify-content:space-between"><label style="font-weight:700;font-size:13.5px">'+s.title+'</label>'+(state.fields[s.key]?'<button type="button" class="btn btn-soft" style="padding:2px 7px;font-size:11px" data-clr="'+s.key+'">✕ Leeren</button>':'')+'</div><div style="font-size:11.5px;color:#44403c">'+s.hint+'</div></div><textarea data-k="'+s.key+'" placeholder="Hier eintragen oder von KI entwerfen lassen...">'+cleanCH(state.fields[s.key])+'</textarea></div>').join('');
+  sc.innerHTML = secs.map(s => '<div class="sec-block"><div><div class="row" style="justify-content:space-between"><label style="font-weight:700;font-size:13.5px">'+s.title+'</label>'+(state.fields[s.key]?'<button type="button" class="btn btn-soft" style="padding:2px 7px;font-size:11px" data-clr="'+s.key+'">✕ Leeren</button>':'')+'</div><div style="font-size:11.5px;color:#44403c">'+s.hint+'</div></div><textarea data-k="'+s.key+'" placeholder="Wird über den Dialog gefüllt oder kann hier frei bearbeitet werden …">'+cleanCH(state.fields[s.key]||'')+'</textarea></div>').join('');
   sc.querySelectorAll('textarea').forEach(t => t.oninput = e => { state.fields[e.target.dataset.k] = cleanCH(e.target.value); save(); });
   sc.querySelectorAll('[data-clr]').forEach(b => b.onclick = e => { state.fields[e.target.dataset.clr] = ''; render(); });
-  document.getElementById('goStatusBadge').textContent = state.isGo ? '✓ Status: GO (Stresstest bestanden)' : '⚠ Status: Rework / Prüfung offen';
-  const ev = document.getElementById('evalResultBox'); ev.style.display = state.evalText ? 'block' : 'none'; ev.textContent = state.evalText;
-  const cb = document.getElementById('collisionBox'); cb.style.display = state.collisionText ? 'block' : 'none'; cb.textContent = state.collisionText;
-  document.getElementById('stressReplyBox').style.display = state.collisionText ? 'block' : 'none';
-  const pb = document.getElementById('pivotConfirmBox'); pb.style.display = state.pivotFeedback ? 'block' : 'none';
-  if(state.pivotFeedback) document.getElementById('pivotFeedbackText').textContent = state.pivotFeedback;
-  if(state.lastStressReply && !document.getElementById('pivotBudgetNote').value) document.getElementById('pivotBudgetNote').value = state.lastStressReply;
-  document.getElementById('btnAutoRefine').style.display = state.collisionText ? 'inline-flex' : 'none';
+  document.getElementById('btnBankLens').style.display = state.mode === 'personal' ? 'inline-flex' : 'none';
+  const blb = document.getElementById('bankLensBox'); blb.style.display = (state.mode === 'personal' && state.bankLensText) ? 'block' : 'none'; blb.textContent = state.bankLensText || '';
+  document.getElementById('btnExpandBank').style.display = state.mode === 'business' ? 'inline-flex' : 'none';
   if(state.closingQ){
     document.getElementById('closingDialog').style.display = 'block';
     document.getElementById('closingQText').textContent = state.closingQ;
@@ -345,9 +604,6 @@ function render(){
   document.getElementById('closingAnsInput').value = state.closingAns || '';
   const cDone = document.getElementById('closingDoneBox');
   if(state.closingDone){ cDone.style.display = 'block'; cDone.textContent = '✓ Schlüssig abgeschlossen & im Dossier gesichert: «' + state.closingAns + '» – du kannst jetzt direkt weiter zu Step-by-Step wechseln.'; }
-  const ab = document.getElementById('alternativesBox');
-  ab.innerHTML = (state.alternatives||[]).map((a,i) => '<div class="card-hi row" style="justify-content:space-between"><span style="font-size:12.5px"><b>Vorschlag ('+(a.section||'Anpassung')+'):</b> '+cleanCH(a.label||'')+'</span><button class="btn btn-soft" data-alt="'+i+'">✓ Übernehmen</button></div>').join('');
-  ab.querySelectorAll('[data-alt]').forEach(b => b.onclick = e => { const a = state.alternatives[+e.target.dataset.alt]; if(a && state.fields.hasOwnProperty(a.section)){ state.fields[a.section] = cleanCH(a.newText||a.label); state.alternatives.splice(+e.target.dataset.alt,1); render(); } });
   save();
 }
 document.getElementById('btnImportAll').onclick = () => {
@@ -367,132 +623,139 @@ document.getElementById('btnGenPitch').onclick = async () => {
     render(); stEl.textContent = 'Elevator Pitch erstellt.';
   }catch(e){ stEl.textContent = 'Fehler: '+e.message; }
 };
-document.getElementById('btnAskClarify').onclick = async () => {
-  save();
-  if(!state.briefing.trim() && !state.pitch.trim() && !collectDossiers()) return alert('Bitte gib zuerst oben kurz deinen Vorhaben-Titel oder deine Kernidee ein.');
-  const stEl = document.getElementById('aiStatus'); stEl.textContent = 'Analysiere fehlende Grundlagen & Rahmenbedingungen...';
-  const sys = 'Systemischer Projekt-Analyst (ss statt ß, Du-Form, keine Begrüssung, kein Bezug auf ein Zentrum). Frage gezielt die entscheidenden Balance-Faktoren ab: 1) Lebensphase & Absicherung: Alter, bestehende Rente/Einkünfte, Qualifikation, Netzwerk und Rückhalt im Umfeld. 2) 10-Jahres-Leistungsfähigkeit & Erholung: Wie bleibt das Pensum über die nächsten 10 Jahre gesundheitsschonend (Pausen, Ferien, körperliche Entlastung)? 3) Zweites Standbein & Risiko-Streuung: Welche vorhandenen Stärken lassen sich als leichteres zweites Einkommen nutzen (z. B. Kurse, Beratung, Kleinserien) statt alles auf wenige Ausstellungen/Termine zu setzen? 4) Innerer Antrieb: Was motiviert diesen grossen Schritt in dieser Lebensphase – echte Sinn-Erfüllung oder ein gewohntes «Mehr vom Selben»? 4-5 prägnante Fragen mit •, Ende mit Punkt.';
-  try{
-    state.inquiryText = await callWorker(sys, 'Modus: '+state.mode+'\nTitel: '+state.briefing+'\nBisherige Antworten: '+state.inquiryAnswers+'\nRechner: '+document.getElementById('calcResultBox').textContent+'\nDossiers:\n'+collectDossiers());
-    render(); stEl.textContent = 'Grundlagen-Fragen bereit – beantworte sie im blauen Rahmen.';
-  }catch(e){ stEl.textContent = 'Fehler: '+e.message; }
-};
-async function runPlanGenerator(allowSampleNumbers){
-  save();
-  const allInput = [state.briefing, state.pitch, state.inquiryAnswers, collectDossiers()].join(' ').trim();
-  if(!allInput) return alert('Bitte gib zuerst oben deinen Titel, deine Kurzbeschreibung oder deine Antworten ein.');
-  const stEl = document.getElementById('aiStatus');
-  stEl.textContent = allowSampleNumbers ? 'Erstelle Muster-Vorlage...' : 'Übernehme Zahlen in Rechner & erstelle alle 10 Kapitel...';
-  const numRule = allowSampleNumbers
-    ? 'Setze realistische Beispielzahlen ein, passend zur Anlaufzeit.'
-    : 'Extrahiere alle vom Gast genannten Zahlen exakt in "calc" und verwende in "finance" genau diese Zahlen (keine fremden Zahlen erfinden; fehlende Werte als [noch festlegen]).';
-  const sys = 'Erfahrener Businessplan-Autor (ss statt ß). Schreibe ein fertiges Aussendokument für Banken/Partner in Wir-/Ich-Form der Projektleitung, OHNE Begrüssung und OHNE Berater-Kommentare. Keine Wiederholungen zwischen Kapitel 1 (Kernaussage), 2 (Person, Qualifikation, Alter, Umfeld) und 3 (Ziele). ' + numRule + ' Halte jedes Kapitel prägnant und substanziell (je 2 klare Absätze à ca. 50-70 Wörter, damit das JSON vollständig bleibt). Antworte NUR mit validem JSON ohne Backticks: {"pitch":"3-4 Sätze","calc":{"invest":"","fixCost":"","varPct":"","revenue":"","reserve":""},"fields":{"summary":"","intro":"","goal":"","milestones":"","market":"","usp":"","content":"","swotCram":"","finance":"","contradictions":""}}';
-  try{
-    const raw = await callWorker(sys, 'Modus: '+state.mode+'\nTitel: '+state.briefing+'\nPitch/Notizen: '+state.pitch+'\nAntworten: '+state.inquiryAnswers+'\nRechner: '+document.getElementById('calcResultBox').textContent+'\nDossiers:\n'+collectDossiers());
-    const d = extractJson(raw);
-    if(d.pitch) state.pitch = cleanCH(d.pitch);
-    if(d.calc && state.mode !== 'personal'){
-      ['invest','fixCost','varPct','revenue','reserve'].forEach(k => { if(d.calc[k] !== '' && d.calc[k] !== undefined && d.calc[k] !== null) state.bizCalc[k] = String(d.calc[k]).replace(/[^0-9.]/g,''); });
-    }
-    const src = d.fields || d;
-    Object.keys(state.fields).forEach(k => { if(src[k]) state.fields[k] = cleanCH(String(src[k])); });
-    render(); stEl.textContent = '✓ Zahlen in Rechner übernommen & alle 10 Kapitel erstellt. Prüfe jetzt unten mit dem Stresstest.';
-  }catch(e){ stEl.textContent = 'Fehler beim Ausfüllen: '+e.message; }
+function loadDemo(type){
+  state.chat = []; state.pendingProposal = null; state.bankLensText = ''; state.isGo = false; state.closingQ = ''; state.closingAns = ''; state.closingDone = false;
+  Object.keys(state.fields).forEach(k => state.fields[k] = '');
+  if(type === 'business'){
+    state.mode = 'business';
+    state.briefing = 'Atelier für Holz- & Möbelrestauration (Familien-Nachfolge)';
+    state.pitch = 'Wir führen die etablierte Restaurations-Werkstatt in zweiter Generation weiter und verbinden handwerkliche Möbelpflege mit modernen Auftragsarbeiten für Privatkunden und Architekten.';
+    state.meta = { company:'Holzwerk Muster', legalForm:'Einzelfirma', address:'Werkstrasse 12, 9000 St. Gallen', contact:'Lukas Muster', phone:'071 000 00 00', email:'kontakt@holzwerk-beispiel.ch' };
+    state.bizCalc = { invest:'18000', fixCost:'3400', varPct:'20', revenue:'4500', reserve:'12000' };
+    state.fields.intro = 'Übernahme der Werkstatt vom Vater (Gebäude im Familienbesitz, moderate Miete). 12 Jahre Erfahrung als Schreiner, alleinige Arbeitskraft.';
+    state.fields.market = 'Privatkundschaft aus der Region sowie zwei befreundete Innenarchitekten. Bisher keine aktive Akquise.';
+    state.readiness = 35; state.dialogStatus = 'warnung';
+    state.chat = [{ role:'ai', status:'warnung', text:'Ich habe dein Beispiel geladen (Umsatz CHF 4\'500/Mt., Fixkosten CHF 3\'400/Mt., Investition CHF 18\'000 bei CHF 12\'000 Reserve).\n\nNüchterner Bank- & Balance-Check: Dein operativer Saldo beträgt nur CHF 200/Mt., und nach der Investition startest du mit CHF -6\'000 Liquidität. Zudem trägst du als Einzelperson das volle Ausfallrisiko.\n\n1) Wie schliesst du die Finanzierungslücke von CHF 6\'000 zum Start (Eigenmittel, kleinere Etappe oder Kredit)?\n2) Welches zweite Standbein (z. B. Pflege-Workshops oder Unterhalts-Abos) schützt dich, falls Aufträge ausbleiben – oder wäre ein schrittweiser Start im Nebenamt gesünder?' }];
+  } else if(type === 'fairpay'){
+    state.mode = 'fairpay';
+    state.briefing = 'Quartier-Werkstatt & Reparatur-Café Ost';
+    state.pitch = 'Ein offener Begegnungsort im Quartier, an dem Menschen gemeinsam Alltagsgeräte reparieren, Werkzeug teilen und Wissen zwischen Generationen weitergeben.';
+    state.meta = { company:'Verein Quartier-Werkstatt', legalForm:'Verein (gemeinnützig)', address:'Lindenplatz 4, 9000 St. Gallen', contact:'Miriam Beispiel', phone:'', email:'info@quartier-beispiel.ch' };
+    state.bizCalc = { invest:'3500', fixCost:'650', varPct:'10', revenue:'750', reserve:'4000' };
+    state.fields.intro = '4 engagierte Gründungsmitglieder, wöchentlicher Öffnungsabend geplant. Finanzierung über Mitgliederbeiträge, Kollekte und Gemeindebeitrag.';
+    state.readiness = 40; state.dialogStatus = 'offen';
+    state.chat = [{ role:'ai', status:'offen', text:'Dein Projekt-Beispiel ist geladen (Fixkosten CHF 650/Mt., erwartete Beiträge CHF 750/Mt., Reserve CHF 4\'000).\n\nDas Budget ist knapp positiv, hängt aber stark an vier Personen. Zwei Fragen für einen tragfähigen Plan:\n1) Wie verteilt ihr die Arbeit, damit niemand nach einem halben Jahr im Ehrenamt ausbrennt?\n2) Was passiert, wenn der Gemeindebeitrag erst später fliesst oder wegfällt?' }];
+  } else {
+    state.mode = 'personal';
+    state.briefing = 'Berufliche Reduktion auf 70 % für eigenes Buchprojekt';
+    state.pitch = 'Ich reduziere mein Arbeitspensum für ein Jahr auf 70 %, um endlich mein Fachbuch mit Ruhe und Freude fertigzustellen – ohne meine Familie und meine Erholung zu überlasten.';
+    state.persCalc = { freeHours:'14', needHours:'10', energyLevel:'5', stressLoad:'7', extremeCheck:'nein' };
+    state.fields.intro = 'Aktuell 100 % Anstellung, viel Verantwortung, wenig freie Abende. Finanzpolster für 12 Monate Lohneinbusse ist vorhanden.';
+    state.readiness = 35; state.dialogStatus = 'warnung';
+    state.chat = [{ role:'ai', status:'warnung', text:'Dein persönliches Beispiel ist geladen. Auf den ersten Blick klingt die Reduktion auf 70 % sehr stimmig – aber schau auf deinen Energie-Rechner: Das Buch beansprucht 10 von 14 freien Wochenstunden (71 %) bei einem aktuellen Energie-Level von 5/10 und Belastung 7/10.\n\nProtagonistar-Check: Droht das Buch gerade zum nächsten Leistungsdruck («Mehr desselben») zu werden? Wie viel echte, unverplante Erholungszeit sicherst du dir zuerst – und möchtest du zum Schmunzeln gleich einmal oben die «🧐 Harte Banken-Brille» testen?' }];
+  }
+  render();
 }
-document.getElementById('btnSubmitInquiry').onclick = () => runPlanGenerator(false);
-document.getElementById('btnGeneratePlan').onclick = () => runPlanGenerator(false);
-document.getElementById('btnGenerateTpl').onclick = () => runPlanGenerator(true);
-document.getElementById('btnEvaluate').onclick = async () => {
-  const stEl = document.getElementById('aiStatus'); stEl.textContent = 'Führe kritischen Realitäts- & Belastungs-Check durch...';
-  const sys = 'Systemischer Risiko- & Balance-Prüfer (ss statt ß, Du-Form, keine Begrüssung, kein Zentrum). Ziel ist nicht, das Vorhaben auszureden, sondern es gesund und tragfähig in Balance zu bringen. Prüfe: 1) Einnahmen-Belege & Klumpenrisiko (Ausfall durch Krankheit/Terminabsage), 2) Leistungsfähigkeit über die nächsten 10 Jahre, Pausen/Ferien, Rente/Grundsicherung und Schutz vor «Mehr vom Selben», 3) Gegenüberstellung von Stärken (z. B. Kurse/Wissensvermittlung als 2. Einkommensstruktur). Formuliere in "collisions" konkrete Fragen zur Risiko-Abschwächung und liefere in "alternatives" ausbalancierte Textvorschläge. Antworte NUR als JSON: {"go":false,"assessment":"Ehrliche, wertschätzende Balance-Einschätzung","collisions":"Konkrete Risiken & Fragen zur Abschwächung (2. Standbein, Pausen, Lebensphase)","alternatives":[{"section":"swotCram","label":"Balance- & Absicherungs-Konzept übernehmen","newText":"Ausformulierter Text mit 2. Standbein, Pausen & Risikopuffer"}]}';
+
+async function runDialogTurn(userMsg){
+  save();
+  const stEl = document.getElementById('aiStatus');
+  if(userMsg){
+    state.chat.push({ role:'user', text: cleanCH(userMsg) });
+    state.inquiryAnswers = [state.inquiryAnswers, cleanCH(userMsg)].filter(Boolean).join('\n');
+    document.getElementById('dialogInput').value = '';
+    renderDialog();
+  }
+  const btn = document.getElementById('btnSendDialog');
+  btn.disabled = true;
+  stEl.textContent = 'Prüfe Angaben, Balance & Machbarkeit …';
+
+  const modeRules = state.mode === 'business'
+    ? 'MODUS BANKEN-BUSINESSPLAN (11 SGKB-Kapitel: summary, intro, content, market, usp, operations, milestones, goal, finance, swotCram, appendix). Sprache: strikt nüchtern, klar, ohne Schönreden – prüfe Fakten, Konkurrenz, Sicherheiten, Rechtsform und Liquidität. GLEICHZEITIG gilt die Protagonistar-Grundhaltung: Wenn du erkennst, dass das Vorhaben wirtschaftlich nicht trägt oder den Menschen ausbrennt, interveniere offen (status:"warnung") und frage gezielt nach Kurswechsel, kleinerer Etappe oder bewusstem Loslassen.'
+    : (state.mode === 'fairpay'
+      ? 'MODUS PROJEKT/VEREIN OHNE BANK (10 Kapitel: summary, intro, goal, milestones, market, usp, content, swotCram, finance, contradictions). Prüfe Nutzen, Rollenverteilung, Finanzierungsmix und Schutz vor Ehrenamt-Überlastung. Interveniere bei Überlastung oder Lücken (status:"warnung").'
+      : 'MODUS PERSÖNLICHES ANLIEGEN (10 Kapitel: summary, intro, goal, milestones, market, usp, content, swotCram, finance, contradictions). Sprache: wertschätzende Protagonistar-Sprache (Lila Elefant, Mitte 9, Energie-Haushalt). Prüfe, ob das Vorhaben wirklich nährt oder ein «Mehr desselben» droht. Interveniere bei Überlastung (status:"warnung").');
+
+  const sys = 'Du bist der zentrale Dialog-Begleiter im Protagonistar Business- & Vorhaben-Check (ss statt ß, Du-Form, KEINE Begrüssung). ' + modeRules +
+    ' WICHTIG FÜR DEN KOMFORT: Der Gast bleibt komplett in diesem einen Dialog. Stelle pro Runde maximal 2 klare, konkrete Fragen. Wenn der Gast neue Fakten, Zahlen oder Lösungen genannt hat, fasse in "proposalSummary" kurz in 1-2 Sätzen zusammen, was du für Rechner & Kapitel vorbereitet hast, und liefere die sauberen Updates in "calc" und "fields" (nur geänderte Felder füllen, nichts erfinden!). Setze "status" auf "go" und "readiness" >= 85 erst dann, wenn sowohl Machbarkeit/Bank als auch persönliche Balance stimmig sind. Antworte NUR mit validem JSON ohne Backticks: {"reply":"Deine direkte Antwort + max. 2 gezielte Fragen (oder Intervention)","status":"offen|warnung|go","readiness":50,"proposalSummary":"Kurze Beschreibung der vorbereiteten Übernahme oder leer","pitch":"","calc":{},"fields":{}}';
+
+  const recentChat = state.chat.slice(-8).map(m => (m.role==='user'?'GAST: ':'SYSTEM: ') + m.text).join('\n\n');
+  const prompt = 'Titel: ' + state.briefing +
+    '\nStammdaten: ' + JSON.stringify(state.meta) +
+    '\nRechner-Stand: ' + document.getElementById('calcResultBox').textContent +
+    '\nBisherige Zahlen: ' + JSON.stringify(state.mode==='personal'?state.persCalc:state.bizCalc) +
+    '\nVerknüpfte Vorarbeiten: ' + (collectDossiers() || 'keine') +
+    '\nBereits gefüllte Kapitel: ' + JSON.stringify(state.fields) +
+    '\nBisheriger Dialog:\n' + (recentChat || '(Start des Gesprächs)');
+
   try{
-    const r = extractJson(await callWorker(sys, 'Modus: '+state.mode+'\nTitel: '+state.briefing+'\nAntworten: '+state.inquiryAnswers+'\nRechner: '+document.getElementById('calcResultBox').textContent+'\nKapitel:\n'+JSON.stringify(state.fields)));
-    state.evalText = cleanCH(r.assessment||''); state.collisionText = cleanCH(r.collisions||'');
-    state.isGo = Boolean(r.go) && !state.collisionText.trim();
-    state.alternatives = Array.isArray(r.alternatives) ? r.alternatives : [];
-    if(state.collisionText) state.fields.contradictions = state.collisionText;
-    render(); stEl.textContent = state.isGo ? 'Stresstest bestanden (GO)!' : 'Bitte beantworte die offenen Stresstest-Fragen direkt im roten Bereich.';
-  }catch(e){ stEl.textContent = 'Fehler: '+e.message; }
-};
-document.getElementById('btnSubmitStressReply').onclick = async () => {
-  const rep = cleanCH(document.getElementById('stressReplyInput').value).trim();
-  if(!rep) return alert('Bitte beantworte zuerst die Fragen im Textfeld.');
-  const stEl = document.getElementById('aiStatus'); stEl.textContent = 'Erstelle systemische Einschätzung deiner Antwort...';
-  const sys = 'Systemischer Projekt-Supervisor (ss statt ß, Du-Form, keine Begrüssung). Würdige die Antwort des Gastes wertschätzend: Prüfe, ob durch diese Idee eine echte Balance entsteht (z. B. Entlastung, doppelter Boden, Übergang von Druck zu Freiheit) und ob sich dadurch das Grundmodell des Vorhabens verändert. Frage konkret zurück, ob das bestehende Dossier komplett auf dieses neue Modell umgebaut werden soll und welche Budget-Anpassungen (neue Einnahmequellen, veränderte Kosten) dafür geprüft werden sollen. 3-4 prägnante Sätze, endend mit einer klaren Frage.';
-  try{
-    state.lastStressReply = rep;
-    state.pivotFeedback = await callWorker(sys, 'Bisheriges Vorhaben: '+state.briefing+'\nBisherige Risiken:\n'+state.collisionText+'\nNeue Lösung des Gastes:\n'+rep);
-    document.getElementById('pivotBudgetNote').value = rep;
-    state.collisionText = ''; render(); stEl.textContent = 'Systemische Einschätzung bereit – prüfe und starte den Umbau.';
-  }catch(e){ stEl.textContent = 'Fehler: '+e.message; }
-};
-document.getElementById('btnAskPivotQ').onclick = async () => {
-  const q = cleanCH(document.getElementById('pivotQuestionInput').value).trim();
-  if(!q) return alert('Bitte gib zuerst deine Rückfrage im Eingabefeld ein.');
-  const box = document.getElementById('pivotReplyBox'); box.style.display = 'block'; box.textContent = 'Beantworte deine Rückfrage...';
-  try{
-    const ans = await callWorker('Systemischer Projekt-Supervisor (ss statt ß, Du-Form, keine Begrüssung). Beantworte die Rückfrage des Gastes präzise und stärkend im Hinblick auf das neue Modell und dessen Kosten-/Zeitstruktur. Maximal 4 Sätze, endend mit Punkt oder Fragezeichen.', 'Vorhaben: '+state.briefing+'\nNeues Modell: '+document.getElementById('pivotBudgetNote').value+'\nRückfrage: '+q);
-    box.textContent = ans;
-  }catch(e){ box.textContent = 'Fehler: '+e.message; }
-};
-document.getElementById('btnUpdatePivotFinance').onclick = async () => {
-  const info = cleanCH(document.getElementById('pivotQuestionInput').value).trim();
-  if(!info) return alert('Bitte gib zuerst deine neuen Zahlen oder Kosten-/Einnahmen-Angaben ins Eingabefeld ein.');
-  const stEl = document.getElementById('aiStatus'); stEl.textContent = 'Rechne Zahlen hoch & übernehme sie in Rechner & Kapitel 9...';
-  const sys = 'Schweizer Finanz-Controller (ss statt ß). Rechne die Angaben des Gastes sauber auf einen MONAT hoch (z. B. 2x pro Monat à CHF 960 = CHF 1920 Umsatz/Mt.) und trage die Monatswerte als reine Zahlen (ohne CHF/Text) in "calc" ein. Schreibe für "finance" eine nüchterne, ehrliche Erfolgs- und Liquiditätsrechnung mit diesen exakten Zahlen – STRIKT VERBOTEN sind Floskeln wie «spielend erreicht» oder «garantiert». Zeige klar, was gedeckt ist und welche Lücke oder Reserve entsteht. Antworte NUR als JSON: {"calc":{"invest":0,"fixCost":0,"varPct":0,"revenue":0,"reserve":0},"finance":"Nüchterne Erfolgsrechnung in 2 Absätzen"}';
-  try{
-    const d = extractJson(await callWorker(sys, 'Bisherige Rechner-Werte: '+JSON.stringify(state.bizCalc)+'\nNeue Angaben des Gastes: '+info));
-    if(d.calc && state.mode !== 'personal'){
-      ['invest','fixCost','varPct','revenue','reserve'].forEach(k => {
-        const val = d.calc[k];
-        if(val !== '' && val !== undefined && val !== null && !isNaN(Number(val))) state.bizCalc[k] = String(Math.round(Number(val)));
-      });
+    const raw = await callWorker(sys, prompt);
+    let d = null;
+    try { d = extractJson(raw); } catch(_) {
+      d = { reply: cleanCH(raw), status: state.dialogStatus || 'offen', readiness: state.readiness || 30 };
     }
-    if(d.finance) state.fields.finance = cleanCH(String(d.finance));
-    state.isGo = true;
-    render(); document.getElementById('btnRenderFinalDoc').click();
-    window.scrollTo({ top: document.getElementById('calcGrid').offsetTop - 20, behavior: 'smooth' });
-    stEl.textContent = '✓ Zahlen oben im Rechner eingetragen & Kapitel 9 nüchtern berechnet.';
-  }catch(e){ stEl.textContent = 'Fehler: '+e.message; }
-};
-document.getElementById('btnApplyPivot').onclick = async () => {
-  const note = cleanCH(document.getElementById('pivotBudgetNote').value).trim() || state.lastStressReply || '';
-  const extraNums = cleanCH(document.getElementById('pivotQuestionInput').value).trim();
-  const combined = [note, extraNums].filter(Boolean).join('\n');
-  if(!combined) return alert('Bitte gib deine neue Ausrichtung im Textfeld ein.');
-  const stEl = document.getElementById('aiStatus'); stEl.textContent = 'Übernehme neue Zahlen in Rechner & schreibe Dossier um...';
-  const sys = 'Schweizer Businessplan-Autor & Finanz-Controller (ss statt ß). 1) Extrahiere alle genannten Zahlen aus den Angaben des Gastes auf MONATSBASIS hochgerechnet in "calc" (reine Zahlen ohne Text; unveränderte Werte aus Bisherige-Rechner-Werte übernehmen). 2) Schreibe ein fertiges Aussen-Dossier in Wir-/Ich-Form der Projektleitung (OHNE Begrüssung, OHNE Berater-Kommentar) konsequent auf Basis des NEUEN Modells. 3) Kapitel "finance" muss eine nüchterne Erfolgsrechnung mit exakt den Zahlen aus "calc" enthalten (keine Floskeln wie «spielend erreicht»). Antworte NUR mit validem JSON ohne Backticks: {"calc":{"invest":0,"fixCost":0,"varPct":0,"revenue":0,"reserve":0},"pitch":"3 Sätze","summary":"","intro":"","goal":"","milestones":"","market":"","usp":"","content":"","swotCram":"","finance":""}';
-  try{
-    const d = extractJson(await callWorker(sys, 'Titel: '+state.briefing+'\nNEUES MODELL & ZAHLEN:\n'+combined+'\nBisherige-Rechner-Werte: '+JSON.stringify(state.bizCalc)+'\nGründer-Hintergrund:\n'+state.inquiryAnswers));
-    if(d.calc && state.mode !== 'personal'){
-      ['invest','fixCost','varPct','revenue','reserve'].forEach(k => {
-        const v = d.calc[k];
-        if(v !== '' && v !== undefined && v !== null && !isNaN(Number(v))) state.bizCalc[k] = String(Math.round(Number(v)));
-      });
+    state.dialogStatus = d.status || 'offen';
+    state.readiness = Number(d.readiness) || state.readiness || 20;
+    state.isGo = (state.dialogStatus === 'go');
+    state.evalText = cleanCH(d.reply || '');
+    state.chat.push({ role:'ai', status: state.dialogStatus, text: cleanCH(d.reply || 'Bitte schildere mir kurz den nächsten Punkt.') });
+
+    const hasCalc = d.calc && Object.keys(d.calc).some(k => d.calc[k] !== '' && d.calc[k] !== null && d.calc[k] !== undefined);
+    const hasFields = d.fields && Object.keys(d.fields).some(k => d.fields[k] && String(d.fields[k]).trim().length > 3);
+    const hasPitch = d.pitch && String(d.pitch).trim().length > 10;
+    if(hasCalc || hasFields || hasPitch){
+      state.pendingProposal = {
+        summary: cleanCH(d.proposalSummary || 'Neue Angaben aus deiner Antwort stehen zur Übernahme in Rechner & Dossier bereit.'),
+        pitch: hasPitch ? cleanCH(d.pitch) : '',
+        calc: hasCalc ? d.calc : null,
+        fields: hasFields ? d.fields : null
+      };
+    } else {
+      state.pendingProposal = null;
     }
-    const src = d.fields || d;
-    let updated = 0;
-    Object.keys(state.fields).forEach(k => { if(k !== 'contradictions' && src[k] && String(src[k]).trim().length > 10){ state.fields[k] = cleanCH(String(src[k])); updated++; } });
-    if(updated < 3) throw new Error('Antwort war zu kurz – bitte erneut klicken.');
-    if(d.pitch) state.pitch = cleanCH(d.pitch);
-    state.fields.contradictions = ''; state.isGo = false;
-    state.evalText = 'Konzept umgeschrieben! Offener Punkt für ein rundes Dossier: Prüfe jetzt die neuen Kosten- und Einnahmenstrukturen (z. B. Kurs-Preise, Teilnehmerzahl, Werkstatt-Miete, geringerer Materialverbrauch).';
-    const box = document.getElementById('pivotReplyBox'); box.style.display = 'block';
-    box.textContent = 'Nächster Schritt für die Zahlen: Welche monatlichen Einnahmen erwartest du neu aus Kursen/Vermietung und wie verändern sich Fix- und Materialkosten? Trage deine Angaben oben ins Feld ein und klicke auf «💰 Neue Kostenstruktur in Rechner & Kapitel 9 übernehmen».';
-    render(); document.getElementById('btnRenderFinalDoc').click(); stEl.textContent = '✓ Dossier umgeschrieben – bitte noch neue Kostenstruktur klären.';
-  }catch(e){ stEl.textContent = 'Umbau-Fehler: '+e.message; }
+    render();
+    stEl.textContent = state.isGo ? '✓ Prüfung bestanden – Dossier bereit für Schritt 2 / Export.' : 'Antwort bereit.';
+  }catch(e){
+    state.chat.push({ role:'ai', status:'warnung', text: cleanCH(e.message) });
+    renderDialog();
+    stEl.textContent = cleanCH(e.message);
+  }
+  btn.disabled = false;
+}
+
+document.getElementById('btnSendDialog').onclick = () => {
+  const txt = cleanCH(document.getElementById('dialogInput').value).trim();
+  if(!txt) return runDialogTurn('');
+  runDialogTurn(txt);
 };
-document.getElementById('inquiryAnswers').oninput = save;
-document.getElementById('btnAutoRefine').onclick = async () => {
-  const stEl = document.getElementById('aiStatus'); stEl.textContent = 'Formuliere Aussen-Dossier widerspruchsfrei aus...';
-  const sys = 'Businessplan-Autor (ss statt ß). Überarbeite Pitch und Kapitel 1-9 zu einem druckreifen Aussen-Dossier für Banken/Partner (Wir-/Ich-Form der Trägerschaft, keine Berater-Ich-Perspektive, keine Begrüssungen wie Grüezi/Hallo). Integriere den verbindlichen Rechner-Stand sauber als Erfolgs- und Liquiditätsrechnung in "finance" und setze "contradictions" auf leer. Antworte NUR als JSON: {"pitch":"","fields":{"summary":"","intro":"","goal":"","milestones":"","market":"","usp":"","content":"","swotCram":"","finance":"","contradictions":""}}';
-  try{
-    const d = extractJson(await callWorker(sys, 'Zu behebende Punkte:\n'+state.collisionText+'\nVerbindlicher Rechner-Stand: '+document.getElementById('calcResultBox').textContent+'\nPitch: '+state.pitch+'\nKapitel:\n'+JSON.stringify(state.fields)));
-    if(d.pitch) state.pitch = cleanCH(d.pitch);
-    if(d.fields) Object.keys(state.fields).forEach(k => { if(d.fields[k]) state.fields[k] = cleanCH(d.fields[k]); });
-    state.collisionText = ''; state.isGo = true; render(); stEl.textContent = 'Aussen-Dossier widerspruchsfrei aktualisiert.';
-  }catch(e){ stEl.textContent = 'Fehler: '+e.message; }
+document.getElementById('btnStartDialog').onclick = () => runDialogTurn('');
+document.getElementById('dialogInput').addEventListener('keydown', e => {
+  if((e.metaKey || e.ctrlKey) && e.key === 'Enter'){ e.preventDefault(); document.getElementById('btnSendDialog').click(); }
+});
+
+document.getElementById('btnAcceptProposal').onclick = () => {
+  const p = state.pendingProposal;
+  if(!p) return;
+  if(p.pitch) state.pitch = cleanCH(p.pitch);
+  if(p.calc){
+    const target = state.mode === 'personal' ? state.persCalc : state.bizCalc;
+    Object.keys(target).forEach(k => {
+      if(p.calc[k] !== '' && p.calc[k] !== undefined && p.calc[k] !== null){
+        target[k] = (k === 'extremeCheck') ? String(p.calc[k]) : String(p.calc[k]).replace(/[^0-9.]/g,'');
+      }
+    });
+  }
+  if(p.fields){
+    Object.keys(state.fields).forEach(k => {
+      if(p.fields[k] && String(p.fields[k]).trim()) state.fields[k] = cleanCH(String(p.fields[k]));
+    });
+  }
+  state.pendingProposal = null;
+  document.getElementById('aiStatus').textContent = '✓ In Rechner & Dossier übernommen.';
+  render();
+  document.getElementById('dialogInput').focus();
 };
+document.getElementById('btnRejectProposal').onclick = () => { state.pendingProposal = null; render(); };
 document.getElementById('btnClosingAsk').onclick = async () => {
   const dlg = document.getElementById('closingDialog'), qTxt = document.getElementById('closingQText');
   dlg.style.display = 'block'; qTxt.textContent = 'Prüfe, ob noch Fragen offen sind und welcher nächste Schritt passt...';
@@ -515,29 +778,145 @@ document.getElementById('btnClosingConfirm').onclick = async () => {
   ProtaCore.update(s => { s.projekt = s.projekt || {}; s.projekt.titel = state.briefing || s.projekt.titel; s.projekt.nextStepConfirmed = ans; });
   render(); document.getElementById('btnRenderFinalDoc').click();
 };
-document.getElementById('btnRenderFinalDoc').onclick = () => {
-  const doc = document.getElementById('finalDocContainer'), secs = state.mode === 'business' ? SECTIONS_BIZ : SECTIONS_PERS;
-  const stripGreet = t => cleanCH(t).replace(/^(Grüezi|Hallo|Guten Tag)[!.,:\s]*/i, '').trim();
-  const subTitle = state.mode==='business' ? 'Business Plan · Konzept, SWOT & Erfolgsrechnung' : (state.mode==='fairpay' ? 'Projekt- & Partner-Dossier · Konzept, SWOT & Budget' : 'Persönliches Vorhaben & Umsetzungs-Dossier');
-  let html = '<div class="doc-head"><div><h2 style="margin:0">'+(state.briefing||'Projekt-Dossier')+'</h2><div style="font-size:13px;color:#475569">'+subTitle+'</div></div><div style="font-size:12px;text-align:right">Stand: '+new Date().toLocaleDateString('de-CH')+'</div></div>';
-  if(state.pitch.trim()) html += '<div class="doc-sec"><h3>Kurzprofil &amp; Kernaussage</h3><p>'+stripGreet(state.pitch)+'</p></div>';
-  secs.filter(s => s.key !== 'contradictions').forEach(s => { const v = stripGreet(state.fields[s.key]); if(v) html += '<div class="doc-sec"><h3>'+s.title+'</h3><p>'+v+'</p></div>'; });
-  doc.innerHTML = html; doc.style.display = 'block'; doc.scrollIntoView({behavior:'smooth'});
+document.getElementById('btnBankLens').onclick = async () => {
+  save();
+  const box = document.getElementById('bankLensBox');
+  box.style.display = 'block';
+  box.textContent = 'Kreditkommission der «Schweizer Lebens-Bank AG» prüft dein persönliches Vorhaben …';
+  const sys = 'Du bist der trockene, aber augenzwinkernd-humorvolle Chef-Kreditprüfer der fiktiven «Schweizer Lebens-Bank AG» (ss statt ß, Sie-Form als Stilmittel, keine Begrüssung). WICHTIG: Kennzeichne den Beginn kurz als humorvolle, distanzierte Banken-Brille fürs eigene Leben. Bewerte dann das persönliche Vorhaben knallhart-nüchtern wie einen Bankkredit anhand von: 1) KREDIT-RATING (z. B. AA, BBB oder B- mit treffender Kurz-Bezeichnung), 2) SICHERHEITEN & AKTIVEN (Ressourcen, Fähigkeiten, Resilienz, Rückhalt), 3) ENERGIE- & ZEIT-LIQUIDITÄT (droht ein Energie-Dispo?), 4) KLUMPENRISIKEN & «MEHR-DESSELBEN»-GEFAHR, 5) AUFLAGEN FÜR DIE KREDITFREIGABE (2-3 konkrete, sofort umsetzbare Schutz-Auflagen). Knapp, pointiert, mit trockenem Schweizer Bank-Humor – distanziert genug, damit es zum Schmunzeln anregt und dennoch echt weiterhilft.';
+  try{
+    state.bankLensText = await callWorker(sys, 'Persönliches Vorhaben: '+state.briefing+'\nEnergie- & Zeit-Rechner: '+document.getElementById('calcResultBox').textContent+'\nAntworten: '+state.inquiryAnswers+'\nKapitel:\n'+JSON.stringify(state.fields));
+    render();
+  }catch(e){ box.textContent = 'Fehler bei der Banken-Brille: '+e.message; }
 };
+
+document.getElementById('btnExpandBank').onclick = async () => {
+  save();
+  if(!state.isGo && !confirm('Hinweis: Der Stresstest steht noch nicht auf GO. Idealerweise klärst du zuerst offene Fragen im Stresstest. Möchtest du trotzdem jetzt schon auf Banken-Niveau ausbauen?')) return;
+  const stEl = document.getElementById('aiStatus');
+  const ctx = 'Titel: '+state.briefing+'\nStammdaten: '+JSON.stringify(state.meta)+'\nRechner: '+document.getElementById('calcResultBox').textContent+'\nAntworten: '+state.inquiryAnswers+'\nBisheriger Stand:\n'+JSON.stringify(state.fields);
+  const baseSys = 'Erfahrener Schweizer Businessplan-Autor nach Kantonalbank-Standard (ss statt ß, ohne Begrüssung, ohne Berater-Kommentare, Wir-/Ich-Form der Unternehmensleitung). Strikt nüchtern, fundiert, ohne Schönreden, mit klaren Unterpunkten (z. B. «• Rechtsform: ...») und realistischer Tiefe (ca. 130-180 Wörter pro Kapitel). Verwende ausschliesslich echte Angaben des Gastes; fehlende Fakten klar als [noch zu ergänzen] markieren. Antworte NUR mit validem JSON ohne Backticks: ';
+  try{
+    stEl.textContent = 'Etappe 1/3: Baue Kapitel 1–4 (Summary, Unternehmung, Produkte, Markt) aus …';
+    const p1 = extractJson(await callWorker(baseSys + '{"summary":"","intro":"","content":"","market":""}', ctx));
+    ['summary','intro','content','market'].forEach(k => { if(p1[k]) state.fields[k] = cleanCH(String(p1[k])); });
+
+    stEl.textContent = 'Etappe 2/3: Baue Kapitel 5–8 (Konkurrenz, Produktion/Vertrieb, Strategie, Führung) aus …';
+    const p2 = extractJson(await callWorker(baseSys + '{"usp":"","operations":"","milestones":"","goal":""}', ctx));
+    ['usp','operations','milestones','goal'].forEach(k => { if(p2[k]) state.fields[k] = cleanCH(String(p2[k])); });
+
+    stEl.textContent = 'Etappe 3/3: Baue Kapitel 9–11 (Finanzplanung, Risikoanalyse, Beilagen-Checkliste) aus …';
+    const p3 = extractJson(await callWorker(baseSys + '{"finance":"","swotCram":"","appendix":""}', ctx));
+    ['finance','swotCram','appendix'].forEach(k => { if(p3[k]) state.fields[k] = cleanCH(String(p3[k])); });
+
+    render();
+    document.getElementById('btnRenderFinalDoc').click();
+    stEl.textContent = '✓ Alle 11 Kapitel auf Banken-Niveau ausgebaut. Du kannst jetzt direkt als PDF oder Word (.doc) herunterladen.';
+  }catch(e){ stEl.textContent = 'Ausbau-Fehler: '+e.message; }
+};
+
+function buildFinalDocHtml(){
+  const secs = getActiveSections();
+  const stripGreet = t => cleanCH(t||'').replace(/^(Grüezi|Hallo|Guten Tag)[!.,:\s]*/i, '').trim();
+  const subTitle = state.mode==='business' ? 'Businessplan · Schweizer Banken-Standard' : (state.mode==='fairpay' ? 'Projekt- & Partner-Dossier · Konzept & Budget' : 'Persönliches Vorhaben & Umsetzungs-Dossier');
+  const finVis = buildFinanceVisuals();
+  const today = new Date().toLocaleDateString('de-CH');
+  let html = '';
+
+  if(state.mode !== 'personal'){
+    const m = state.meta || {};
+    html += '<div class="doc-cover">' +
+      '<div style="font-family:system-ui,sans-serif;font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#475569">'+subTitle+'</div>' +
+      '<h1>'+(m.company || state.briefing || 'Businessplan')+'</h1>' +
+      (m.company && state.briefing ? '<div style="font-size:15px;color:#334155;font-family:system-ui,sans-serif">'+state.briefing+'</div>' : '') +
+      '<table class="doc-cover-meta">' +
+      '<tr><td>Firma / Organisation</td><td>'+(m.company || state.briefing || '[noch eintragen]')+'</td></tr>' +
+      '<tr><td>Rechtsform</td><td>'+(m.legalForm || '[noch eintragen]')+'</td></tr>' +
+      '<tr><td>Adresse / Standort</td><td>'+(m.address || '[noch eintragen]')+'</td></tr>' +
+      '<tr><td>Kontaktperson</td><td>'+(m.contact || '[noch eintragen]')+'</td></tr>' +
+      '<tr><td>Telefon / E-Mail</td><td>'+([m.phone, m.email].filter(Boolean).join(' · ') || '[noch eintragen]')+'</td></tr>' +
+      '<tr><td>Datum &amp; Status</td><td>'+today+' · '+(state.isGo ? 'Geprüft (GO)' : 'Arbeits-Entwurf')+'</td></tr>' +
+      '</table>' +
+      (state.pitch.trim() ? '<div style="margin-top:16px;padding-top:12px;border-top:1px solid #cbd5e1"><b style="font-family:system-ui,sans-serif;font-size:12px;text-transform:uppercase;color:#334155">Kernaussage</b><p style="margin:4px 0 0;font-size:13.5px;line-height:1.55">'+stripGreet(state.pitch)+'</p></div>' : '') +
+      '</div>';
+    const filledSecs = secs.filter(s => s.key !== 'contradictions' && (stripGreet(state.fields[s.key]) || (s.key==='finance' && finVis)));
+    if(filledSecs.length){
+      html += '<div class="doc-toc"><b>Inhaltsverzeichnis</b><ol>' + filledSecs.map(s => '<li>'+s.title.replace(/^\d+\.\s*/,'')+'</li>').join('') + '</ol></div>';
+    }
+  } else {
+    html += '<div class="doc-head"><div><h2 style="margin:0;font-size:22px">'+(state.briefing||'Persönliches Vorhaben')+'</h2><div style="font-size:13px;color:#475569;margin-top:3px">'+subTitle+'</div></div><div style="font-size:12px;text-align:right;color:#334155">Stand: '+today+'<br><b>'+(state.isGo?'Status: In Balance (GO)':'Status: In Klärung')+'</b></div></div>';
+    if(state.pitch.trim()) html += '<div class="doc-sec"><h3>Persönliches Leitbild (Elevator Pitch)</h3><p>'+stripGreet(state.pitch)+'</p></div>';
+  }
+
+  secs.filter(s => s.key !== 'contradictions').forEach(s => {
+    const v = stripGreet(state.fields[s.key]);
+    if(s.key === 'finance' && (v || finVis)){
+      html += '<div class="doc-sec doc-page-break"><h3>'+s.title+'</h3>'+(finVis||'')+(v?'<p style="margin-top:10px">'+v+'</p>':'')+'</div>';
+    } else if(v){
+      html += '<div class="doc-sec"><h3>'+s.title+'</h3><p>'+v+'</p></div>';
+    }
+  });
+  if(state.mode === 'personal' && state.bankLensText){
+    html += '<div class="doc-sec doc-page-break"><h3>Bonus · Humoristischer Perspektivwechsel (Harte Banken-Brille)</h3><p style="font-family:ui-monospace,monospace;font-size:12.5px;background:#f8fafc;padding:12px;border:1px solid #cbd5e1;border-radius:6px">'+cleanCH(state.bankLensText)+'</p></div>';
+  }
+  html += '<div class="doc-foot"><span>'+(state.meta.company || state.briefing || 'Projekt-Dossier')+'</span><span>Vertraulich · Stand '+today+'</span></div>';
+  return html;
+}
+
+document.getElementById('btnRenderFinalDoc').onclick = () => {
+  const doc = document.getElementById('finalDocContainer');
+  doc.innerHTML = buildFinalDocHtml();
+  doc.style.display = 'block';
+  doc.scrollIntoView({behavior:'smooth'});
+};
+
+document.getElementById('btnDownloadPdf').onclick = () => {
+  const doc = document.getElementById('finalDocContainer');
+  doc.innerHTML = buildFinalDocHtml();
+  doc.style.display = 'block';
+  const slug = cleanCH(state.meta.company || state.briefing || 'Businessplan').replace(/[^a-zA-Z0-9äöüÄÖÜ_-]+/g,'_').slice(0,40);
+  if(typeof html2pdf !== 'undefined'){
+    html2pdf().set({
+      margin: [14, 14, 14, 14],
+      filename: slug + '_' + new Date().toISOString().slice(0,10) + '.pdf',
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: { scale: 2, useCORS: true },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+      pagebreak: { mode: ['css', 'legacy'] }
+    }).from(doc).save();
+  } else {
+    window.print();
+  }
+};
+
+document.getElementById('btnDownloadWord').onclick = () => {
+  const bodyHtml = buildFinalDocHtml();
+  const slug = cleanCH(state.meta.company || state.briefing || 'Businessplan').replace(/[^a-zA-Z0-9äöüÄÖÜ_-]+/g,'_').slice(0,40);
+  const wordHtml = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>'+slug+'</title><style>body{font-family:Calibri,Arial,sans-serif;color:#0f172a;font-size:11pt;line-height:1.45}h1{font-size:20pt}h3{font-size:13pt;border-bottom:1pt solid #94a3b8;padding-bottom:2pt;margin-top:14pt}table{border-collapse:collapse;width:100%;margin:8pt 0}th,td{border:1pt solid #cbd5e1;padding:4pt 6pt;font-size:10pt}th{background:#f1f5f9}.doc-cover{page-break-after:always}.doc-page-break{page-break-before:always}</style></head><body>'+bodyHtml+'</body></html>';
+  const blob = new Blob(['\ufeff', wordHtml], { type: 'application/msword;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = slug + '_' + new Date().toISOString().slice(0,10) + '.doc';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+};
+
 document.getElementById('btnPrintDoc').onclick = () => { document.getElementById('btnRenderFinalDoc').click(); setTimeout(()=>window.print(),150); };
 document.getElementById('btnCopy').onclick = () => {
-  const secs = state.mode === 'business' ? SECTIONS_BIZ : SECTIONS_PERS;
-  navigator.clipboard.writeText(cleanCH([state.briefing, 'ELEVATOR PITCH:\n'+state.pitch, ...secs.map(s => s.title+':\n'+state.fields[s.key])].join('\n\n')));
+  const secs = getActiveSections();
+  navigator.clipboard.writeText(cleanCH([state.briefing, 'ELEVATOR PITCH:\n'+state.pitch, ...secs.map(s => s.title+':\n'+(state.fields[s.key]||''))].join('\n\n')));
   document.getElementById('saveStatus').textContent = 'Dossier kopiert!';
 };
+['metaCompany','metaLegal','metaAddress','metaContact','metaPhone','metaEmail'].forEach(id => { document.getElementById(id).oninput = save; });
 document.getElementById('planType').onchange = render;
 document.getElementById('briefingInput').oninput = save;
 document.getElementById('pitchInput').oninput = save;
 document.getElementById('btnReset').onclick = () => {
-  if(!confirm('Kompletten Plan und alle zwischengespeicherten Projekt-Reste vollständig leeren?')) return;
+  if(!confirm('Kompletten Plan, Dialog und alle zwischengespeicherten Projekt-Reste vollständig leeren?')) return;
   ['prota_businessplan_v1','prota_businessplan_v2','prota_businessplan_export','prota_rampe_v1','prota_rampe_export','prota_swot_cram_v1','prota_swot_cram_export','prota_step_v1','prota_step_export'].forEach(k => localStorage.removeItem(k));
   ProtaCore.update(s => { s.projekt = { titel:'', rampe:{}, swotCram:{}, waage:{}, stepByStep:[], businessPlan:{} }; });
-  location.reload();
+  document.querySelectorAll('input, textarea').forEach(el => { el.value = ''; });
+  location.replace(location.href.split('#')[0]);
 };
 if(!state.briefing){ const st = ProtaCore.getState(); if(st.projekt && st.projekt.titel) state.briefing = cleanCH(st.projekt.titel); }
 render(); ProtaCore.renderSessionFooter('sessionFooter', 'Business Plan & Vorhaben-Check');
