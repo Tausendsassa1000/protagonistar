@@ -13,7 +13,18 @@ html,body{margin:0;padding:0;height:100dvh;background:#bfbfbf;font-family:system
 .tbtn.on{background:#525252;color:#fafafa;border-color:#404040}
 .tbtn.warn{background:#dcdcdc;color:#991b1b;border-color:#dc2626}
 .bdLayout{flex:1;min-height:0;display:grid;grid-template-columns:1fr 330px;gap:10px}
-@media(max-width:820px){.bdLayout{grid-template-columns:1fr;grid-template-rows:1fr 260px}}
+@media(max-width:820px){
+  .topBar{padding:6px 8px;gap:5px}
+  .tbtn{padding:6px 9px;font-size:12px}
+  .bdLayout{grid-template-columns:1fr;grid-template-rows:minmax(300px,1.25fr) minmax(190px,0.75fr)}
+}
+@media print{
+  html,body,#appRoot{height:auto!important;overflow:visible!important;background:#fff!important}
+  .topBar,.bdHudTop,.bdHudBot{display:none!important}
+  .bdLayout{display:block!important}
+  .bdMain{height:460px!important;border:1px solid #cbd5e1!important;margin-bottom:12px}
+  .teamPanel{background:#fff!important;border:1px solid #cbd5e1!important;overflow:visible!important}
+}
 .bdMain{position:relative;background:#808080;border:1px solid #8c8c8c;border-radius:12px;overflow:hidden;min-height:260px}
 #bdCv{width:100%;height:100%;display:block;border-radius:12px;touch-action:none}
 #bdTxtCv{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:12px;pointer-events:none}
@@ -562,7 +573,7 @@ function renderBoardUI(){
     +'<textarea rows="2" style="font-size:12px" placeholder="Deine Beobachtungen zu den Fragen …" oninput="bdGuideAns=this.value;saveBoardToCore()">'+bdGuideAns+'</textarea>'
     +'<b style="font-size:11.5px">Erkenntnis &amp; Resultat (für gesamten Prozess):</b>'
     +'<textarea id="bdNoteInp" rows="3" style="font-size:12px" placeholder="Was ist dein wichtigstes Resultat aus dieser Aufstellung?" oninput="bdNote=this.value;saveBoardToCore()">'+bdNote+'</textarea></div>';
-  wrap.innerHTML='<div class="bdMain"><canvas id="bdCv"></canvas><canvas id="bdTxtCv"></canvas><div class="bdHudTop"><select id="bdScenSel" style="width:auto;max-width:195px;font-size:12px;padding:4px 6px"><option value="">◈ Vorlage wählen …</option><option value="rt_goal">1. Ziel &amp; Hindernis (RT)</option><option value="ebenen">2. Wirkungsebenen (0–8)</option><option value="steps">3. Step-by-Step Etappen</option><option value="partner">4. Partnerschaft (2 Ansichten)</option><option value="parteien">5. Parteien &amp; Energie</option><option value="circle">6. Inneres Team (Kreis)</option><option value="clear">✕ Brett leeren</option></select><button id="bdAddNeuB" class="tbtn">+ Person</button><button id="bdAddBlkB" class="tbtn">+ Quader</button><button id="bdAddCylB" class="tbtn">+ Zylinder</button><button id="bdLblTogB" class="tbtn '+(bdShowLabels?'on':'')+'">🏷 Namen</button><button id="bdPrtB" class="tbtn">⎙ Drucken</button>'+ebBar+'</div><div class="bdHudBot"><span style="background:rgba(28,25,23,0.78);color:#fafafa;padding:4px 8px;border-radius:6px;font-size:11px">Brett drehen: ziehen · Linker Rand: Team bereit zum Eingreifen</span><div style="display:flex;gap:5px;flex-wrap:wrap"><button id="bdRotLB" class="tbtn">↺</button><button id="bdRotRB" class="tbtn">↻</button><button id="bdScUpB" class="tbtn">+ Grösse</button><button id="bdScDnB" class="tbtn">− Grösse</button><button id="bdWdUpB" class="tbtn">+ Breite</button><button id="bdWdDnB" class="tbtn">− Breite</button><button id="bdColB" class="tbtn">🎨 Farbe</button><button id="bdRenB" class="tbtn">✎ Name</button><button id="bdDelB" class="tbtn warn">✕</button></div></div></div><div class="teamPanel">'+teamHtml+'</div>';
+  wrap.innerHTML='<div class="bdMain"><canvas id="bdCv"></canvas><canvas id="bdTxtCv"></canvas><div class="bdHudTop"><select id="bdScenSel" style="width:auto;max-width:195px;font-size:12px;padding:4px 6px"><option value="">◈ Vorlage wählen …</option><option value="rt_goal">1. Ziel &amp; Hindernis (RT)</option><option value="ebenen">2. Wirkungsebenen (0–8)</option><option value="steps">3. Step-by-Step Etappen</option><option value="partner">4. Partnerschaft (2 Ansichten)</option><option value="parteien">5. Parteien &amp; Energie</option><option value="circle">6. Inneres Team (Kreis)</option><option value="clear">✕ Brett leeren</option></select><button id="bdAddNeuB" class="tbtn">+ Person</button><button id="bdAddBlkB" class="tbtn">+ Quader</button><button id="bdAddCylB" class="tbtn">+ Zylinder</button><button id="bdLblTogB" class="tbtn '+(bdShowLabels?'on':'')+'">🏷 Namen</button><button id="bdFsB" class="tbtn">⛶ Vollbild</button><button id="bdPrtB" class="tbtn">⎙ Drucken</button>'+ebBar+'</div><div class="bdHudBot"><span style="background:rgba(28,25,23,0.78);color:#fafafa;padding:4px 8px;border-radius:6px;font-size:11px">Brett drehen: ziehen · Linker Rand: Team bereit zum Eingreifen</span><div style="display:flex;gap:5px;flex-wrap:wrap"><button id="bdRotLB" class="tbtn">↺</button><button id="bdRotRB" class="tbtn">↻</button><button id="bdScUpB" class="tbtn">+ Grösse</button><button id="bdScDnB" class="tbtn">− Grösse</button><button id="bdWdUpB" class="tbtn">+ Breite</button><button id="bdWdDnB" class="tbtn">− Breite</button><button id="bdColB" class="tbtn">🎨 Farbe</button><button id="bdRenB" class="tbtn">✎ Name</button><button id="bdDelB" class="tbtn warn">✕</button></div></div></div><div class="teamPanel">'+teamHtml+'</div>';
   wrap.querySelectorAll('.teamCard').forEach(card=>{const pol=+card.getAttribute('data-pol'),m=team.find(x=>x.pol===pol);card.onclick=()=>{if(m)spawnBoardFig({typ:'pro',pol:m.pol,name:m.name,col:m.col,scale:m.scale});};card.ondragstart=e=>{if(e.dataTransfer)e.dataTransfer.setData('text/plain',String(pol));};});
   const cv2=document.getElementById('bdCv');
   cv2.ondragover=e=>e.preventDefault();
@@ -587,6 +598,8 @@ function renderBoardUI(){
   document.getElementById('bdRenB').onclick=()=>{const f=bdFigs.find(x=>x.id===bdSel);if(f){const n=prompt('Neuer Name:',f.name);if(n)f.name=n;}};
   document.getElementById('bdDelB').onclick=()=>{bdFigs=bdFigs.filter(x=>x.id!==bdSel);bdSel=-1;};
   document.getElementById('bdPrtB').onclick=()=>window.print();
+  const fsB=document.getElementById('bdFsB');
+  if(fsB)fsB.onclick=()=>{const box=wrap.querySelector('.bdMain');if(window.ProtaCore&&ProtaCore.toggleFullscreen)ProtaCore.toggleFullscreen(box,fsB);};
   if(!bdRaf)drawBoardLoop();
 }
 
