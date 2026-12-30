@@ -199,7 +199,7 @@ function updateRoom(){
   document.getElementById('toFarbweltB').href='farbwelt.html'+q;
   document.getElementById('toFotoB').href='foto.html'+q;
   document.getElementById('swatchInfo').innerHTML=
-    '<div class="swChip"><span style="width:28px;height:28px;border-radius:6px;background:'+main.css+';border:1px solid #fff"></span><div><b>'+(act?surfNames.at(act.surf):'Fläche')+' (B'+main.sp+' L'+main.fl+')</b><br><span style="color:#94a3b8">C'+main.c+' M'+main.m+' Y'+main.y+'%</span></div></div>'
+    '<div class="swChip"><span style="width:28px;height:28px;border-radius:6px;background:'+main.css+';border:1px solid #fff"></span><div><b>'+(act?surfNames.at(act.surf):'Fläche')+' (B'+(act?act.sp:curSp)+' L'+(act?act.fl:curFl)+')</b><br><span style="color:#94a3b8">C'+main.c+' M'+main.m+' Y'+main.y+'%</span></div></div>'
     +'<div class="swChip"><span style="width:28px;height:28px;border-radius:6px;background:'+comp.css+';border:1px solid #fff"></span><div><b>Komplementär-Empfehlung</b><br><span style="color:#94a3b8">C'+comp.c+' M'+comp.m+' Y'+comp.y+'%</span></div></div>';
 }
 let rDrag=false,rLx=0,rLy=0,rMv=0;
