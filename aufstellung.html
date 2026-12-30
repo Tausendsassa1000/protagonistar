@@ -18,6 +18,14 @@ html,body{margin:0;padding:0;height:100dvh;background:#bfbfbf;font-family:system
   .tbtn{padding:6px 9px;font-size:12px}
   .bdLayout{grid-template-columns:1fr;grid-template-rows:minmax(300px,1.25fr) minmax(190px,0.75fr)}
 }
+@media(max-height:520px) and (orientation:landscape){
+  #appRoot{padding:4px;gap:4px}
+  .topBar{padding:4px 8px;gap:4px}
+  .bdLayout{grid-template-columns:1fr 220px;grid-template-rows:1fr}
+  .bdMain{min-height:0}
+  .bdHudTop,.bdHudBot{gap:4px}
+  .bdHudTop .tbtn,.bdHudBot .tbtn{padding:3px 7px;font-size:11px}
+}
 @media print{
   html,body,#appRoot{height:auto!important;overflow:visible!important;background:#fff!important}
   .topBar,.bdHudTop,.bdHudBot{display:none!important}
@@ -330,7 +338,8 @@ function drawBoardLoop(){
   const innerCol=(bdSceneName==='Wirkungsebenen')?(ebTint[bdActiveEbene]||'#a4b1c2'):'#a4b1c2';
   sd.sort((a,b)=>a.z-b.z).forEach(it=>bdPoly(c,it.q,it.c,null,0));bdPoly(c,tC,'#526074',null,0);bdPoly(c,inC,innerCol,null,0);
   c.save();c.beginPath();c.moveTo(tC.at(0).x,tC.at(0).y);for(let i=1;i<tC.length;i++)c.lineTo(tC.at(i).x,tC.at(i).y);c.closePath();c.clip();
-  bdFigs.forEach(fg=>{const sc=fg.scale||1,scW=fg.scaleW||sc;c.fillStyle='rgba(15,23,42,0.22)';if(fg.typ==='block'){const hw=0.90*scW,c0=Math.cos(fg.rot),s0=Math.sin(fg.rot),ox=fg.x-0.35*sc,oz=fg.z-0.25*sc,sp=(dx,dz)=>bdProj(ox+dx*c0-dz*s0,0.03,oz+dx*s0+dz*c0,w,h);bdPoly(c,Array.of(sp(-hw,-hw),sp(hw,-hw),sp(hw,hw),sp(-hw,hw)),'rgba(15,23,42,0.22)',null,0);}else{const pS=bdProj(fg.x-0.35*sc,0.03,fg.z-0.25*sc,w,h);c.beginPath();c.ellipse(pS.x,pS.y,0.92*(fg.typ==='pro'?sc:scW)*pS.f,0.92*(fg.typ==='pro'?sc:scW)*pS.f*Math.max(0.24,Math.sin(bdPitch)),0,0,6.2832);c.fill();}});c.restore();
+  const cyL=Math.cos(bdYaw),syL=Math.sin(bdYaw);
+  bdFigs.forEach(fg=>{const sc=fg.scale||1,scW=fg.scaleW||sc,sdx=(0.42*cyL-0.22*syL)*sc,sdz=(-0.42*syL-0.22*cyL)*sc;c.fillStyle='rgba(15,23,42,0.22)';if(fg.typ==='block'){const hw=0.90*scW,c0=Math.cos(fg.rot),s0=Math.sin(fg.rot),ox=fg.x+sdx,oz=fg.z+sdz,sp=(dx,dz)=>bdProj(ox+dx*c0-dz*s0,0.03,oz+dx*s0+dz*c0,w,h);bdPoly(c,Array.of(sp(-hw,-hw),sp(hw,-hw),sp(hw,hw),sp(-hw,hw)),'rgba(15,23,42,0.22)',null,0);}else{const pS=bdProj(fg.x+sdx,0.03,fg.z+sdz,w,h);c.beginPath();c.ellipse(pS.x,pS.y,0.92*(fg.typ==='pro'?sc:scW)*pS.f,0.92*(fg.typ==='pro'?sc:scW)*pS.f*Math.max(0.24,Math.sin(bdPitch)),0,0,6.2832);c.fill();}});c.restore();
   bdFigs.slice().sort((a,b)=>bdProj(a.x,0,a.z,w,h).z-bdProj(b.x,0,b.z,w,h).z).forEach(fg=>{const sc=fg.scale||1,scW=fg.scaleW||sc,isSel=(fg.id===bdSel),strk=isSel?'#fbbf24':'rgba(255,255,255,0.45)',lw=isSel?2.1:0.75;
     if(fg.typ==='block'){const bc=fg.col||'#64748b',hw=0.85*scW,hh=2.5*sc,c0=Math.cos(fg.rot),s0=Math.sin(fg.rot),rp=(dx,dy,dz)=>bdProj(fg.x+dx*c0-dz*s0,dy,fg.z+dx*s0+dz*c0,w,h);const b0=rp(-hw,0.03,-hw),b1=rp(hw,0.03,-hw),b2=rp(hw,0.03,hw),b3=rp(-hw,0.03,hw),u0=rp(-hw,hh,-hw),u1=rp(hw,hh,-hw),u2=rp(hw,hh,hw),u3=rp(-hw,hh,hw);Array.of({q:Array.of(b0,b1,u1,u0),c:bdShade(bc,0.92)},{q:Array.of(b1,b2,u2,u1),c:bdShade(bc,0.72)},{q:Array.of(b2,b3,u3,u2),c:bdShade(bc,0.82)},{q:Array.of(b3,b0,u0,u3),c:bdShade(bc,0.62)}).filter(it=>((it.q.at(1).x-it.q.at(0).x)*(it.q.at(2).y-it.q.at(0).y)-(it.q.at(1).y-it.q.at(0).y)*(it.q.at(2).x-it.q.at(0).x))>0).forEach(it=>bdPoly(c,it.q,it.c,strk,lw));bdPoly(c,Array.of(u0,u1,u2,u3),bdShade(bc,1.18),strk,lw);}
     else if(fg.typ==='cyl')bdFrust2D(c,fg.x,0.03,2.6*sc,fg.z,0.88*scW,0.88*scW,w,h,fg.col||'#94a3b8',strk,lw);
@@ -599,7 +608,13 @@ function renderBoardUI(){
   document.getElementById('bdDelB').onclick=()=>{bdFigs=bdFigs.filter(x=>x.id!==bdSel);bdSel=-1;};
   document.getElementById('bdPrtB').onclick=()=>window.print();
   const fsB=document.getElementById('bdFsB');
-  if(fsB)fsB.onclick=()=>{const box=wrap.querySelector('.bdMain');if(window.ProtaCore&&ProtaCore.toggleFullscreen)ProtaCore.toggleFullscreen(box,fsB);};
+  if(fsB)fsB.onclick=()=>{
+    const isEmbedded=(window.self!==window.top);
+    const isMob=(window.innerWidth<=920||'ontouchstart' in window);
+    if(isEmbedded&&isMob){saveBoardToCore();window.open(window.location.href,'_blank');return;}
+    const box=wrap.querySelector('.bdMain');
+    if(window.ProtaCore&&ProtaCore.toggleFullscreen)ProtaCore.toggleFullscreen(box,fsB);
+  };
   if(!bdRaf)drawBoardLoop();
 }
 
